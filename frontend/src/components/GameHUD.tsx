@@ -13,6 +13,30 @@ const TOP_PAD = 16
 const HEALTH_HEIGHT = 62
 /** WAVE `text-2xl` 32 + `gap-1` 4 + fragment row `h-7` 28 + `gap-1` 4 + `text-sm` 20. */
 const WAVE_HEIGHT = 88
+/** Same, with the fragments stacked: 5 rows × `text-base` 24 + 4 × `gap-0.5` 2 = 128 in place of 28. */
+const WAVE_HEIGHT_VERTICAL = 32 + 4 + 128 + 4 + 20
+
+/**
+ * Portrait phone: the five fragment counts don't fit side by side, so they stack.
+ * Same `> 500` tall-screen threshold TouchControlManager uses for its layout.
+ */
+function isTallMobile(): boolean {
+  return isMobile && window.innerHeight > 500
+}
+
+/**
+ * Re-renders on resize/rotation so a stacked layout follows the screen.
+ * Shared with UpgradeModal's reroll/currency/auto-convert row.
+ */
+export function useTallMobile(): boolean {
+  const [tall, setTall] = useState(isTallMobile)
+  useEffect(() => {
+    const onResize = () => setTall(isTallMobile())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return tall
+}
 
 /**
  * Bottom edge of this HUD in CSS pixels — the taller of the health block (left)
@@ -24,7 +48,8 @@ const WAVE_HEIGHT = 88
  */
 export function hudBlockBottom(): number {
   const scale = isMobile ? 0.5 : 1
-  return TOP_PAD + Math.max(HEALTH_HEIGHT, WAVE_HEIGHT) * scale
+  const waveHeight = isTallMobile() ? WAVE_HEIGHT_VERTICAL : WAVE_HEIGHT
+  return TOP_PAD + Math.max(HEALTH_HEIGHT, waveHeight) * scale
 }
 
 interface GameHUDProps {
@@ -77,6 +102,7 @@ export default function GameHUD({ health, maxHealth, fragments, kills, wave }: G
   const healthPercent = (health / maxHealth) * 100
   const isiInfiniteMode = wave > 30
   const [bonus, setBonus] = useState<{ id: number; counts: FragmentCounts } | null>(null)
+  const verticalFragments = useTallMobile()
 
   useEffect(() => {
     const onWaveComplete = (data: { wave: number; bonus: FragmentCounts }) => {
@@ -102,13 +128,16 @@ export default function GameHUD({ health, maxHealth, fragments, kills, wave }: G
           <div className="text-xs text-gray-500">{Math.round(health)} / {Math.round(maxHealth)}</div>
         </div>
 
-        {/* Wave & Fragments */}
-        <div className="flex flex-col items-end gap-1" style={isMobile ? { transform: 'scale(0.5)', transformOrigin: 'top right' } : undefined}>
-          <div className="text-polygon-primary text-2xl font-bold">
+        {/* Wave & Fragments — pinned to the right edge rather than placed by the
+            flex row. scale() doesn't shrink layout size, so on a narrow phone the
+            unscaled health + wave blocks are wider than the screen and the flex
+            row pushed this block past the right edge before scaling it. */}
+        <div className="absolute top-4 right-4 flex flex-col items-end gap-1" style={isMobile ? { transform: 'scale(0.5)', transformOrigin: 'top right' } : undefined}>
+          <div className="text-polygon-primary text-2xl font-bold whitespace-nowrap">
             {isiInfiniteMode ? `INFINITE MODE: WAVE ${wave}` : `WAVE ${wave}`}
           </div>
-          <FragmentRow counts={fragments} size={16} className="h-7 text-base" />
-          <div className="text-gray-400 text-sm">
+          <FragmentRow counts={fragments} size={16} vertical={verticalFragments} className={verticalFragments ? 'text-base' : 'h-7 text-base'} />
+          <div className="text-gray-400 text-sm whitespace-nowrap">
             {kills.toLocaleString()} KILLS
           </div>
         </div>

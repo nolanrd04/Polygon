@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PerfStats, PerfPeaks, resetPeaks, isPerfEnabled } from '../game/core/PerfStats'
 import { SETTINGS } from '../game/core/SettingsStorage'
+import { hudBlockBottom } from './GameHUD'
 
 /**
  * On-screen performance readout.
@@ -59,20 +60,33 @@ const WIDTH_BASIC = Math.round(FONT_PX * 10.4)
 /** 60fps leaves this many ms for EVERYTHING - logic, rendering, browser work. */
 const FRAME_BUDGET_MS = 1000 / 60
 
-const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-
 /**
  * Parked under the wave/points block on the right, NOT top-left where it used
  * to sit on top of the health bar. GameHUD scales itself 0.5 on mobile, so the
- * block it has to clear is half as tall there.
+ * block it has to clear is half as tall there. Derived from `hudBlockBottom()`
+ * so it follows that block when it grows (stacked fragments on portrait phones).
  */
-const TOP_OFFSET = isMobile ? 75 : 120
+function topOffset(): number {
+  return hudBlockBottom() + 16
+}
 
 /** Green under half the frame budget, amber approaching it, red over. */
 function budgetColor(ms: number): string {
   const pct = ms / FRAME_BUDGET_MS
   if (pct < 0.5) return '#4ade80'
   if (pct < 0.8) return '#fbbf24'
+  return '#f87171'
+}
+
+/**
+ * Whole-frame time is judged differently from budgetColor's work timings: a
+ * healthy vsynced frame IS ~16.7ms, so budgetColor would paint 60fps red.
+ * Green while holding 60, amber for a dropped frame here and there, red past
+ * ~45fps.
+ */
+function frameColor(ms: number): string {
+  if (ms < FRAME_BUDGET_MS * 1.1) return '#4ade80'
+  if (ms < FRAME_BUDGET_MS * 1.35) return '#fbbf24'
   return '#f87171'
 }
 
@@ -85,9 +99,10 @@ function resolveMode(): Mode {
 }
 
 // Row counts for the JSX below: basic is fps + enemies + projectiles; full adds
-// five timing rows, three peak rows, and the two dividers between them.
+// seven timing rows (frame, render+other, update, lighting, groups, lights,
+// window), four peak rows, and the two dividers between them.
 const ROWS_BASIC = 3
-const ROWS_FULL = 11
+const ROWS_FULL = 14
 const DIVIDERS_FULL = 2
 /** One `row()`: FONT_PX at line-height 1.45. */
 const ROW_HEIGHT = FONT_PX * 1.45
@@ -112,7 +127,7 @@ export function perfOverlayBottom(): number {
   const dividers = mode === 'full' ? DIVIDERS_FULL : 0
   const borders = 2
 
-  return TOP_OFFSET + rows * ROW_HEIGHT + dividers * DIVIDER_HEIGHT + PAD_Y * 2 + borders
+  return topOffset() + rows * ROW_HEIGHT + dividers * DIVIDER_HEIGHT + PAD_Y * 2 + borders
 }
 
 export default function PerfOverlay() {
@@ -128,8 +143,10 @@ export default function PerfOverlay() {
   if (mode === 'off') return null
 
   const full = mode === 'full'
-  const { fps, updateMs, lightingMs, lightGroups, lights, lightsCulled, lightWindow, enemies, projectiles } =
+  const { fps, frameMs, updateMs, lightingMs, lightGroups, lights, lightsCulled, lightWindow, enemies, projectiles } =
     PerfStats
+  // Smoothed frame vs. one frame's update sample, so it can dip slightly negative.
+  const renderMs = Math.max(0, frameMs - updateMs)
   const pct = (ms: number) => ((ms / FRAME_BUDGET_MS) * 100).toFixed(0)
 
   const row = (label: string, value: string, color?: string) => (
@@ -146,7 +163,7 @@ export default function PerfOverlay() {
       onClick={full ? resetPeaks : undefined}
       style={{
         position: 'fixed',
-        top: TOP_OFFSET,
+        top: topOffset(),
         right: 8,
         zIndex: 9999,
         padding: `${PAD_Y}px ${PAD_X}px`,
@@ -164,12 +181,17 @@ export default function PerfOverlay() {
       {row('fps', fps.toFixed(0), fps < 55 ? '#f87171' : fps < 58 ? '#fbbf24' : '#4ade80')}
       {full && (
         <>
+          {/* Whole frame vs. what update() accounts for. A big "render+other"
+              means the cost is drawing / GC / the device, not game logic. */}
+          {row('frame', `${frameMs.toFixed(2)}ms`, frameColor(frameMs))}
+          {row('└ render+other', `${renderMs.toFixed(2)}ms ${pct(renderMs)}%`, budgetColor(renderMs))}
           {row('update', `${updateMs.toFixed(2)}ms ${pct(updateMs)}%`, budgetColor(updateMs))}
           {row('└ lighting', `${lightingMs.toFixed(2)}ms ${pct(lightingMs)}%`, budgetColor(lightingMs))}
           {row('light groups', String(lightGroups), lightGroups > 3 ? '#fbbf24' : undefined)}
           {row('lights', `${lights} lit / ${lightsCulled} culled`)}
           {row('flood window', `${(lightWindow * 100).toFixed(0)}% of grid`, lightWindow > 0.75 ? '#fbbf24' : '#4ade80')}
           {divider}
+          {row('peak frame', `${PerfPeaks.frameMs.toFixed(2)}ms`, frameColor(PerfPeaks.frameMs))}
           {row('peak update', `${PerfPeaks.updateMs.toFixed(2)}ms`, budgetColor(PerfPeaks.updateMs))}
           {row('peak lighting', `${PerfPeaks.lightingMs.toFixed(2)}ms`, budgetColor(PerfPeaks.lightingMs))}
           {row('peak groups', String(PerfPeaks.lightGroups))}

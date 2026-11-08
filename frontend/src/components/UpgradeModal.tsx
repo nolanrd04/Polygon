@@ -22,6 +22,7 @@ import {
   type FragmentCounts,
 } from '../game/systems/FragmentBudget'
 import FragmentIcon, { FragmentRow } from './FragmentIcon'
+import { useTallMobile } from './GameHUD'
 
 /**
  * UPGRADE ARCHITECTURE:
@@ -223,6 +224,7 @@ export default function UpgradeModal({ onStartWave, onClose, fragments }: Upgrad
   const [selectedIndices, setSelectedIndices] = useState<number[]>([])  // Track by index, not ID
   const canAffordReroll = canAffordFragments(fragments, REROLL_PRICE)
   const [autoConvert, setAutoConvert] = useState(waveValidation.autoConvert)
+  const tallMobile = useTallMobile()
 
   const toggleAutoConvert = (enabled: boolean) => {
     waveValidation.autoConvert = enabled
@@ -470,7 +472,9 @@ export default function UpgradeModal({ onStartWave, onClose, fragments }: Upgrad
         })}
       </div>
 
-        <div className={`flex items-center ${isMobile ? 'gap-3' : 'gap-6'}`}>
+        {/* Portrait phones: reroll, currency and auto-convert each get their own line —
+            side by side they overflow the panel on both edges. */}
+        <div className={`flex items-center ${tallMobile ? 'flex-col gap-2' : isMobile ? 'gap-3' : 'gap-6'}`}>
           <button
             onClick={handleReroll}
             disabled={!canAffordReroll}

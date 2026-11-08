@@ -162,6 +162,16 @@ export abstract class Enemy implements BuffHost {
 
   protected healthBar!: Phaser.GameObjects.Graphics
   protected healthText!: Phaser.GameObjects.Text
+  /**
+   * Health values the label was last built from. Rebuilding the string every
+   * tick allocated garbage, and each actual setText() change re-rasterizes the
+   * Text's canvas and re-uploads it to the GPU - per enemy, per tick, under
+   * constant damage. Compare numbers first (no allocation), then the formatted
+   * label, so "7.6K" taking chip damage never touches the texture.
+   */
+  private labelHealth = NaN
+  private labelMaxHealth = NaN
+  private labelText = ''
   protected body!: Phaser.Physics.Arcade.Body
 
   /** Tracks the current color to detect changes for sprite tinting */
@@ -332,8 +342,18 @@ export abstract class Enemy implements BuffHost {
 
     // Update health text position
     if (this.healthText) {
+      // Position every tick (cheap transform) so the label follows the enemy;
+      // text only when the displayed value changes (see labelHealth).
       this.healthText.setPosition(this.x - 30, this.y + this.radius + 10)
-      this.healthText.setText(`${formatCompactNumber(this.health)}/${formatCompactNumber(this.maxHealth)}`)
+      if (this.health !== this.labelHealth || this.maxHealth !== this.labelMaxHealth) {
+        this.labelHealth = this.health
+        this.labelMaxHealth = this.maxHealth
+        const label = `${formatCompactNumber(this.health)}/${formatCompactNumber(this.maxHealth)}`
+        if (label !== this.labelText) {
+          this.labelText = label
+          this.healthText.setText(label)
+        }
+      }
     }
   }
 

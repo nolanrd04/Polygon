@@ -11,12 +11,18 @@ export default function FragmentIcon({ tier, size = 14 }: { tier: RarityID; size
   )
 }
 
-/** All five tiers, always, so the layout doesn't jump as counts appear. */
-export function FragmentRow({ counts, size = 14, className = '' }: { counts: FragmentCounts; size?: number; className?: string }) {
+/**
+ * All five tiers, always, so the layout doesn't jump as counts appear.
+ *
+ * `vertical` stacks the tiers in a right-aligned column with the icons on the
+ * right edge, so they line up in a column whatever the counts' widths. Used by the HUD on
+ * portrait phones, where five counts side by side don't fit across the screen.
+ */
+export function FragmentRow({ counts, size = 14, className = '', vertical = false }: { counts: FragmentCounts; size?: number; className?: string; vertical?: boolean }) {
   return (
-    <div className={`flex items-center gap-2 tabular-nums ${className}`}>
+    <div className={`flex tabular-nums ${vertical ? 'flex-col items-end gap-0.5' : 'items-center gap-2'} ${className}`}>
       {FRAGMENT_TIERS.map(tier => (
-        <div key={tier} className="flex items-center gap-1" style={{ color: FRAGMENT_COLORS[tier] }}>
+        <div key={tier} className={`flex items-center gap-1 ${vertical ? 'flex-row-reverse' : ''}`} style={{ color: FRAGMENT_COLORS[tier] }}>
           <FragmentIcon tier={tier} size={size} />
           <span>{counts[tier].toLocaleString()}</span>
         </div>

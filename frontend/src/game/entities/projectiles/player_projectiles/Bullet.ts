@@ -8,6 +8,7 @@ import { getDefaultVolume } from '../../../core/AudioRegistry'
 import { Particle } from '../../particles/Particle'
 import { SparkParticle, StreakParticle, SmokeParticle, ShardParticle } from '../../particles/BasicParticles'
 import { Enemy } from '../..'
+import type { MainScene } from '../../../scenes/MainScene'
 
 /**
  * Standard bullet projectile.
@@ -207,28 +208,28 @@ export class HomingBullet extends Projectile {
       this.canHomeOnLastHit = true
     }
 
-    // Find nearest enemy and adjust velocity towards it
-    // The scene's display list holds each enemy's CONTAINER, not the Enemy
-    // itself — the instance hangs off it as `enemyInstance` (see Enemy.ts's
-    // constructor). The predicate narrows GameObject -> Container so the
-    // loop below needs no cast.
-    const enemies = this.scene.children.list.filter(
-      (obj): obj is Phaser.GameObjects.Container => obj.getData('isEnemy') === true
-    )
-
-    if (enemies.length === 0) return
+    // Find nearest enemy and adjust velocity towards it.
+    // Reads EnemyManager's own array directly. This used to filter the scene's
+    // whole display list (every bullet, particle and graphic) with a getData()
+    // per object, allocating a new array per bullet per tick - cost was
+    // homing bullets x ALL scene objects, which is what tanked late waves on mobile.
+    const enemies = (this.scene as MainScene).enemyManager?.getEnemiesUnfiltered()
+    if (!enemies || enemies.length === 0) return
 
     let nearest: Enemy | null = null
-    let nearestDist = this.trackingDistance
+    // Compare squared distances: same ordering, no sqrt per enemy.
+    let nearestDistSq = this.trackingDistance * this.trackingDistance
 
-    for (const container of enemies) {
-      const enemyInstance = container.getData('enemyInstance') as Enemy | undefined
-      if (!enemyInstance || enemyInstance.isDestroyed || enemyInstance === this.lastHitNPC) continue
+    for (const enemy of enemies) {
+      if (enemy.isDestroyed || enemy === this.lastHitNPC) continue
 
-      const dist = Phaser.Math.Distance.Between(this.positionX, this.positionY, container.x, container.y)
-      if (dist < nearestDist) {
-        nearestDist = dist
-        nearest = enemyInstance
+      const container = enemy.getContainer()
+      const dx = container.x - this.positionX
+      const dy = container.y - this.positionY
+      const distSq = dx * dx + dy * dy
+      if (distSq < nearestDistSq) {
+        nearestDistSq = distSq
+        nearest = enemy
       }
     }
 

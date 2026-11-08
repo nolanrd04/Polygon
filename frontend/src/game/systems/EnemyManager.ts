@@ -213,6 +213,16 @@ export class EnemyManager {
     return this.enemies.filter(e => !e.isDestroyed)
   }
 
+  /**
+   * The live backing array, no copy. For per-tick hot paths (e.g. every homing
+   * bullet, every tick) where getEnemies()'s filter would allocate a fresh array
+   * each call. May contain destroyed enemies - callers MUST skip `isDestroyed` -
+   * and must not mutate it or hold onto it across ticks.
+   */
+  getEnemiesUnfiltered(): readonly Enemy[] {
+    return this.enemies
+  }
+
   /** A live enemy by id (e.g. a projectile's ownerId), or undefined if it's gone. */
   getEnemyById(id: number): Enemy | undefined {
     return this.enemies.find(e => e.id === id && !e.isDestroyed)

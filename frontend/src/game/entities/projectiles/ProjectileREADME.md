@@ -242,17 +242,17 @@ export class HomingMissile extends Projectile {
   }
 
   AI() {
-    // Find nearest enemy
-    const enemies = this.scene.children.list.filter(
-      (obj: any) => obj.getData?.('isEnemy')
-    )
-
-    if (enemies.length === 0) return
+    // Find nearest enemy. Use EnemyManager's array, NOT scene.children.list:
+    // filtering the whole display list per bullet per tick costs
+    // bullets x every scene object and allocates garbage each tick.
+    const enemies = (this.scene as MainScene).enemyManager?.getEnemiesUnfiltered()
+    if (!enemies || enemies.length === 0) return
 
     let nearest: any = null
     let nearestDist = Infinity
 
     for (const enemy of enemies) {
+      if (enemy.isDestroyed) continue
       const dist = this.distanceTo(enemy.x, enemy.y)
       if (dist < nearestDist) {
         nearestDist = dist

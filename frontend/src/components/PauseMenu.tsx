@@ -43,7 +43,13 @@ export default function PauseMenu({ onResume, onQuit, buffs, initialView, onOpen
   }
 
   return (
-    <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-[100]">
+    <>
+    {/* The overlay is the scroll container; the inner min-h-full column centers the
+        menu when it fits and grows past the screen when it doesn't (landscape phone).
+        Centering directly on the overlay instead would clip BOTH ends with nothing to
+        scroll to. touch-pan-y re-allows the swipe that body's touch-action: none blocks. */}
+    <div className="absolute inset-0 bg-black/80 z-[100] overflow-y-auto overscroll-contain touch-pan-y">
+     <div className="min-h-full flex flex-col items-center justify-center py-8">
       <h2 className="text-4xl font-bold text-polygon-primary mb-8">PAUSED</h2>
 
       <div className="flex flex-col gap-4 w-64">
@@ -102,10 +108,14 @@ export default function PauseMenu({ onResume, onQuit, buffs, initialView, onOpen
       </div>
 
       <p className="mt-8 text-gray-500 text-sm">Press ESC to resume</p>
-
-      {showSaveModal && (
-        <SaveGameModal onClose={() => setShowSaveModal(false)} />
-      )}
+     </div>
     </div>
+
+    {/* Outside the scroller: SaveGameModal is absolute inset-0, and inside a
+        scrolled container it would pin to the content's top, not the screen. */}
+    {showSaveModal && (
+      <SaveGameModal onClose={() => setShowSaveModal(false)} />
+    )}
+    </>
   )
 }
