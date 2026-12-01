@@ -8,7 +8,7 @@ Usage (from the repo root; also run by sync-check.sh):
   python3 scripts/check_enemy_data.py
 
 Checks:
-  - every enemy in base_health has base_damage, min_wave and score_chance
+  - every enemy in base_health has base_damage, min_wave and fragment_weight
     (bundle_drop_chance / splits_into / spawn_families are optional - a
     missing key means "use the default")
   - every type in difficulty_*.json spawn tables and boss schedules, and in
@@ -27,7 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA = REPO_ROOT / "backend" / "app" / "core" / "data"
 FRONTEND_DIFFICULTY = REPO_ROOT / "frontend" / "src" / "game" / "systems" / "difficulty"
 
-REQUIRED_SECTIONS = ["base_damage", "min_wave", "score_chance"]
+REQUIRED_SECTIONS = ["base_damage", "min_wave", "fragment_weight"]
 OPTIONAL_SECTIONS = ["bundle_drop_chance", "bundle_drop_max", "splits_into", "spawn_families"]
 
 

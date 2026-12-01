@@ -1,0 +1,2268 @@
+{
+  "gameStats": {
+    "currentWave": 22,
+    "currentKills": 709,
+    "seed": 1793979083264,
+    "timeSurvived": 4283
+  },
+  "fragments": {
+    "common": 769,
+    "uncommon": 1,
+    "rare": 0,
+    "epic": 0,
+    "legendary": 0
+  },
+  "upgrades": {
+    "purchaseHistory": [
+      {
+        "upgradeId": "heal_ability",
+        "purchasedAt": 1794261334790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261335790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261336790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261337790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_ability",
+        "purchasedAt": 1794261338790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261339790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261340790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "vampirism_1",
+        "purchasedAt": 1794261341790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794261342790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261343790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261344790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261345790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_1",
+        "purchasedAt": 1794261346790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261347790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_cooldown_1",
+        "purchasedAt": 1794261348790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_cooldown_1",
+        "purchasedAt": 1794261349790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261350790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_2",
+        "purchasedAt": 1794261351790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_cooldown_1",
+        "purchasedAt": 1794261352790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261353790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261354790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261355790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_1",
+        "purchasedAt": 1794261356790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261357790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_speed_1",
+        "purchasedAt": 1794261358790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261359790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261360790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261361790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261362790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261363790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261364790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261365790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261366790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261367790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261368790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_speed_1",
+        "purchasedAt": 1794261369790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261370790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261371790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_1",
+        "purchasedAt": 1794261372790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "vampirism_1",
+        "purchasedAt": 1794261373790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261374790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261375790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794261376790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261377790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261378790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_size_1",
+        "purchasedAt": 1794261379790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261380790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_2",
+        "purchasedAt": 1794261381790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_1",
+        "purchasedAt": 1794261382790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261383790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261384790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_speed_1",
+        "purchasedAt": 1794261385790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261386790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261387790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_2",
+        "purchasedAt": 1794261388790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261389790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261390790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261391790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261392790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_2",
+        "purchasedAt": 1794261393790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261394790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261395790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_2",
+        "purchasedAt": 1794261396790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_speed_1",
+        "purchasedAt": 1794261397790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261398790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261399790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_cooldown_2",
+        "purchasedAt": 1794261400790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794261401790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261402790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261403790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_speed_1",
+        "purchasedAt": 1794261404790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_1",
+        "purchasedAt": 1794261405790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261406790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261407790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261408790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261409790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261410790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261411790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261412790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_cooldown_1",
+        "purchasedAt": 1794261413790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_3",
+        "purchasedAt": 1794261414790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261415790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261416790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261417790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261418790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "knockback_2",
+        "purchasedAt": 1794261419790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261420790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261421790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261422790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261423790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261424790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "polygon_upgrade",
+        "purchasedAt": 1794261425790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261426790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_pierce_1",
+        "purchasedAt": 1794261427790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "ricochet",
+        "purchasedAt": 1794261428790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_2",
+        "purchasedAt": 1794261429790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261430790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261431790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261432790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261433790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261434790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_1",
+        "purchasedAt": 1794261435790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261436790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261437790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261438790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261439790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261440790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "armor",
+        "purchasedAt": 1794261441790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261442790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261443790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261444790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261445790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261446790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261447790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261448790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261449790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261450790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "shattered_bullet_1",
+        "purchasedAt": 1794261451790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_size_1",
+        "purchasedAt": 1794261452790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261453790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261454790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261455790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261456790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261457790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "armor_2",
+        "purchasedAt": 1794261458790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261459790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261460790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794261461790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_speed_1",
+        "purchasedAt": 1794261462790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261463790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_2",
+        "purchasedAt": 1794261464790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261465790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261466790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261467790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261468790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261469790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_bullets",
+        "purchasedAt": 1794261470790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261471790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261472790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261473790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "armor",
+        "purchasedAt": 1794261474790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261475790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_1",
+        "purchasedAt": 1794261476790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261477790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "shattered_bullet_1",
+        "purchasedAt": 1794261478790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261479790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261480790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261481790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261482790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261483790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_1",
+        "purchasedAt": 1794261484790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261485790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261486790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "shield_ability",
+        "purchasedAt": 1794261487790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261488790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261489790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261490790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261491790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261492790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261493790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261494790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261495790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_5",
+        "purchasedAt": 1794261496790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_cooldown_1",
+        "purchasedAt": 1794261497790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261498790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_cooldown_2",
+        "purchasedAt": 1794261499790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261500790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_2",
+        "purchasedAt": 1794261501790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_cooldown_2",
+        "purchasedAt": 1794261502790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_cooldown_1",
+        "purchasedAt": 1794261503790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "shattered_bullet_1",
+        "purchasedAt": 1794261504790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_amount_2",
+        "purchasedAt": 1794261505790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261506790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261507790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261508790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_1",
+        "purchasedAt": 1794261509790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261510790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261511790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_1",
+        "purchasedAt": 1794261512790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261513790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261514790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "stronger_pierce_1",
+        "purchasedAt": 1794261515790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261516790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "vampirism_1",
+        "purchasedAt": 1794261517790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_speed_1",
+        "purchasedAt": 1794261518790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261519790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261520790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261521790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261522790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "armor",
+        "purchasedAt": 1794261523790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_2",
+        "purchasedAt": 1794261524790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "vampirism_1",
+        "purchasedAt": 1794261525790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_cooldown_2",
+        "purchasedAt": 1794261526790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261527790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261528790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_speed_1",
+        "purchasedAt": 1794261529790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261530790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261531790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261532790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261533790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261534790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "shattered_bullet_1",
+        "purchasedAt": 1794261535790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261536790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_1",
+        "purchasedAt": 1794261537790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261538790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261539790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261540790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261541790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261542790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261543790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "polygon_upgrade",
+        "purchasedAt": 1794261544790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_1",
+        "purchasedAt": 1794261545790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261546790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261547790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_cooldown_1",
+        "purchasedAt": 1794261548790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_4",
+        "purchasedAt": 1794261549790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261550790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "armor",
+        "purchasedAt": 1794261551790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261552790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "homing_distance_2",
+        "purchasedAt": 1794261553790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "tenacity_1",
+        "purchasedAt": 1794261554790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261555790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261556790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261557790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_size_1",
+        "purchasedAt": 1794261558790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261559790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261560790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261561790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_3",
+        "purchasedAt": 1794261562790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261563790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261564790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_2",
+        "purchasedAt": 1794261565790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "dash_speed_2",
+        "purchasedAt": 1794261566790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "tenacity_2",
+        "purchasedAt": 1794261567790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "heal_charges_1",
+        "purchasedAt": 1794261568790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "vampirism_1",
+        "purchasedAt": 1794261569790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261570790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261571790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261572790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261573790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261574790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261575790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261576790,
+        "waveNumber": 1
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261583886,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261596818,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "dash_cooldown_1",
+        "purchasedAt": 1794261597102,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261637741,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261637742,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261637742,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261637742,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261651174,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261651175,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261675482,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261675483,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261675483,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261686668,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261686669,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "player_speed_1",
+        "purchasedAt": 1794261693037,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261693038,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261702621,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794261711521,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261711522,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "dash_cooldown_1",
+        "purchasedAt": 1794261722638,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261722639,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261722639,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261722639,
+        "waveNumber": 14
+      },
+      {
+        "upgradeId": "minimum_homing_damage_multiplier_2",
+        "purchasedAt": 1794261754333,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "minimum_homing_damage_multiplier_1",
+        "purchasedAt": 1794261764934,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261766483,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "dash_cooldown_1",
+        "purchasedAt": 1794261794189,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261794190,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261794822,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794261797189,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261813989,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "damage_3",
+        "purchasedAt": 1794261816189,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261816190,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261816190,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261816190,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261817672,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261817673,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261820338,
+        "waveNumber": 15
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261839383,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "dash_cooldown_2",
+        "purchasedAt": 1794261845818,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "homing_distance_2",
+        "purchasedAt": 1794261847967,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "armor",
+        "purchasedAt": 1794261848600,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261851883,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "armor",
+        "purchasedAt": 1794261852434,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "bullet_size_2",
+        "purchasedAt": 1794261865206,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794261865206,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261865206,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261865206,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "tenacity_1",
+        "purchasedAt": 1794261872355,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261878723,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261878723,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794261878723,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794261879438,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794261879439,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261879439,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794261879439,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794261902355,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261902356,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261902356,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261905439,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794261905439,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794261906856,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "minimum_homing_damage_multiplier_1",
+        "purchasedAt": 1794261909006,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794261909007,
+        "waveNumber": 16
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261939850,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794261943467,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "bullet_damage_4",
+        "purchasedAt": 1794261945517,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "bullet_damage_4",
+        "purchasedAt": 1794261952316,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "tenacity_1",
+        "purchasedAt": 1794261953100,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794261953667,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "tenacity_1",
+        "purchasedAt": 1794261974889,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "stronger_pierce_1",
+        "purchasedAt": 1794262025039,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794262025040,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794262029555,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "damage_reduc_2",
+        "purchasedAt": 1794262029556,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "fragility_1",
+        "purchasedAt": 1794262029556,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794262029557,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794262047921,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794262057705,
+        "waveNumber": 17
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794262157083,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "player_health_5",
+        "purchasedAt": 1794262172134,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "stronger_pierce_1",
+        "purchasedAt": 1794262186533,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794262188550,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794262208955,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794262208956,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794262226240,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794262226240,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794262229039,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794262229039,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794262229039,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794262229040,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794262275672,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794262284890,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "dash_speed_2",
+        "purchasedAt": 1794262298323,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "tenacity_1",
+        "purchasedAt": 1794262298324,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794262298324,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794262298324,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794262300605,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "polygon_upgrade",
+        "purchasedAt": 1794262300895,
+        "waveNumber": 18
+      },
+      {
+        "upgradeId": "tenacity_1",
+        "purchasedAt": 1794263276615,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794263283498,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_damage_4",
+        "purchasedAt": 1794263285783,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794263286582,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "shield_ability",
+        "purchasedAt": 1794263286998,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794263288964,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263289531,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263292464,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263349304,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794263351305,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_size_2",
+        "purchasedAt": 1794263360555,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794263380820,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "damage_reduc_2",
+        "purchasedAt": 1794263380822,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263380822,
+        "waveNumber": 19
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263394570,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "damage_2",
+        "purchasedAt": 1794263394571,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794263394571,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794263394571,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "armor",
+        "purchasedAt": 1794263828199,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794263828484,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263832116,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263837416,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794263837683,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794263851050,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "stronger_pierce_1",
+        "purchasedAt": 1794263853900,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794263857266,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263908638,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "polygon_upgrade",
+        "purchasedAt": 1794263910706,
+        "waveNumber": 20
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794263987621,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794263987622,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794263987622,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794263987623,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794263987655,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263990105,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263990172,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794263990173,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_5",
+        "purchasedAt": 1794263991239,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263991240,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "shattered_bullet_1",
+        "purchasedAt": 1794263991240,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "health_reduc_3",
+        "purchasedAt": 1794263991240,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794263992041,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "health_reduc_2",
+        "purchasedAt": 1794263992042,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263992042,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794263992042,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_pierce_2",
+        "purchasedAt": 1794263992506,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_reduc_1",
+        "purchasedAt": 1794263992507,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794263992507,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263992507,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_4",
+        "purchasedAt": 1794263992905,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_3",
+        "purchasedAt": 1794263992907,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794263992908,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794263992908,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794263992908,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "regeneration",
+        "purchasedAt": 1794263992939,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263992940,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "shattered_bullet_1",
+        "purchasedAt": 1794263992940,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794263992940,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "minimum_homing_damage_multiplier_1",
+        "purchasedAt": 1794263993506,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263993507,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794263993507,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794263993507,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_3",
+        "purchasedAt": 1794263993738,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263993939,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794263993940,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794263993940,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "health_reduc_2",
+        "purchasedAt": 1794263993940,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794263993956,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794263993956,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794263993956,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794263994005,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794263994006,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794263994006,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794263994522,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794263994523,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794263994523,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794264003800,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794264006983,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "minimum_homing_damage_multiplier_2",
+        "purchasedAt": 1794264008900,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794264009467,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "tenacity_2",
+        "purchasedAt": 1794264011867,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794264012152,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_5",
+        "purchasedAt": 1794264042857,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794264042857,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "heal_charges_1",
+        "purchasedAt": 1794264045723,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_3",
+        "purchasedAt": 1794264045724,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794264046823,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794264049989,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_2",
+        "purchasedAt": 1794264058823,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_reduc_2",
+        "purchasedAt": 1794264058824,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "player_health_1",
+        "purchasedAt": 1794264058824,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_1",
+        "purchasedAt": 1794264058824,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "shield_ability",
+        "purchasedAt": 1794264061340,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_1",
+        "purchasedAt": 1794264061340,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_3",
+        "purchasedAt": 1794264061340,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "health_reduc_1",
+        "purchasedAt": 1794264061340,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "heal_charges_1",
+        "purchasedAt": 1794264067757,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "damage_reduc_2",
+        "purchasedAt": 1794264067757,
+        "waveNumber": 21
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794265820989,
+        "waveNumber": 22
+      },
+      {
+        "upgradeId": "player_health_2",
+        "purchasedAt": 1794265821938,
+        "waveNumber": 22
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794265826855,
+        "waveNumber": 22
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794265828788,
+        "waveNumber": 22
+      },
+      {
+        "upgradeId": "bullet_damage_3",
+        "purchasedAt": 1794265834322,
+        "waveNumber": 22
+      },
+      {
+        "upgradeId": "player_health_3",
+        "purchasedAt": 1794265834621,
+        "waveNumber": 22
+      }
+    ]
+  },
+  "playerState": {
+    "currentHealth": 1947.6369295474346,
+    "currentMaxHealth": 2470,
+    "currentSpeed": 300,
+    "currentPolygonSides": 7,
+    "unlockedAttacks": [
+      "bullet"
+    ]
+  },
+  "deathState": {
+    "frozenAt": 1794264021755,
+    "wavesCompleted": 21,
+    "enemiesKilled": 709,
+    "timeSurvived": 2443,
+    "fragmentsAtDeath": {
+      "common": 208,
+      "uncommon": 8,
+      "rare": 0,
+      "epic": 0,
+      "legendary": 0
+    }
+  },
+  "canContinue": false,
+  "lastSavedAt": 1794265861172
+}

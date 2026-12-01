@@ -13,16 +13,27 @@ from bson import ObjectId
 from app.models.wave_token import WaveValidationToken, BundleBuffGrant
 from app.models.player_stats import PlayerStats
 from app.models.flagged_wave import FlaggedWave, FlagReason
-from app.models.game_save import GameSave, DeathFrozenState
+from app.models.game_save import GameSave, DeathFrozenState, FragmentPriceRecord, WavePlan
 from app.models.game_run import GameRun, WaveSnapshot, OfferRoll, GAME_VERSION
 from app.repositories.player_stats_repository import PlayerStatsRepository
 from app.repositories.game_save_repository import GameSaveRepository
 from app.repositories.game_run_repository import GameRunRepository
-from app.core.upgrade_data import UPGRADES, STARTING_UPGRADES, can_apply_upgrade, get_upgrade, roll_offer_discounts
+from app.core.upgrade_data import UPGRADES, STARTING_UPGRADES, can_apply_upgrade, get_upgrade, get_roll_price, roll_offer_discounts
+from app.core.fragment_budget import (
+    REROLL_PRICE,
+    Wallet,
+    add_wallets,
+    empty_wallet,
+    normalize_wallet,
+    plan_auto_conversion,
+    plan_wave,
+    roll_starting_fragments,
+    wallet_value,
+)
 from app.core.buff_data import BUNDLE_BUFF_DROPS, DROP_DEFAULTS, LOGIC_HZ, get_buff, ms_to_ticks
 from app.core.buff_rolls import BuffRoll, BuffRollContext, roll_drop
 from app.services.buff_timeline import BuffTimeline
-from app.core.enemy_data import calculate_minimum_damage_required, calculate_expected_health_spawned, validate_enemy_spawn, get_enemy_score_chance, get_split_children, get_enemy_bundle_drop_chance, get_enemy_bundle_drop_max, calculate_family_spawn_counts
+from app.core.enemy_data import calculate_minimum_damage_required, calculate_expected_health_spawned, validate_enemy_spawn, get_split_children, get_enemy_bundle_drop_chance, get_enemy_bundle_drop_max, calculate_family_spawn_counts
 from app.core.projectile_data import (
     resolve_active_projectile,
     get_fire_cooldown_ms,
@@ -67,12 +78,13 @@ class WaveService:
         username: str,
         wave_number: int,
         seed: int
-    ) -> Tuple[WaveValidationToken, List[Dict[str, Any]]]:
+    ) -> Tuple[WaveValidationToken, List[Dict[str, Any]], WavePlan, Wallet, List[Dict[str, Any]]]:
         """
-        Start a new wave - generate token and roll upgrades.
+        Start a new wave - generate token, roll upgrades and the wave plan.
 
         Returns:
-            (validation_token, offered_upgrades)
+            (validation_token, offered_upgrades, wave_plan, wallet, pending_buffs)
+            pending_buffs: saved between-waves bundle buffs, for the client to re-queue.
         """
         # Get player stats (create if doesn't exist)
         player_stats = await self.player_stats_repo.find_by_user_id(user_id)
@@ -85,6 +97,12 @@ class WaveService:
 
         # Get current game save to check current upgrades
         game_save = await self.game_save_repo.find_by_user_id(user_id)
+        # A live save only starts its own current wave. Rejected before any
+        # write, so a wrong wave number can't replace the saved offer or plan.
+        if game_save and game_save.can_continue and wave_number != game_save.current_wave:
+            raise ValueError(
+                f"Wave {wave_number} doesn't match the save's current wave ({game_save.current_wave})"
+            )
         # No save yet means wave 1 before the save below exists — the run still
         # owns its starting abilities, and the offer roll and token snapshot
         # both need to see them (heal_cooldown_* etc. depend on heal_ability).
@@ -122,13 +140,27 @@ class WaveService:
                 for u in offered_upgrades
             ]
 
-            # Save the offered upgrades to prevent reroll
-            if game_save:
-                await self.game_save_repo.update_by_id(
-                    game_save.id,
-                    {"offered_upgrades": [u.model_dump() for u in offered_upgrade_objs]}
-                )
-            # Note: For wave 1, we'll save it when creating the game save below
+        # The wave plan is reused on a reload like the offer, so reloading
+        # can't reroll which enemies spawn or what they pay.
+        if game_save and game_save.wave_plan and game_save.wave_plan.wave == wave_number:
+            wave_plan = game_save.wave_plan
+        else:
+            wave_plan = WavePlan(**plan_wave(difficulty, wave_number))
+
+        if game_save:
+            save_updates: Dict[str, Any] = {
+                "offered_upgrades": [u.model_dump() for u in offered_upgrade_objs],
+                "wave_plan": wave_plan.model_dump(),
+            }
+            # A save from before fragments converts its points once.
+            if game_save.fragments is None:
+                save_updates["fragments"] = game_save.wallet
+                save_updates["current_points"] = 0
+            await self.game_save_repo.update_by_id(game_save.id, save_updates)
+            wallet = game_save.wallet
+        else:
+            # Wave 1: saved with the new game save below.
+            wallet = roll_starting_fragments(difficulty)
 
         # Create validation token with actual player stats based on upgrades
         player_stats_dict = self._calculate_player_stats_from_upgrades(current_upgrades)
@@ -146,13 +178,18 @@ class WaveService:
             # inflate my apparent play time" lives in the capped elapsed-time
             # fed to the fire-rate ceiling in complete_wave(), not here.
             expiry_seconds=self.WAVE_TOKEN_LIFETIME_SECONDS,
-            # Affordability baseline for this wave's opening offer (70 is the
-            # new-game starting bonus the wave-1 save below is created with).
-            points_at_roll=game_save.current_points if game_save else 70,
+            # Affordability baseline for this wave's opening offer.
+            wallet_at_roll=wallet,
+            offer_prices=[get_roll_price(u, u.get("discounted", False), difficulty) for u in offered_upgrades],
+            wave_plan=wave_plan,
             # Bundle-grant allowance the last completed wave left unspent
             # (see _unspent_bundle_grants) - read fresh from the save, so a
             # mid-wave reload's replacement token gets the same carryover.
-            bundle_grant_carryover=game_save.bundle_grant_carryover if game_save else 0
+            bundle_grant_carryover=game_save.bundle_grant_carryover if game_save else 0,
+            # Between-waves pickups already on the save: they keep counting
+            # against the cap, and their buffs stay queued for this wave.
+            bundles_granted=game_save.intermission_bundles_granted if game_save else 0,
+            bundle_buffs=self._pending_buff_grants(game_save.pending_bundle_buffs) if game_save else []
         )
 
         # Save token to database
@@ -164,7 +201,8 @@ class WaveService:
             new_save = GameSave(
                 user_id=user_id,
                 current_wave=1,
-                current_points=70,  # matches the client's new-game starting bonus
+                fragments=wallet,
+                wave_plan=wave_plan,
                 seed=seed,
                 current_health=100,
                 current_max_health=100,
@@ -192,7 +230,7 @@ class WaveService:
             ))
             print(f"Created new game run for user {user_id}")
 
-        return token, offered_upgrades
+        return token, offered_upgrades, wave_plan, wallet, (game_save.pending_bundle_buffs if game_save else [])
 
     async def complete_wave(
         self,
@@ -201,7 +239,7 @@ class WaveService:
         token_string: str,
         wave_data: Dict[str, Any],
         is_death: bool = False
-    ) -> Tuple[bool, List[str], Optional[int]]:
+    ) -> Tuple[bool, List[str], Optional[Wallet]]:
         """
         Validate and complete a wave submission.
 
@@ -212,9 +250,9 @@ class WaveService:
             wave_data: Submitted wave data (kills, damage, frames, etc.)
 
         Returns:
-            (is_valid, error_messages, current_points)
-            current_points is the authoritative post-credit total on success,
-            None on any failure path (nothing was credited).
+            (is_valid, error_messages, wallet)
+            wallet is the authoritative post-credit wallet, None when nothing
+            was credited.
         """
         print(f"=== WAVE COMPLETION START ===", flush=True)
         print(f"Wave data received: kills={wave_data.get('kills')}, damage={wave_data.get('total_damage')}, wave={wave_data.get('wave')}", flush=True)
@@ -384,15 +422,18 @@ class WaveService:
         print(f"Enemy type validation flags: {len(enemy_type_flags)}")
         flags.extend(enemy_type_flags)
 
-        # 7. Validate/clamp reported score against a 100%-drop-rate ceiling
-        # computed from the same validated enemy_deaths, and flag (never
-        # block) implausible divergence from expected drop odds.
-        points_flags, credited_points = self._validate_points(
-            wave_data.get("points_earned", 0),
+        # 7. Pay fragments from the server's own plan for each reported
+        # planned kill. The client's own total is only compared, never trusted.
+        fragment_flags, credited_fragments = self._credit_planned_kills(
+            token.wave_plan,
+            wave_data.get("planned_kills", []),
             wave_data.get("enemy_deaths", [])
         )
-        print(f"Points validation flags: {len(points_flags)}, credited: {credited_points}")
-        flags.extend(points_flags)
+        reported_fragments = wave_data.get("fragments_earned")
+        if reported_fragments is not None and normalize_wallet(reported_fragments) != credited_fragments:
+            print(f"Fragment mismatch: client={normalize_wallet(reported_fragments)}, server={credited_fragments}")
+        print(f"Fragment flags: {len(fragment_flags)}, credited: {credited_fragments}")
+        flags.extend(fragment_flags)
 
         print(f"Total flags: {len(flags)}, High severity: {len([f for f in flags if f.severity in ['high', 'critical']])}")
 
@@ -408,7 +449,7 @@ class WaveService:
 
         # Update player stats even if there are some flags (unless critical)
         # This prevents legitimate players from losing progress due to minor validation issues
-        new_current_points = None
+        new_wallet = None
         if not critical_flags:
             kills = wave_data.get("kills", 0)
             damage = wave_data.get("total_damage", 0)
@@ -424,12 +465,9 @@ class WaveService:
                 damage_taken
             )
 
-            # Wave-completion bonus is a pure function of the (already
-            # authoritative) wave number, so it's computed server-side rather
-            # than trusted from the client. Skipped on death since a died-in
-            # wave was never completed.
-            wave_bonus = 0 if is_death else min(55, 25 + token.wave_number * 2)
-            points_earned_total = wave_bonus + credited_points
+            # The plan's bonus is paid on completion only: a died-in wave was
+            # never completed.
+            wave_bonus = empty_wallet() if is_death or not token.wave_plan else normalize_wallet(token.wave_plan.bonus)
 
             # Evolution milestone (WaveManager.ts: every 6th completed wave
             # grants +1 polygon side for free, no purchase). It's a pure
@@ -445,8 +483,8 @@ class WaveService:
             )
 
             # Create/update game save after wave completion
-            new_current_points = await self._save_game_state(
-                user_id, wave_data, token.wave_number, points_earned_total, is_death,
+            new_wallet = await self._save_game_state(
+                user_id, wave_data, token.wave_number, credited_fragments, wave_bonus, is_death,
                 token.bundle_upgrades, milestone_upgrade,
                 wave_duration_seconds=wave_duration_seconds,
                 token=token,
@@ -458,10 +496,10 @@ class WaveService:
         # Return validation result
         if high_severity_flags:
             print(f"Wave validation FAILED: {[f.description for f in high_severity_flags]}")
-            return False, [f.description for f in high_severity_flags], new_current_points
+            return False, [f.description for f in high_severity_flags], new_wallet
 
         print(f"=== WAVE COMPLETION SUCCESS ===")
-        return True, [], new_current_points
+        return True, [], new_wallet
 
     async def reroll_upgrades(
         self,
@@ -471,8 +509,7 @@ class WaveService:
         wave_number: int,
         difficulty_id: str = "normal",
         token_string: Optional[str] = None,
-        reroll_cost: int = 0,
-        points_after_reroll: Optional[int] = None
+        wallet_after_reroll: Optional[Wallet] = None
     ) -> Dict[str, Any]:
         """
         Reroll upgrades for the current wave.
@@ -503,13 +540,14 @@ class WaveService:
             result = await self.wave_tokens_collection.update_one(
                 {"token": token_string, "user_id": user_id, "used": False},
                 {
-                    "$inc": {"rerolls_used": 1, "reroll_points_spent": reroll_cost},
+                    "$inc": {"rerolls_used": 1, "reroll_commons_spent": REROLL_PRICE["amount"]},
                     "$push": {"offers_rolled": {
                         "upgrades": [u["id"] for u in offered_upgrades],
                         # What the player has left while looking at this new
                         # offer (reroll cost already deducted) - the
                         # affordability baseline for these three slots.
-                        "points_at_roll": points_after_reroll,
+                        "wallet_at_roll": wallet_after_reroll,
+                        "prices": [get_roll_price(u, u["discounted"], difficulty) for u in offered_upgrades],
                     }}
                 }
             )
@@ -662,6 +700,16 @@ class WaveService:
         "health": "health",
         "polygonSides": "polygon_sides"
     }
+
+    def max_health_delta(self, old_upgrades: List[str], new_upgrades: List[str]) -> float:
+        """Max health gained (or lost) by going from one upgrade list to another.
+
+        The client adds the same amount to current health, so the server
+        saved health moves by this much too.
+        """
+        old_max = self._calculate_player_stats_from_upgrades(old_upgrades)["max_health"]
+        new_max = self._calculate_player_stats_from_upgrades(new_upgrades)["max_health"]
+        return new_max - old_max
 
     def _calculate_player_stats_from_upgrades(self, current_upgrades: List[str]) -> Dict[str, float]:
         """Calculate player stats based on applied upgrades"""
@@ -839,6 +887,20 @@ class WaveService:
         """
         cap = self._bundle_grant_cap(difficulty, token.wave_number) + token.bundle_grant_carryover
         return max(0, cap - token.bundles_granted)
+
+    @staticmethod
+    def _pending_buff_grants(pending: List[Dict[str, Any]]) -> List[BundleBuffGrant]:
+        """Queued ledger entries for a new token, from GameSave.pending_bundle_buffs."""
+        return [
+            BundleBuffGrant(
+                id=rolled["buff"],
+                granted_frame=0,
+                duration_ticks=ms_to_ticks(rolled["duration"]),
+                stats=rolled.get("stats", {}),
+                queued=True,
+            )
+            for rolled in pending
+        ]
 
     async def collect_upgrade_bundle(
         self,
@@ -1045,12 +1107,39 @@ class WaveService:
         ]
 
         push: Dict[str, Any] = {}
-        if picked:
+        # Between waves the grant is saved right away (below), so it isn't
+        # also listed for complete_wave to record a second time.
+        if picked and not offer_open:
             push["bundle_upgrades"] = {"$each": picked}
         if grants:
             push["bundle_buffs"] = {"$each": grants}
         if push:
             await self.wave_tokens_collection.update_one({"_id": token_doc["_id"]}, {"$push": push})
+
+        if offer_open:
+            # Survives a reload: start_wave seeds the next token's cap count
+            # and queued buffs from these. $push/$inc so pickups can't clobber each other.
+            from app.models.game_save import UpgradeEntry
+            now_ms = int(datetime.utcnow().timestamp() * 1000)
+            save_push: Dict[str, Any] = {}
+            if picked:
+                save_push["current_upgrades"] = {"$each": picked}
+                save_push["upgrade_history"] = {"$each": [
+                    UpgradeEntry(upgrade_id=uid, purchased_at=now_ms, wave_number=wave_number).model_dump()
+                    for uid in picked
+                ]}
+            if rolled_buffs:
+                save_push["pending_bundle_buffs"] = {"$each": [dict(r) for r in rolled_buffs]}
+            save_update: Dict[str, Any] = {"$inc": {"intermission_bundles_granted": 1}}
+            if picked:
+                # $inc, like the counter, so concurrent pickups can't clobber each other.
+                health_delta = self.max_health_delta(current_upgrades, current_upgrades + picked)
+                if health_delta:
+                    save_update["$inc"]["current_health"] = health_delta
+                    save_update["$inc"]["current_max_health"] = health_delta
+            if save_push:
+                save_update["$push"] = save_push
+            await self.game_save_repo.collection.update_one({"_id": game_save.id}, save_update)
 
         return True, picked, rolled_buffs, None
 
@@ -1643,64 +1732,52 @@ class WaveService:
 
         return flags
 
-    def _calculate_points_ceiling(self, enemy_deaths: List[Dict[str, Any]]) -> int:
-        """
-        Hard ceiling on per-wave score: 1 point per kill, assuming a (highly
-        unlikely but technically possible) 100% drop rate, counting only
-        enemy types with a nonzero score_chance. Enemies with score_chance=0
-        (e.g. future composite-enemy sub-parts) never contribute.
-        """
-        return sum(
-            1 for death in enemy_deaths
-            if get_enemy_score_chance(death.get("type", "triangle")) > 0
-        )
-
-    def _calculate_points_expected(self, enemy_deaths: List[Dict[str, Any]]) -> float:
-        """Expected score value: sum of each kill's real score_chance."""
-        return sum(
-            get_enemy_score_chance(death.get("type", "triangle"))
-            for death in enemy_deaths
-        )
-
-    def _validate_points(
+    def _credit_planned_kills(
         self,
-        reported_points: int,
+        wave_plan: Optional[WavePlan],
+        planned_kills: List[int],
         enemy_deaths: List[Dict[str, Any]]
-    ) -> Tuple[List[FlagReason], int]:
+    ) -> Tuple[List[FlagReason], Wallet]:
         """
-        Clamp the client-reported per-wave score to what's possible given the
-        validated enemy_deaths, and flag (without blocking) when the reported
-        total is statistically implausible relative to real drop odds. Points
-        flags are always "medium" severity so they're recorded for review but
-        never fail validation or block the stats update (unlike movement/
-        damage/kills/upgrades, a bad score roll isn't proof of cheating).
+        Sum the plan's fragments for each reported planned-enemy index. An
+        index pays at most once, and only while a reported death of its
+        planned type is left to match it. Rejected indices get a medium flag
+        (recorded, never blocking): the credit is exact, so nothing is lost
+        by trimming them.
         """
+        credited = empty_wallet()
+        if not wave_plan:
+            return [], credited
+
+        entries = wave_plan.entries()
+        deaths_left: Dict[str, int] = {}
+        for death in enemy_deaths:
+            death_type = death.get("type", "")
+            deaths_left[death_type] = deaths_left.get(death_type, 0) + 1
+
+        paid: set = set()
+        rejected = 0
+        for index in planned_kills:
+            if not isinstance(index, int) or not 0 <= index < len(entries) or index in paid:
+                rejected += 1
+                continue
+            entry = entries[index]
+            if deaths_left.get(entry.type, 0) <= 0:
+                rejected += 1
+                continue
+            deaths_left[entry.type] -= 1
+            paid.add(index)
+            credited = add_wallets(credited, normalize_wallet(entry.fragments))
+
         flags = []
-        ceiling = self._calculate_points_ceiling(enemy_deaths)
-        credited = min(reported_points, ceiling)
-
-        if reported_points > ceiling:
+        if rejected:
             flags.append(FlagReason(
-                category="points",
+                category="fragments",
                 severity="medium",
-                description="Reported score exceeds 100%-drop-rate ceiling for kills reported",
-                expected=ceiling,
-                actual=reported_points
+                description="Planned kills reported that don't match the plan or the reported deaths",
+                expected=len(paid),
+                actual=len(planned_kills)
             ))
-        else:
-            expected = self._calculate_points_expected(enemy_deaths)
-            if expected > 0:
-                deviation = abs(reported_points - expected) / expected
-                if deviation > 0.5:
-                    flags.append(FlagReason(
-                        category="points",
-                        severity="medium",
-                        description="Reported score diverges from expected drop-chance simulation by >50%",
-                        expected=expected,
-                        actual=reported_points,
-                        deviation_percent=deviation * 100
-                    ))
-
         return flags, credited
 
     async def _flag_wave(
@@ -1770,14 +1847,15 @@ class WaveService:
         user_id: ObjectId,
         wave_data: Dict[str, Any],
         wave_number: int,
-        points_earned: int,
+        kill_fragments: Wallet,
+        bonus_fragments: Wallet,
         is_death: bool,
         bundle_upgrades: Optional[List[str]] = None,
         milestone_upgrade: Optional[str] = None,
         wave_duration_seconds: float = 0.0,
         token: Optional[WaveValidationToken] = None,
         flags: Optional[List[FlagReason]] = None
-    ) -> int:
+    ) -> Wallet:
         """
         Save/update game state after a validated wave submission (normal
         completion or death). current_speed/current_max_health/
@@ -1804,9 +1882,10 @@ class WaveService:
         so it's silently skipped once polygon_upgrade's own maxStacks is hit,
         same as the client's local apply would no-op.
 
-        Returns the resulting current_points, so callers can report an
-        authoritative total back to the client.
+        Returns the resulting wallet, so callers can report it back to the
+        client as authoritative.
         """
+        fragments_earned = add_wallets(kill_fragments, bonus_fragments)
         existing_save = await self.game_save_repo.find_by_user_id(user_id)
         authorized_upgrades = wave_data.get("upgrades_used", existing_save.current_upgrades if existing_save else [])
 
@@ -1821,19 +1900,22 @@ class WaveService:
         polygon_sides = max(3, min(12, int(derived_stats["polygon_sides"])))
 
         if existing_save:
-            new_points = existing_save.current_points + points_earned
+            new_wallet = add_wallets(existing_save.wallet, fragments_earned)
             new_kills = existing_save.current_kills + wave_data.get("kills", 0)
 
             save_data = {
                 "current_kills": new_kills,
                 "current_upgrades": authorized_upgrades,
-                "current_points": new_points,
+                "fragments": new_wallet,
                 "current_health": wave_data.get("current_health", existing_save.current_health),
                 "current_max_health": derived_stats["max_health"],
                 "current_speed": int(derived_stats["speed"]),
                 "current_polygon_sides": polygon_sides,
                 "unlocked_attacks": ["bullet"],
                 "seed": existing_save.seed,
+                # This wave's between-waves pickups are now part of the result.
+                "intermission_bundles_granted": 0,
+                "pending_bundle_buffs": [],
             }
 
             # Record this wave's bundle grants (and any evolution-milestone
@@ -1865,7 +1947,7 @@ class WaveService:
                     waves_completed=wave_number,
                     enemies_killed=new_kills,
                     time_survived=int((now - existing_save.created_at).total_seconds()),
-                    points_at_death=new_points
+                    fragments_at_death=new_wallet
                 )
                 save_data["death_state"] = death_state.model_dump()
                 save_data["game_over"] = True
@@ -1873,6 +1955,7 @@ class WaveService:
                 # Increment to NEXT wave (after completing wave_number, player advances to wave_number + 1)
                 save_data["current_wave"] = wave_number + 1
                 save_data["offered_upgrades"] = []  # Clear offered upgrades after wave completion
+                save_data["wave_plan"] = None
                 if token:
                     save_data["bundle_grant_carryover"] = self._unspent_bundle_grants(
                         get_difficulty(existing_save.difficulty_id), token
@@ -1888,7 +1971,8 @@ class WaveService:
                 existing_save=existing_save,
                 wave_data=wave_data,
                 wave_number=wave_number,
-                points_earned=points_earned,
+                fragments_earned=fragments_earned,
+                fragments_bonus=bonus_fragments,
                 is_death=is_death,
                 derived_stats=derived_stats,
                 polygon_sides=polygon_sides,
@@ -1899,12 +1983,12 @@ class WaveService:
                 flags=flags or []
             )
 
-            return new_points
+            return new_wallet
         else:
             # Create new save (shouldn't happen since wave 1 creates it)
             save_data = {
                 "current_wave": wave_number,
-                "current_points": points_earned,
+                "fragments": fragments_earned,
                 "current_health": 100,
                 "current_max_health": derived_stats["max_health"],
                 "current_speed": int(derived_stats["speed"]),
@@ -1923,7 +2007,7 @@ class WaveService:
             # save there's no upgrade history, offer, or difficulty context
             # to build one from (and no GameRun was created either - runs
             # are only opened by start_wave's wave-1 branch).
-            return points_earned
+            return fragments_earned
 
     async def _record_wave_snapshot(
         self,
@@ -1931,7 +2015,8 @@ class WaveService:
         existing_save: GameSave,
         wave_data: Dict[str, Any],
         wave_number: int,
-        points_earned: int,
+        fragments_earned: Wallet,
+        fragments_bonus: Wallet,
         is_death: bool,
         derived_stats: Dict[str, float],
         polygon_sides: int,
@@ -1963,10 +2048,23 @@ class WaveService:
         purchased_entries = [
             e for e in existing_save.upgrade_history if e.wave_number == wave_number
         ]
-        points_spent = sum(
-            e.cost_paid if e.cost_paid is not None else (get_upgrade(e.upgrade_id) or {}).get("cost", 0)
-            for e in purchased_entries
-        )
+        fragments_spent = empty_wallet()
+        auto_converted = empty_wallet()
+        for e in purchased_entries:
+            if isinstance(e.cost_paid, FragmentPriceRecord):
+                fragments_spent[e.cost_paid.tier] += e.cost_paid.amount
+            for step in e.conversions:
+                auto_converted[step.from_tier] += step.cost
+
+        def unaffordable(offer) -> List[str]:
+            # Can't cover the offered price even with auto-convert.
+            if offer.wallet_at_roll is None or len(offer.prices) != len(offer.upgrades):
+                return []
+            wallet = normalize_wallet(offer.wallet_at_roll)
+            return [
+                uid for uid, price in zip(offer.upgrades, offer.prices)
+                if plan_auto_conversion(wallet, price.model_dump()) is None
+            ]
 
         highest_flag_severity = None
         if flags:
@@ -2010,22 +2108,17 @@ class WaveService:
             player_explosion_damage=max_damage["max_explosion"] if explosion_active else 0.0,
             enemy_total_health_spawned=calculate_expected_health_spawned(wave_number, difficulty),
             enemy_health_multiplier=difficulty.get_health_multiplier(wave_number - 1),
-            points_earned=points_earned,
-            points_spent=points_spent,
+            fragments_earned=fragments_earned,
+            fragments_bonus=fragments_bonus,
+            fragments_spent=fragments_spent,
+            fragments_auto_converted=auto_converted,
             rerolls=token.rerolls_used if token else 0,
-            reroll_points_spent=token.reroll_points_spent if token else 0,
+            reroll_commons_spent=token.reroll_commons_spent if token else 0,
             upgrade_offers=[
                 OfferRoll(
                     upgrades=offer.upgrades,
-                    points_at_roll=offer.points_at_roll,
-                    # Resolved here, with this run's live costs, so a future
-                    # cost rebalance can't rewrite old runs' affordability.
-                    unaffordable=(
-                        [] if offer.points_at_roll is None else [
-                            uid for uid in offer.upgrades
-                            if (get_upgrade(uid) or {}).get("cost", 0) > offer.points_at_roll
-                        ]
-                    )
+                    wallet_at_roll=offer.wallet_at_roll,
+                    unaffordable=unaffordable(offer)
                 )
                 for offer in (token.offers_rolled if token else [])
             ],
@@ -2048,7 +2141,7 @@ class WaveService:
                     "total_kills": sum(s.kills for s in all_snapshots),
                     "total_damage_dealt": sum(s.damage_dealt for s in all_snapshots),
                     "total_damage_taken": sum(s.damage_taken for s in all_snapshots),
-                    "total_points_earned": sum(s.points_earned for s in all_snapshots),
+                    "total_fragment_value_earned": sum(wallet_value(normalize_wallet(s.fragments_earned)) for s in all_snapshots),
                     # Wall clock, mirroring DeathFrozenState.time_survived.
                     "total_time_seconds": int((now - run.started_at).total_seconds()),
                 }

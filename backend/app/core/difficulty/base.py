@@ -61,6 +61,16 @@ class Difficulty(ABC):
         ...
 
     @abstractmethod
+    def get_fragment_value(self, wave: int) -> int:
+        """A wave's whole fragment budget, valued in commons."""
+        ...
+
+    @abstractmethod
+    def get_fragment_value_split(self, wave: int) -> RarityWeights:
+        """Each tier's share of the wave's fragment value. Sums to 1."""
+        ...
+
+    @abstractmethod
     def get_health_multiplier(self, wave: int) -> float:
         """Multiplier for enemy health scaling, applied to each enemy's base health."""
         ...

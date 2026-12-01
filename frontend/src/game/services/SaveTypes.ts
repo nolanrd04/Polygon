@@ -37,17 +37,14 @@ export interface GameStatsDataBackend {
 // ============================================================================
 // CATEGORY 2: FRAGMENTS (Persistent Currency)
 // ============================================================================
-// - The wallet is a FragmentCounts. Offline saves store it directly.
-// - Points types below are legacy: a save without a wallet converts its points
-//   on load (pointsToFragments). The backend still sends points until its port.
+// - The wallet is a FragmentCounts. Offline saves store it directly; online,
+//   the server owns it and converts an old points save itself.
+// - PointsData is legacy: an offline save without a wallet converts its points
+//   on load (pointsToFragments).
 // ============================================================================
 
 export interface PointsData {
   currentPoints: number
-}
-
-export interface PointsDataBackend {
-  current_points: number
 }
 
 // ============================================================================
@@ -100,7 +97,8 @@ export interface DeathFrozenStateBackend {
   waves_completed: number
   enemies_killed: number
   time_survived: number
-  points_at_death: number
+  fragments_at_death?: FragmentCounts | null
+  points_at_death?: number  // legacy, before fragments
 }
 
 // ============================================================================
@@ -162,8 +160,7 @@ export interface FullGameSave {
 
 export interface FullGameSaveBackend {
   game_stats: GameStatsDataBackend
-  fragments?: FragmentCounts
-  points: PointsDataBackend
+  fragments: FragmentCounts
   upgrades: UpgradesSaveDataBackend
   player_state: PlayerStateDataBackend
   death_state: DeathFrozenStateBackend | null

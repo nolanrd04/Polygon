@@ -1,3 +1,4 @@
+
 # Gameplay
 
 ## Waves & progression
@@ -27,7 +28,12 @@
 - [ ] Spinner: 
 - [ ] Healer: slower-firing projectiles with healing abilities
 - [ ] Controller
-- [ ] Viral (bullets inflict plague debuffs. Inflicts a base damage then damage over time. upgrade the debuff effects, spread, duration, etc.)
+- [ ] Plague Bringer (bullets inflict plague debuffs. Inflicts a base damage then damage over time. upgrade the debuff effects, spread, duration, etc.)
+- [ ] Magician (charge based-attacks. Charge and release to fire semi-homing projectiles. The greater the charge the greater the states of the projectiles.
+- [ ] Magician variant: Spell of Power: increases charge time by 200% and fires intermediate projectiles while charging. The Final projectile becomes one large projectile that scales with polygon sides.
+- [ ] Magician variant: Spell of Elements: Gives elemental powers to attacks (burn, freeze, electricity, more).  
+- [ ] Magician variant: Spell of the dead: killing an enemy with projectiles spawns a necromancy portal. While the portal is active, killed enemies will respawn as friendly to attack enemies.
+- [ ] Clicker (click anywhere to do damage)
 - [ ] Melee: player does contact damage. Need to focus on healing and life regen. Player can scale size, and get buffs that can absorb enemy health to buff the player further, temporarilly.
 - [ ] 
 

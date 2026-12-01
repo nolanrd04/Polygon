@@ -45,8 +45,8 @@ Initialization order matters:
 8. Subscribe to all `EventBus` events (pause, resume, wave transitions, explosions, upgrades, etc.).
 9. Initialize `TouchControlManager` for mobile.
 10. After a 500 ms delay:
-    - Detect whether this is a new game or a loaded game (checks `points > 0`, `wave > 1`, or existing upgrades).
-    - For new games: reset `GameManager`, grant 70 starting points.
+    - Detect whether this is a new game or a loaded game (checks for any fragments, `wave > 1`, or existing upgrades).
+    - For new games: reset `GameManager`, grant the rolled starting fragments (`rollStartingFragments`; online the server's wallet from `/api/waves/start` replaces it).
     - For loaded games: re-apply saved upgrades via `UpgradeSystem.applyUpgrade()` (with `isRestore = true` to skip cost deduction and sound).
     - **Both branches** then call `UpgradeSystem.grantStartingUpgrades()` and mirror the granted ids into `SaveManager`, so a save written before a `starting: true` ability existed picks it up on load.
     - Pre-load upgrades via `waveValidation.startWave()`.
@@ -86,7 +86,7 @@ Centralized factory used by both `Player` and enemy classes. Assigns a unique ID
 
 ### applyUpgrade(upgradeId, skipCost?, isRestore?)
 
-Looks up the upgrade definition from the merged JSON arrays, verifies the player can afford it, calls `UpgradeSystem.applyUpgrade()`, syncs points with the backend via `waveValidation.selectUpgrade()`, and applies direct player-stat effects (max health, speed, polygon sides). The `isRestore` flag suppresses cost deduction, sound, and backend sync when re-applying upgrades from a loaded save.
+Looks up the upgrade definition from the merged JSON arrays, pays for it through `waveValidation.selectUpgrade()` (the server prices and charges it online, then returns the wallet), calls `UpgradeSystem.applyUpgrade()`, and applies direct player-stat effects (max health, speed, polygon sides). The `isRestore` flag suppresses cost deduction, sound, and backend sync when re-applying upgrades from a loaded save.
 
 ### EventBus subscriptions (in create)
 

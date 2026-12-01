@@ -21,9 +21,11 @@ An abstract base class all enemy types extend. Handles physics spawning, sprite 
 | `sides` | `number` | 4 | Number of polygon sides for the sprite texture |
 | `radius` | `number` | 20 | Visual radius in pixels |
 | `color` | `number` | `0xff0000` | Hex tint color |
-| `scoreChance` | `number` | 0.5 | Probability (0–1) that killing this enemy awards 1 point |
+| `fragmentWeight` | `number` (static) | 1 | This class's share of a wave's fragments relative to other classes. The wave plan hands each planned enemy fragments by this weight times a random 0.8–1.2 multiplier. Static because the spawn list is planned before any enemy exists |
+| `fragments` | `FragmentCounts \| null` | `null` | What a player kill pays, set from the wave plan at spawn. Only planned wave spawns hold any, so sub-spawns, minions and summons pay nothing |
+| `planIndex` | `number \| null` | `null` | This enemy's slot in the wave plan (`spawns` then `bosses`). `KillRewards` reports it so the server pays that slot's fragments |
 | `bundleDropChance` | `number` | 0 | Override chance (0–1) for `DropBundles()`'s emitted rolls; `0` means "use the difficulty's default chance", not "never drop" |
-| `canDropBundle` | `boolean` | `true` | Hard on/off switch for `DropBundles()` — `false` makes it a no-op regardless of `bundleDropChance`. Set to `false` via `EnemyManager.spawnEnemy(..., dropBundle: false)` for sub-spawns that shouldn't award their own bundles |
+| `canDropBundle` | `boolean` | `true` | Hard on/off switch for `DropBundles()` — `false` makes it a no-op regardless of `bundleDropChance`. Set to `false` via `EnemyManager.spawnEnemy(typeId, x, y, false)` for sub-spawns that shouldn't award their own bundles |
 | `speedCap` | `number` | 2 | Maximum speed multiplier from wave scaling |
 | `scale` | `number` | 1.0 | Visual + hitbox container scale |
 | `hitboxSize` | `number` | 1.0 | Collision radius as a fraction of `radius × scale` |

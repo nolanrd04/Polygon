@@ -94,7 +94,7 @@ as part of the backend port.
 - Numeric values (damage multiplier, healing percent, damage reduction, etc.)
 - Name, description (affects UI display)
 - Rarity (affects wave rolling probabilities)
-- Cost (point cost to purchase)
+- Cost (price in fragments of the upgrade's own rarity)
 - Type (stat_modifier, effect, ability, variant, visual_effect)
 - Stacking/dependency/incompatibility rules (`maxStacks`, `dependentOn`, `incompatibleWith`, `replaces`)
 - Add/remove entries when new upgrades ship or old ones are deleted

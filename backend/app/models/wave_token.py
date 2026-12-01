@@ -2,16 +2,19 @@ from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta
 from pydantic import BaseModel, Field
 from app.models.base import BaseMongoModel, PyObjectId
+from app.models.game_save import FragmentPriceRecord, WavePlan
 
 
 class RolledOffer(BaseModel):
     """One shop offer shown against a wave (the wave-start roll or a reroll)."""
     upgrades: List[str] = Field(default_factory=list)
-    # Points the player had at the moment this roll appeared (post reroll-cost
-    # for rerolls). Points only ever decrease during a shop phase, so this is
-    # the most the player could have put toward any one upgrade in this roll -
-    # the affordability baseline for pick-rate analysis. None on offers
-    # recorded before this field existed.
+    # Wallet when this roll appeared (after the reroll's cost). Spending only
+    # lowers it during a shop phase, so it's the affordability baseline for
+    # pick-rate analysis. None on offers recorded before fragments.
+    wallet_at_roll: Optional[Dict[str, int]] = Field(default=None)
+    # Each slot's price, discount included, same order as upgrades.
+    prices: List[FragmentPriceRecord] = Field(default_factory=list)
+    # Legacy: points held at the roll, before fragments.
     points_at_roll: Optional[int] = Field(default=None)
 
 
@@ -73,17 +76,22 @@ class WaveValidationToken(BaseMongoModel):
     bundle_upgrades: List[str] = Field(default_factory=list)
 
     # Buffs granted via bundle pickups on this token. Buffs never persist past
-    # the wave, so unlike bundle_upgrades nothing copies these to the save.
-    # Read by buff-aware validation (buff system step 2).
+    # the wave; between-waves (queued) ones are also kept on the save until the
+    # wave ends, so a reload's token starts with them. Read by buff-aware validation.
     bundle_buffs: List[BundleBuffGrant] = Field(default_factory=list)
 
     # Reroll usage against this wave's offer (see WaveService.reroll_upgrades)
     # - incremented via $inc on the exact token string, same pattern as
     # bundles_granted above. Pure analytics for the wave's GameRun snapshot;
-    # nothing here gates or validates the reroll itself (point costs are
-    # already enforced in the reroll route against the save's own balance).
+    # nothing here gates or validates the reroll itself (the cost is
+    # already enforced in the reroll route against the save's own wallet).
     rerolls_used: int = Field(default=0)
-    reroll_points_spent: int = Field(default=0)
+    reroll_commons_spent: int = Field(default=0)
+    reroll_points_spent: int = Field(default=0)  # legacy, before fragments
+
+    # Copy of the save's wave plan when this token was issued. complete_wave
+    # pays planned kills from it, so a later plan can't change this wave's pay.
+    wave_plan: Optional[WavePlan] = Field(default=None)
 
     # Every shop offer shown against this wave, in roll order: the offer the
     # token was created with (first entry, set in create_for_wave), plus one
@@ -134,8 +142,12 @@ class WaveValidationToken(BaseMongoModel):
         offered_upgrades: List[str],
         seed: int,
         expiry_seconds: int = 30,
-        points_at_roll: Optional[int] = None,
-        bundle_grant_carryover: int = 0
+        wallet_at_roll: Optional[Dict[str, int]] = None,
+        offer_prices: Optional[List[Dict[str, Any]]] = None,
+        bundle_grant_carryover: int = 0,
+        wave_plan: Optional[WavePlan] = None,
+        bundles_granted: int = 0,
+        bundle_buffs: Optional[List[BundleBuffGrant]] = None
     ) -> "WaveValidationToken":
         """Create a new wave validation token"""
         token_string = cls.create_token_string(str(user_id), wave_number)
@@ -151,10 +163,18 @@ class WaveValidationToken(BaseMongoModel):
             offered_upgrades=offered_upgrades,
             seed=seed,
             bundle_grant_carryover=bundle_grant_carryover,
+            wave_plan=wave_plan,
+            # Between-waves pickups already saved (see GameSave.pending_bundle_buffs).
+            bundles_granted=bundles_granted,
+            bundle_buffs=bundle_buffs or [],
             # The offer this wave opens with (rolled fresh or reused on a
             # reload) - rerolls append their new offers after it.
             offers_rolled=(
-                [RolledOffer(upgrades=list(offered_upgrades), points_at_roll=points_at_roll)]
+                [RolledOffer(
+                    upgrades=list(offered_upgrades),
+                    wallet_at_roll=wallet_at_roll,
+                    prices=offer_prices or []
+                )]
                 if offered_upgrades else []
             )
         )

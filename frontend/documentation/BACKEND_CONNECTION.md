@@ -56,10 +56,12 @@ A missing token is treated as offline/sandbox mode throughout the game (see [OFF
 
 | Endpoint | Method | Caller | Purpose |
 |----------|--------|--------|---------|
-| `/api/waves/start` | POST | `WaveValidationService.startWave()` | Begin a wave — returns a short-lived token and the upgrade pool for that wave |
-| `/api/waves/complete` | POST | `WaveValidationService.completeWave()` | Submit telemetry for validation — requires the wave token |
-| `/api/waves/select-upgrade` | POST | `WaveValidationService.selectUpgrade()` | Purchase an upgrade — backend deducts cost and returns the new authoritative point total |
-| `/api/waves/reroll` | POST | `WaveValidationService.rerollUpgrades()` | Reroll the upgrade pool — backend deducts cost and returns a fresh pool + new point total |
+| `/api/waves/start` | POST | `WaveValidationService.startWave()` | Begin a wave — returns a short-lived token, the upgrade pool, the server's wave plan, the wallet and any saved between-waves buffs |
+| `/api/waves/complete` | POST | `WaveValidationService.completeWave()` | Submit telemetry for validation — requires the wave token. Saves the wave and returns the authoritative wallet |
+| `/api/waves/select-upgrade` | POST | `WaveValidationService.selectUpgrade()` | Purchase an upgrade — backend prices it from the saved offer, pays it (auto-converting if asked) and returns the new wallet |
+| `/api/waves/convert-fragments` | POST | `WaveValidationService.convertFragments()` | Convert between tiers — returns the new wallet |
+| `/api/waves/reroll` | POST | `WaveValidationService.rerollUpgrades()` | Reroll the upgrade pool — backend charges the fixed reroll price and returns a fresh pool + new wallet |
+| `/api/waves/bundle-pickup` | POST | `WaveValidationService.collectBundle()` | Roll and grant an upgrade bundle (see [ONLINE_MODE.md](ONLINE_MODE.md#post-apiwavesbundle-pickup)) |
 
 #### `/api/waves/start` request body
 ```json
@@ -74,11 +76,14 @@ A missing token is treated as offline/sandbox mode throughout the game (see [OFF
 {
   "token": "<jwt-wave-token>",
   "offered_upgrades": [...],
-  "expires_in": 600
+  "expires_in": 600,
+  "wave_plan": { "wave": 5, "spawns": [{ "type": "square", "fragments": { "common": 2 } }], "bosses": [], "bonus": { "common": 6 } },
+  "fragments": { "common": 900, "uncommon": 80, "rare": 6, "epic": 0, "legendary": 0 },
+  "pending_buffs": []
 }
 ```
 
-The `token` field is stored in `WaveValidationService.waveToken` and must be included in the matching `completeWave` call.
+The `token` field is stored in `WaveValidationService.waveToken` and must be included in the matching `completeWave` call. A wave number that doesn't match a live save's current wave is rejected.
 
 #### `/api/waves/complete` request body
 ```json
@@ -91,9 +96,13 @@ The `token` field is stored in `WaveValidationService.waveToken` and must be inc
   "damage_taken": 20,
   "frame_samples": [...],
   "enemy_deaths": [...],
-  "upgrades_used": ["bullet_damage_1", "bullet_speed_1"]
+  "upgrades_used": ["bullet_damage_1", "bullet_speed_1"],
+  "planned_kills": [0, 1, 3],
+  "is_death": false
 }
 ```
+
+The body shown is abbreviated; the full field list is in [ONLINE_MODE.md](ONLINE_MODE.md#wave-completion--post-apiwavescomplete). The server pays the `planned_kills` from its own wave plan, plus the wave bonus unless `is_death`.
 
 `frame_samples` are sub-sampled (every other entry kept) if the array exceeds 200 entries to cap payload size. Each sample has `{ frame, timestamp, player: { x, y, vx, vy, health } }`.
 
@@ -107,50 +116,11 @@ All save endpoints require `Authorization: Bearer <token>`.
 
 | Endpoint | Method | Caller | Purpose |
 |----------|--------|--------|---------|
-| `/api/saves/game-stats` | POST | `SaveManager.saveGameStats()` | Persist wave number, kills, seed, time survived, and player state |
-| `/api/saves/points` | POST | `SaveManager.savePoints()` | Persist current point total |
-| `/api/saves/upgrades` | POST | `SaveManager.saveUpgrades()` | Persist ordered upgrade purchase history |
-| `/api/saves/death-state` | POST | `SaveManager.saveDeathState()` | Write the immutable death snapshot (waves completed, enemies killed, time survived, points at death) |
 | `/api/saves/full` | GET | `SaveManager.loadFullGame()` | Load the complete save; returns `null`-equivalent if no save or `can_continue = false` |
 | `/api/saves/validate-load` | GET | `SaveManager.hasSavedGame()` | Lightweight check for save existence and continuability |
 | `/api/saves/` | DELETE | `MainMenu` (new game flow) | Wipe the existing save before starting fresh |
 
-#### Save endpoint request bodies
-
-`/api/saves/game-stats`
-```json
-{
-  "current_wave": 5,
-  "current_kills": 42,
-  "seed": 1234567890,
-  "time_survived": 180,
-  "current_health": 80,
-  "current_max_health": 100,
-  "current_speed": 200,
-  "current_polygon_sides": 4,
-  "unlocked_attacks": ["bullet"]
-}
-```
-
-`/api/saves/upgrades`
-```json
-{
-  "purchase_history": [
-    { "upgrade_id": "bullet_damage_1", "purchased_at": 1714000000000, "wave_number": 2 }
-  ]
-}
-```
-
-`/api/saves/death-state`
-```json
-{
-  "frozen_at": 1714000000000,
-  "waves_completed": 4,
-  "enemies_killed": 38,
-  "time_survived": 175,
-  "points_at_death": 50
-}
-```
+The client doesn't write saves through these endpoints. The server saves each action itself, through the wave endpoints above (see [ONLINE_MODE.md](ONLINE_MODE.md#save-system)).
 
 #### `/api/saves/full` response shape (backend snake_case)
 ```json
@@ -158,7 +128,7 @@ All save endpoints require `Authorization: Bearer <token>`.
   "can_continue": true,
   "last_saved_at": 1714000000000,
   "game_stats": { "current_wave": 5, "current_kills": 42, "seed": ..., "time_survived": 180 },
-  "points": { "current_points": 120 },
+  "fragments": { "common": 900, "uncommon": 80, "rare": 6, "epic": 0, "legendary": 0 },
   "upgrades": { "purchase_history": [...] },
   "player_state": { "current_health": 80, "current_max_health": 100, ... },
   "death_state": null

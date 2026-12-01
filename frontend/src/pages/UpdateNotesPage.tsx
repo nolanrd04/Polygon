@@ -16,7 +16,11 @@ const UPDATE_NOTES: UpdateNote[] = [
     changes: [
       'Added an intermission phase in between waves',
       'Added a shop button and made it accessible during intermission and from the pause menu.',
-      'Added keybinds.'
+      'completely overhauled game economy. Fragments now drop from enemies and are used to purchase upgrades.',
+      'Added keybinds.',
+      'Performance boosts for mobile devices.',
+      'More obscurity in account creation.',
+      'Fonts handled locally rather than from Google API.',
     ]
   },
   {

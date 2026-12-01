@@ -213,8 +213,30 @@ export class HomingBullet extends Projectile {
     // whole display list (every bullet, particle and graphic) with a getData()
     // per object, allocating a new array per bullet per tick - cost was
     // homing bullets x ALL scene objects, which is what tanked late waves on mobile.
-    const enemies = (this.scene as MainScene).enemyManager?.getEnemiesUnfiltered()
+    // No early return when the list is empty: the trail particles below still
+    // need to spawn (e.g. during intermission, when no enemies exist).
+    const enemies = (this.scene as MainScene).enemyManager?.getEnemiesUnfiltered() ?? []
+
+    // do particle trail regardless of if enemies exist or not (like in intermission phase)
+    if (this.particleTimer % 16 === 0) {
+      const streak = Particle.NewParticlePerfect(StreakParticle, this.positionX, this.positionY, 0, 0, {
+        timeLeft: 300,
+        color: this.color,
+        rotation: this.container.rotation
+      })
+      // 12px long, 3px thick. Pool returns null when full, so null-check.
+      if (streak) 
+      {
+        streak.SetStreak(12, 1)
+      }
+    }
+    if (this.particleTimer % 5 === 0 && hasBurningBullets(this)) spawnBurningTrail(this)
+    /* - - - - - - - - */
+  
+    this.particleTimer++
+
     if (!enemies || enemies.length === 0) return
+
 
     let nearest: Enemy | null = null
     // Compare squared distances: same ordering, no sqrt per enemy.
@@ -246,25 +268,6 @@ export class HomingBullet extends Projectile {
       this.container.rotation = newAngle
       this.rotation = newAngle
     }
-
-    
-
-    if (this.particleTimer % 16 === 0) {
-      const streak = Particle.NewParticlePerfect(StreakParticle, this.positionX, this.positionY, 0, 0, {
-        timeLeft: 300,
-        color: this.color,
-        rotation: this.container.rotation
-      })
-      // 12px long, 3px thick. Pool returns null when full, so null-check.
-      if (streak) 
-      {
-        streak.SetStreak(12, 1)
-      }
-    }
-
-    if (this.particleTimer % 5 === 0 && hasBurningBullets(this)) spawnBurningTrail(this)
-
-    this.particleTimer++
   }
 
   private getDamageMultiplier(): number {

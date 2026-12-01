@@ -234,9 +234,6 @@ class SaveManagerClass {
           timeSurvived: data.game_stats.time_survived
         },
         fragments: data.fragments,
-        points: {
-          currentPoints: data.points.current_points
-        },
         upgrades: {
           purchaseHistory: data.upgrades.purchase_history.map(u => ({
             upgradeId: u.upgrade_id,
@@ -256,7 +253,7 @@ class SaveManagerClass {
           wavesCompleted: data.death_state.waves_completed,
           enemiesKilled: data.death_state.enemies_killed,
           timeSurvived: data.death_state.time_survived,
-          fragmentsAtDeath: pointsToFragments(data.death_state.points_at_death)
+          fragmentsAtDeath: data.death_state.fragments_at_death ?? pointsToFragments(data.death_state.points_at_death ?? 0)
         } : null,
         canContinue: data.can_continue,
         lastSavedAt: data.last_saved_at

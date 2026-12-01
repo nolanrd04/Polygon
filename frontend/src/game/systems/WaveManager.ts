@@ -20,6 +20,7 @@ const EnemyRegistry = getEnemyRegistry()
 interface PlannedSpawn {
   typeId: string
   fragments: FragmentCounts
+  planIndex: number  // position in spawns + bosses, reported to the server on payout
 }
 
 export class WaveManager {
@@ -63,8 +64,23 @@ export class WaveManager {
     EventBus.emit('wave-start', this.currentWave)
   }
 
-  /** Rolls the whole wave's enemy list and hands the fragment budget out across it. */
+  /**
+   * Online, spawns the server's plan for this wave. Offline, rolls the whole
+   * enemy list and hands the fragment budget out across it.
+   */
   private planWave(): void {
+    const serverPlan = waveValidation.getWavePlan(this.currentWave)
+    if (serverPlan) {
+      const regularCount = serverPlan.spawns.length
+      this.fragmentBudget = { enemies: emptyFragments(), bonus: serverPlan.bonus }
+      for (const entry of [...serverPlan.spawns, ...serverPlan.bosses]) {
+        for (const tier of FRAGMENT_TIERS) this.fragmentBudget.enemies[tier] += entry.fragments[tier]
+      }
+      this.plannedSpawns = serverPlan.spawns.map((e, i) => ({ typeId: e.type, fragments: e.fragments, planIndex: i }))
+      this.plannedBosses = serverPlan.bosses.map((e, i) => ({ typeId: e.type, fragments: e.fragments, planIndex: regularCount + i }))
+      return
+    }
+
     const bossTypes = this.difficulty.getScheduledBossSpawns(this.currentWave) ?? []
     const enemyCount = this.difficulty.getEnemyCount(this.currentWave)
     // Boss waves halve the regular pool; the boss spawns in addition.
@@ -80,13 +96,14 @@ export class WaveManager {
       typeId => EnemyRegistry[typeId]?.fragmentWeight ?? 1
     )
 
-    this.plannedSpawns = regularTypes.map((typeId, i) => ({ typeId, fragments: drops[i] }))
-    this.plannedBosses = bossTypes.map((typeId, i) => ({ typeId, fragments: drops[regularCount + i] }))
+    this.plannedSpawns = regularTypes.map((typeId, i) => ({ typeId, fragments: drops[i], planIndex: i }))
+    this.plannedBosses = bossTypes.map((typeId, i) => ({ typeId, fragments: drops[regularCount + i], planIndex: regularCount + i }))
   }
 
   private spawnPlanned(spawn: PlannedSpawn): void {
     this.enemyManager.spawnEnemy(spawn.typeId, undefined, undefined, true, enemy => {
       enemy.fragments = spawn.fragments
+      enemy.planIndex = spawn.planIndex
     })
   }
 

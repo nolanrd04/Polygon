@@ -104,6 +104,7 @@ export abstract class Enemy implements BuffHost {
   radius: number = 20
   color: number = 0xff0000
   fragments: FragmentCounts | null = null  // Paid on a player kill. Only planned wave spawns hold any (see WaveManager)
+  planIndex: number | null = null  // This enemy's slot in the wave plan, reported to the server when it pays
   bundleDropChance: number = 0  // 0 = use difficulty default; override per enemy type
   canDropBundle: boolean = true  // false = never drop bundles, regardless of bundleDropChance
   bundleDropMin: number = 1  // Minimum bundles to drop on death

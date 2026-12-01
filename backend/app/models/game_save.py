@@ -16,12 +16,46 @@ class OfferedUpgrade(BaseModel):
         return cls(id=upgrade_id, purchased=False)
 
 
+class FragmentPriceRecord(BaseModel):
+    """A price in one tier (see app.core.fragment_budget.FragmentPrice)."""
+    tier: str
+    amount: int = Field(..., ge=0)
+
+
+class ConversionRecord(BaseModel):
+    """One auto-convert step: `cost` of from_tier became `amount` of the price's tier."""
+    from_tier: str
+    amount: int = Field(..., ge=0)
+    cost: int = Field(..., ge=0)
+
+
 class UpgradeEntry(BaseModel):
     """Tracks an upgrade purchase with timestamp for ordering"""
     upgrade_id: str = Field(..., description="Upgrade ID")
     purchased_at: int = Field(..., description="Timestamp of purchase (ms)")
     wave_number: int = Field(..., description="Wave when purchased")
-    cost_paid: int | None = Field(default=None, description="Price after any discount; None on older entries and free grants")
+    # A plain int is a points price from before fragments.
+    cost_paid: FragmentPriceRecord | int | None = Field(default=None, description="Price after any discount; None on free grants")
+    conversions: List[ConversionRecord] = Field(default_factory=list, description="Auto-convert steps this purchase made")
+
+
+class PlannedEnemy(BaseModel):
+    type: str
+    fragments: Dict[str, int]
+
+
+class WavePlan(BaseModel):
+    """
+    A wave rolled up front by the server (app.core.fragment_budget.plan_wave).
+    A planned enemy's index is its position in spawns + bosses.
+    """
+    wave: int = Field(..., ge=1)
+    spawns: List[PlannedEnemy] = Field(default_factory=list)
+    bosses: List[PlannedEnemy] = Field(default_factory=list)
+    bonus: Dict[str, int] = Field(default_factory=dict)
+
+    def entries(self) -> List[PlannedEnemy]:
+        return self.spawns + self.bosses
 
 
 class DeathFrozenState(BaseModel):
@@ -30,7 +64,8 @@ class DeathFrozenState(BaseModel):
     waves_completed: int = Field(..., description="Waves completed at death")
     enemies_killed: int = Field(..., description="Enemies killed at death")
     time_survived: int = Field(..., description="Seconds survived")
-    points_at_death: int = Field(..., description="Points at death")
+    points_at_death: int = Field(default=0, description="Legacy: points at death, before fragments")
+    fragments_at_death: Optional[Dict[str, int]] = Field(default=None, description="Wallet at death")
 
 
 class GameSave(BaseMongoModel):
@@ -41,7 +76,7 @@ class GameSave(BaseMongoModel):
 
     MODULAR SAVE CATEGORIES:
     1. Game Stats (wave, kills, seed) - frozen on death
-    2. Points - persists after death
+    2. Fragments - persists after death
     3. Upgrades - ordered purchase history, persists after death
     4. Death State - frozen at death, immutable
     5. Player State - health, speed, etc.
@@ -59,9 +94,22 @@ class GameSave(BaseMongoModel):
     difficulty_id: str = Field(default="normal", description="Active difficulty (see app.core.difficulty)")
 
     # ==========================================
-    # POINTS (persists after death)
+    # FRAGMENTS (persists after death)
     # ==========================================
+    # None on a save from before fragments; start_wave converts its points.
+    fragments: Optional[Dict[str, int]] = Field(default=None)
+    # Legacy currency, read only for that conversion.
     current_points: int = Field(default=0, ge=0)
+
+    # The current wave's server-rolled plan, reused on a reload.
+    wave_plan: Optional[WavePlan] = Field(default=None)
+
+    @property
+    def wallet(self) -> Dict[str, int]:
+        from app.core.fragment_budget import normalize_wallet, points_to_fragments
+        if self.fragments is None:
+            return points_to_fragments(self.current_points)
+        return normalize_wallet(self.fragments)
 
     # ==========================================
     # UPGRADES (ordered, persists after death)
@@ -79,6 +127,13 @@ class GameSave(BaseMongoModel):
     # WaveService.collect_upgrade_bundle) - copied onto the next wave's token
     # so bundles left lying on the ground still have room to be granted.
     bundle_grant_carryover: int = Field(default=0, ge=0)
+
+    # Bundle pickups made between waves are written here at pickup time, so a
+    # reload keeps them. start_wave copies both onto the new token; the wave's
+    # completion (or death) clears them. Buffs are the rolled
+    # {buff, duration, stats}, held until the wave starts.
+    intermission_bundles_granted: int = Field(default=0, ge=0)
+    pending_bundle_buffs: List[Dict[str, Any]] = Field(default_factory=list)
 
     @field_validator('offered_upgrades', mode='before')
     @classmethod
@@ -131,7 +186,7 @@ class GameSave(BaseMongoModel):
             "example": {
                 "user_id": "507f1f77bcf86cd799439011",
                 "current_wave": 5,
-                "current_points": 1500,
+                "fragments": {"common": 900, "uncommon": 80, "rare": 6, "epic": 0, "legendary": 0},
                 "seed": 12345,
                 "current_health": 120,
                 "current_max_health": 120,
@@ -180,11 +235,6 @@ class GameStatsResponse(BaseModel):
     time_survived: int
 
 
-class PointsResponse(BaseModel):
-    """Response for points only"""
-    current_points: int
-
-
 class UpgradesResponse(BaseModel):
     """Response for upgrades only"""
     purchase_history: List[UpgradeEntry]
@@ -202,7 +252,7 @@ class PlayerStateResponse(BaseModel):
 class FullGameSaveResponse(BaseModel):
     """Full game save response (modular format)"""
     game_stats: GameStatsResponse
-    points: PointsResponse
+    fragments: Dict[str, int]
     upgrades: UpgradesResponse
     player_state: PlayerStateResponse
     death_state: Optional[DeathFrozenState]

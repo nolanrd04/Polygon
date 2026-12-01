@@ -656,10 +656,12 @@ export class MainScene extends Phaser.Scene {
       const seed = currentState.seed || Math.floor(Math.random() * 1000000)
 
       console.log('Starting wave from MainScene:', waveNumber, 'with seed:', seed)
-      // For new games, wave_service.start_wave()'s wave-1 branch already
-      // creates the backend save with the 70pt starting bonus - no separate
-      // sync needed.
+      // Online, wave_service.start_wave()'s wave-1 branch creates the backend
+      // save with its own starting fragments roll, and startWave replaces the
+      // local roll above with that wallet.
       await waveValidation.startWave(waveNumber, seed)
+      // A reload keeps bundle buffs picked up between waves (the save holds them).
+      this.pendingBundleBuffs.push(...waveValidation.takePendingBuffs())
 
       // Play looping background music
       // Start with volume at 75%

@@ -59,10 +59,25 @@
     "arrow_head_tail": 20,
     "super_diamond": 28
   },
-  "score_chance": {
-    "arrow_head": 1,
-    "arrow_head_body": 0,
-    "arrow_head_tail": 0
+  "fragment_weight": {
+    "arrow_head": 30,
+    "arrow_head_body": 1,
+    "arrow_head_tail": 1,
+    "diamond": 1.25,
+    "dodecahedron": 20,
+    "hexagon": 2,
+    "octogon": 2.5,
+    "pentagon": 1.5,
+    "seeking_square": 1,
+    "square": 1.25,
+    "super_diamond": 1.25,
+    "super_hexagon": 2,
+    "super_octogon": 2.5,
+    "super_pentagon": 2,
+    "super_square": 1.25,
+    "super_triangle": 1,
+    "suspicious_square": 1,
+    "triangle": 1
   },
   "bundle_drop_chance": {
     "arrow_head": 1,

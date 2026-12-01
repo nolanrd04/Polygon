@@ -118,9 +118,7 @@ export default function GamePage() {
 
         // Initialize ref with restored state
         lastGameStateRef.current = GameManager.getState()
-
-        // Clear the flag
-        sessionStorage.removeItem('loadSavedGame')
+        // The flag stays set so a page refresh reloads this save too.
       }
 
       // Get selected attack from sessionStorage
@@ -153,6 +151,11 @@ export default function GamePage() {
     EventBus.on('wave-start', (wave: number) => {
       // Update wave number immediately when wave starts
       setWaveData(prev => ({ ...prev, wave }))
+      // A started online wave means the server save exists; refreshing from
+      // here on must reload it instead of starting a fresh run at wave 1.
+      if (localStorage.getItem('token') && !GameManager.getPlayerStats().isDead) {
+        sessionStorage.setItem('loadSavedGame', 'true')
+      }
       // Update ref with latest game state
       lastGameStateRef.current = GameManager.getState()
     })

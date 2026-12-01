@@ -61,7 +61,7 @@ const WIDTH_BASIC = Math.round(FONT_PX * 10.4)
 const FRAME_BUDGET_MS = 1000 / 60
 
 /**
- * Parked under the wave/points block on the right, NOT top-left where it used
+ * Parked under the wave/fragments block on the right, NOT top-left where it used
  * to sit on top of the health bar. GameHUD scales itself 0.5 on mobile, so the
  * block it has to clear is half as tall there. Derived from `hudBlockBottom()`
  * so it follows that block when it grows (stacked fragments on portrait phones).

@@ -8,9 +8,10 @@ Like projectiles (see projectile_defs_sync.py), enemy stats are imperative
 (frontend/src/game/entities/enemies/*.ts), not a declarative object like
 upgrades. This parses each class body, extracts SetDefaults()'s literal
 numeric assignments for the fields the backend anti-cheat actually consumes
-(health/damage/scoreChance/bundleDropChance/bundleDropMax), plus each boss
+(health/damage/bundleDropChance/bundleDropMax), plus each boss
 drop table's summed `count.max` as bundle_drop_max (see DROP_TABLES - those
-bosses override DropBundles() instead of using bundleDropMax), and maps
+bosses override DropBundles() instead of using bundleDropMax), plus each
+class's `static fragmentWeight` (inherited, default 1 on Enemy), and maps
 class name -> enemy id
 via the same registry (index.ts's ENEMY_TYPES) EnemyManager itself uses -
 so a new enemy only needs adding there, same as the frontend already requires.
@@ -30,7 +31,7 @@ they stay hand-maintained in enemies.json:
     super octogon (SuspiciousSquare.AI), and its AI()'s seeking-square
     minion timer. See enemy_data.get_family_members().
   - arrow_head / arrow_head_body / arrow_head_tail (base_health, base_damage,
-    score_chance, bundle_drop_chance): these three don't extend Enemy
+    fragment_weight, bundle_drop_chance): these three don't extend Enemy
     directly (ArrowHeadHead/Body/Tail extend ArrowHeadPart), and their
     SetDefaults() pulls stats from ArrowHeadConfig.ts rather than assigning
     numeric literals - e.g. `this.health = cfg.head.health` and
@@ -44,7 +45,8 @@ they stay hand-maintained in enemies.json:
       base_damage.arrow_head       = head.damage
       base_damage.arrow_head_body  = head.damage * segment.damageRatio(0)  # body's fallbackT
       base_damage.arrow_head_tail  = head.damage * segment.damageRatio(1)  # tail's fallbackT
-      score_chance / bundle_drop_chance: head mirrors cfg.head.*, body/tail are always 0
+      bundle_drop_chance: head mirrors cfg.head.*, body/tail are always 0
+      fragment_weight: head mirrors ArrowHeadHead.fragmentWeight, body/tail are 1 (never planned)
     (arrow_head's bundle_drop_max is the exception - it's parsed from
     ArrowHeadConfig.drops via DROP_TABLES, so it IS checked.)
 
@@ -70,7 +72,6 @@ BACKEND_JSON = REPO_ROOT / "backend/app/core/data/enemies.json"
 FIELDS = {
     "health": "base_health",
     "damage": "base_damage",
-    "scoreChance": "score_chance",
     "bundleDropChance": "bundle_drop_chance",
     "bundleDropMax": "bundle_drop_max",
 }
@@ -189,9 +190,40 @@ def _class_to_id() -> dict[str, str]:
     }
 
 
+def _number(text: str) -> float:
+    value = float(text)
+    return int(value) if value.is_integer() else value
+
+
+def _fragment_weights(class_to_id: dict[str, str]) -> dict[str, float]:
+    """Each registry class's `static fragmentWeight`, walking up `extends` to Enemy's default."""
+    parents: dict[str, str] = {}
+    statics: dict[str, float] = {}
+    for ts_file in sorted(ENEMIES_DIR.glob("*.ts")):
+        text = ts_file.read_text()
+        for m in re.finditer(r"export (?:abstract )?class (\w+)(?: extends (\w+))?\b[^{]*\{", text):
+            if m.group(2):
+                parents[m.group(1)] = m.group(2)
+            body = _extract_balanced(text, m.end() - 1)
+            weight = re.search(rf"static fragmentWeight(?:\s*:\s*number)?\s*=\s*({NUMBER})\b", body)
+            if weight:
+                statics[m.group(1)] = _number(weight.group(1))
+
+    def resolve(cls: str) -> float | None:
+        while cls not in statics:
+            if cls not in parents:
+                return None  # class not in this folder (commented-out registry entry)
+            cls = parents[cls]
+        return statics[cls]
+
+    weights = {enemy_id: resolve(cls) for cls, enemy_id in class_to_id.items()}
+    return {enemy_id: w for enemy_id, w in weights.items() if w is not None}
+
+
 def parse_frontend_enemies() -> dict[str, dict[str, float]]:
     class_to_id = _class_to_id()
     by_key: dict[str, dict[str, float]] = {key: {} for key in FIELDS.values()}
+    by_key["fragment_weight"] = _fragment_weights(class_to_id)
 
     for ts_file in sorted(ENEMIES_DIR.glob("*.ts")):
         text = ts_file.read_text()

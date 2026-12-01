@@ -7,8 +7,6 @@ export default function RegisterPage() {
   const navigate = useNavigate()
   const isBackendConnected = useBackendConnection()
   const [username, setUsername] = useState('')
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
@@ -58,8 +56,6 @@ export default function RegisterPage() {
     try {
       await axios.post('/api/auth/register', {
         username,
-        first_name: firstName,
-        last_name: lastName,
         password
       })
       navigate('/login')
@@ -114,26 +110,6 @@ export default function RegisterPage() {
             </div>
           )}
         </div>
-
-        <input
-          type="text"
-          placeholder="First Name"
-          value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
-          className="px-4 py-3 bg-polygon-dark border border-gray-700 rounded text-white focus:border-polygon-primary focus:outline-none"
-          required
-          maxLength={100}
-        />
-
-        <input
-          type="text"
-          placeholder="Last Name"
-          value={lastName}
-          onChange={(e) => setLastName(e.target.value)}
-          className="px-4 py-3 bg-polygon-dark border border-gray-700 rounded text-white focus:border-polygon-primary focus:outline-none"
-          required
-          maxLength={100}
-        />
 
         <input
           type="password"

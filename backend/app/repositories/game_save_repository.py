@@ -1,6 +1,8 @@
-from typing import Optional, List
+from typing import Any, Dict, Optional, List
+from datetime import datetime
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo import ReturnDocument
 from app.repositories.base import BaseRepository
 from app.models.game_save import GameSave
 
@@ -16,6 +18,30 @@ class GameSaveRepository(BaseRepository[GameSave]):
         if isinstance(user_id, str):
             user_id = ObjectId(user_id)
         return await self.find_one({"user_id": user_id})
+
+    async def update_if_wallet_unchanged(
+        self,
+        save_id: str | ObjectId,
+        expected_wallet: Dict[str, int],
+        update_data: Dict[str, Any],
+        extra_filter: Optional[Dict[str, Any]] = None
+    ) -> Optional[GameSave]:
+        """
+        Apply update_data only if the stored wallet still equals expected_wallet,
+        so two concurrent spends can't both pay from the same fragments. Returns
+        None when the wallet changed in between.
+        """
+        if isinstance(save_id, str):
+            save_id = ObjectId(save_id)
+        query: Dict[str, Any] = {"_id": save_id, **(extra_filter or {})}
+        for tier, count in expected_wallet.items():
+            query[f"fragments.{tier}"] = count
+        result = await self.collection.find_one_and_update(
+            query,
+            {"$set": {**update_data, "updated_at": datetime.utcnow()}},
+            return_document=ReturnDocument.AFTER
+        )
+        return GameSave.from_mongo(result) if result else None
 
     async def delete_by_user_id(self, user_id: str | ObjectId) -> bool:
         """Delete the game save for a user"""

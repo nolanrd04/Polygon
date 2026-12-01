@@ -15,13 +15,13 @@ The entry point for authenticated and unauthenticated users alike. On mount it c
 | Condition | What the user sees |
 |-----------|--------------------|
 | Logged in, active save | `CONTINUE GAME` button (shows current wave) + `NEW GAME` |
-| Logged in, save is game-over | Run-ended stats panel (wave, points, kills) + `NEW GAME` |
+| Logged in, save is game-over | Run-ended stats panel (wave, "Final Fragments" per tier, kills) + `NEW GAME`. A death recorded before fragments only has points, which show as commons |
 | Logged in, no save | `PLAY` button |
 | Not logged in | `PLAY OFFLINE`, `LOAD FROM SAVE`, `LOGIN` buttons |
 
 **Key behaviors:**
 - `NEW GAME` calls `DELETE /api/saves/` to wipe the existing backend save before navigating to `AttackSelectPage`.
-- `CONTINUE GAME` sets `sessionStorage.loadSavedGame = 'true'` then navigates to `/game`. `GamePage` reads this flag and calls `SaveManager.loadFullGame()`.
+- `CONTINUE GAME` sets `sessionStorage.loadSavedGame = 'true'` then navigates to `/game`. `GamePage` reads this flag and calls `SaveManager.loadFullGame()`. `GamePage` also sets the same flag on each `wave-start` while an online run is alive, so refreshing the page reloads the run instead of starting a new one (a refresh after dying returns to the menu). Health comes back as last saved: the last completed wave's, adjusted by any max-health upgrade bought since.
 - `PLAY OFFLINE` sets `sessionStorage.playOffline = 'true'` and `sessionStorage.selectedAttack = 'bullet'` then navigates directly to `/game`, bypassing attack selection.
 - `LOAD FROM SAVE` opens a `LoadGameModal` for the copy-paste sandbox save flow.
 

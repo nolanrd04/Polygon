@@ -13,7 +13,7 @@ analysis time - nothing here stores interval data separately. See
 backend/scripts/analyze_runs.py for the consumption side.
 """
 
-from typing import List, Optional
+from typing import Dict, List, Optional
 from datetime import datetime
 from pydantic import BaseModel, Field
 from app.models.base import BaseMongoModel, PyObjectId
@@ -32,16 +32,16 @@ GAME_VERSION = settings.game_version
 class OfferRoll(BaseModel):
     """One shop offer as recorded into a WaveSnapshot."""
     upgrades: List[str] = Field(default_factory=list)
-    # Points held when this roll appeared (see RolledOffer.points_at_roll on
-    # the wave token). None for offers recorded before points tracking.
+    # Wallet when this roll appeared (see RolledOffer.wallet_at_roll on the
+    # wave token). None for offers recorded before fragments.
+    wallet_at_roll: Optional[Dict[str, int]] = Field(default=None)
+    # Legacy: points held at the roll, before fragments.
     points_at_roll: Optional[int] = Field(default=None)
-    # Slots whose cost exceeded points_at_roll - resolved once at snapshot
-    # write time with the costs that were live for THIS run (same
-    # historical-correctness reasoning as enemy_total_health_spawned: a
-    # future cost rebalance must not rewrite old runs' affordability).
-    # Pick-rate analysis excludes these from the denominator - not buying
-    # what you couldn't afford isn't a preference signal - and they feed the
-    # unaffordable_offers metric. Empty when points_at_roll is unknown.
+    # Slots the wallet couldn't cover even with auto-convert, at the offered
+    # (discounted) price recorded at roll time, so a later rebalance can't
+    # rewrite old runs. Pick-rate analysis excludes these from the
+    # denominator, and they feed the unaffordable_offers metric. Empty when
+    # wallet_at_roll is unknown.
     unaffordable: List[str] = Field(default_factory=list)
 
 
@@ -106,10 +106,18 @@ class WaveSnapshot(BaseModel):
     # pressure", which conflates enemy-count/composition design choices in.
     enemy_health_multiplier: float = Field(default=1.0, ge=0)
 
-    # Economy
-    points_earned: int = Field(default=0, ge=0)
-    points_spent: int = Field(default=0, ge=0)  # shop upgrade costs paid this wave
+    # Economy, per tier. Earned includes the bonus; spent is shop prices paid
+    # in each price's own tier, after any auto-convert.
+    fragments_earned: Dict[str, int] = Field(default_factory=dict)
+    fragments_bonus: Dict[str, int] = Field(default_factory=dict)
+    fragments_spent: Dict[str, int] = Field(default_factory=dict)
+    # What auto-convert broke down or built up to pay, by source tier.
+    fragments_auto_converted: Dict[str, int] = Field(default_factory=dict)
     rerolls: int = Field(default=0, ge=0)
+    reroll_commons_spent: int = Field(default=0, ge=0)
+    # Legacy, before fragments.
+    points_earned: int = Field(default=0, ge=0)
+    points_spent: int = Field(default=0, ge=0)
     reroll_points_spent: int = Field(default=0, ge=0)
 
     # Build trajectory. upgrade_offers is every shop offer shown this wave in
@@ -163,7 +171,8 @@ class GameRun(BaseMongoModel):
     total_kills: Optional[int] = Field(default=None)
     total_damage_dealt: Optional[int] = Field(default=None)
     total_damage_taken: Optional[int] = Field(default=None)
-    total_points_earned: Optional[int] = Field(default=None)
+    total_fragment_value_earned: Optional[int] = Field(default=None)  # in commons
+    total_points_earned: Optional[int] = Field(default=None)  # legacy
     total_time_seconds: Optional[int] = Field(default=None)  # wall clock, mirrors DeathFrozenState.time_survived
 
     wave_snapshots: List[WaveSnapshot] = Field(default_factory=list)

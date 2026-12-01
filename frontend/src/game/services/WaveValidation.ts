@@ -19,6 +19,20 @@ import {
   type FragmentPrice,
 } from '../systems/FragmentBudget'
 
+/** One enemy in a server-rolled wave plan. */
+export interface PlannedEnemyData {
+  type: string
+  fragments: FragmentCounts
+}
+
+/** A wave the server rolled up front. A planned enemy's index is its position in spawns + bosses. */
+export interface WavePlanData {
+  wave: number
+  spawns: PlannedEnemyData[]
+  bosses: PlannedEnemyData[]
+  bonus: FragmentCounts
+}
+
 // Variant pity: on the wave-start offer for VARIANT_PITY_WAVE, a player who
 // owns none of their attack type's variants gets an offer made entirely of
 // them, so nobody walks into the boss without the option of an attack variant.
@@ -69,6 +83,12 @@ export class WaveValidationService {
   private dotDamage: number = 0
   private damageTaken: number = 0
   private fragmentsEarnedThisWave: FragmentCounts = emptyFragments()
+  // Online only: the server's plan for the token's wave, and which of its
+  // enemies paid out. The server pays those indices from its own copy.
+  private wavePlan: WavePlanData | null = null
+  private plannedKills: number[] = []
+  // Between-waves bundle buffs the save already holds (restored on a reload).
+  private pendingBuffs: BundleBuffRoll[] = []
   private shotsFired: number[] = []  // ms since wave start, one per cooldown-gated Player.shoot() call
   private shotFrames: number[] = []  // frame of each shotsFired entry, places it on the server's buff timeline
   // Frame the player pressed Start Wave on. The counter starts at token issue
@@ -190,6 +210,8 @@ export class WaveValidationService {
       this.dotDamage = 0
       this.damageTaken = 0
       this.fragmentsEarnedThisWave = emptyFragments()
+      this.wavePlan = null
+      this.plannedKills = []
       this.shotsFired = []
       this.shotFrames = []
       this.waveStartFrame = null
@@ -232,9 +254,19 @@ export class WaveValidationService {
       this.dotDamage = 0
       this.damageTaken = 0
       this.fragmentsEarnedThisWave = emptyFragments()
+      this.wavePlan = response.data.wave_plan ?? null
+      this.plannedKills = []
       this.shotsFired = []
       this.shotFrames = []
       this.waveStartFrame = null
+
+      this.pendingBuffs = response.data.pending_buffs ?? []
+
+      // The server's wallet is authoritative (a new run's starting fragments
+      // on wave 1, and a converted old points save).
+      if (response.data.fragments) {
+        GameManager.updatePlayerStats({ fragments: response.data.fragments })
+      }
 
       console.log(`Wave ${waveNumber} started. Token expires in ${response.data.expires_in}s`)
       console.log('Stored offeredUpgrades:', this.offeredUpgrades)
@@ -337,6 +369,26 @@ export class WaveValidationService {
     return this.fragmentsEarnedThisWave
   }
 
+  /** Record that a planned enemy paid out, by its index in the server's plan. */
+  /** Saved between-waves buffs from the last start response; empties the list. */
+  takePendingBuffs(): BundleBuffRoll[] {
+    const buffs = this.pendingBuffs
+    this.pendingBuffs = []
+    return buffs
+  }
+
+  recordPlannedKill(planIndex: number) {
+    if (GameManager.getPlayerStats().isDead) {
+      return
+    }
+    this.plannedKills.push(planIndex)
+  }
+
+  /** The server's plan for this wave, or null offline (WaveManager rolls its own). */
+  getWavePlan(wave: number): WavePlanData | null {
+    return this.wavePlan && this.wavePlan.wave === wave ? this.wavePlan : null
+  }
+
   /**
    * Record a weapon discharge (one per cooldown-gated Player.shoot() call -
    * NOT one per hit; a single discharge can produce many hits at once via
@@ -431,6 +483,7 @@ export class WaveValidationService {
         frame_samples: this.frameSamples,
         enemy_deaths: this.enemyDeaths,
         upgrades_used: appliedUpgrades,
+        planned_kills: this.plannedKills,
         fragments_earned: this.fragmentsEarnedThisWave,
         shots_fired: this.shotsFired,
         shot_frames: this.shotFrames,
@@ -442,9 +495,9 @@ export class WaveValidationService {
         }
       })
 
-      // Sync the authoritative wallet (wave bonus + clamped per-kill credit)
-      // back to GameManager regardless of pass/fail - the server still
-      // credits fragments on non-critical validation failures.
+      // Sync the authoritative wallet (planned kills + wave bonus) back to
+      // GameManager regardless of pass/fail - the server still credits
+      // fragments on non-critical validation failures.
       if (response.data.fragments) {
         GameManager.updatePlayerStats({ fragments: response.data.fragments })
       }
@@ -466,6 +519,7 @@ export class WaveValidationService {
       // Reset for next wave
       this.waveToken = null
       this.fragmentsEarnedThisWave = emptyFragments()
+      this.plannedKills = []
       this.shotsFired = []
       this.shotFrames = []
     }
@@ -504,7 +558,9 @@ export class WaveValidationService {
 
       const response = await axios.post('/api/waves/select-upgrade', {
         upgrade_id: upgradeId,
-        wave: waveNumber
+        wave: waveNumber,
+        // The server only converts when the shop toggle is on, same as offline.
+        auto_convert: this.autoConvert
       }, {
         headers: {
           'Authorization': `Bearer ${token}`

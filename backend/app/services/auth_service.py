@@ -23,8 +23,6 @@ class AuthService:
     async def register_user(
         self,
         username: str,
-        first_name: str,
-        last_name: str,
         password: str
     ) -> User:
         """Register a new user and create their player stats"""
@@ -39,8 +37,6 @@ class AuthService:
         try:
             user = User(
                 username=username,
-                first_name=first_name,
-                last_name=last_name,
                 hashed_password=get_password_hash(password)
             )
         except ValidationError as e:

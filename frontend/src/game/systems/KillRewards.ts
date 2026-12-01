@@ -19,6 +19,7 @@ export function awardPlayerKill(killed: Enemy): void {
   if (enemy.fragments) {
     GameManager.addFragments(enemy.fragments)
     waveValidation.recordFragmentsEarned(enemy.fragments)
+    if (enemy.planIndex !== null) waveValidation.recordPlannedKill(enemy.planIndex)
     EventBus.emit('fragments-awarded', { x: enemy.x, y: enemy.y, counts: enemy.fragments })
   }
 

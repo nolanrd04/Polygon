@@ -44,9 +44,16 @@ Halves the normal enemy count (`× 0.5`), then:
 
 Creates a repeating Phaser timer event at `difficulty.getSpawnDelay(wave)` ms intervals. Each tick:
 1. Checks if all enemies have been spawned.
-2. Calls `selectWeightedRandom(difficulty.getSpawnWeights(wave))` to pick an enemy type.
-3. Calls `enemyManager.spawnEnemy(typeId)`.
-4. Destroys the timer once all enemies are spawned.
+2. Takes the next entry from the wave plan (`plannedSpawns`; see below) and calls `spawnPlanned`, which spawns that type through `enemyManager.spawnEnemy` and sets the enemy's `fragments` and `planIndex` in its `configure` callback.
+3. Destroys the timer once all enemies are spawned.
+
+### Wave plan (`planWave()`)
+
+The wave's spawn list and fragment payouts are planned before the first enemy spawns.
+- **Online:** the plan is the server's, from `waveValidation.getWavePlan(wave)`: `spawns`, `bosses` and the `bonus`. `WaveManager` spawns exactly those enemies, so the server knows what can pay. A reload gets the same plan back.
+- **Offline:** `WaveManager` rolls the plan itself. It picks the regular types with `selectWeightedRandom(difficulty.getSpawnWeights(wave))`, rolls the wave's fragment budget with `rollWaveBudget` (90% to enemies, 10% to the wave bonus) and hands each tier's fragments to the planned enemies with `distributeFragments`, weighted by each class's static `fragmentWeight` times a random 0.8–1.2.
+
+A planned enemy's `planIndex` is its position in `spawns` then `bosses`. Boss waves halve the regular pool and the bosses spawn in addition, 2 seconds after the wave starts. In dev, `logFragmentCheck()` logs whether a full clear paid every planned fragment.
 
 ### `selectWeightedRandom(weights)`
 
@@ -66,10 +73,11 @@ Called by `MainScene` when `isWaveComplete()` returns `true`.
 2. Calls `waveValidation.completeWave(currentWave)` for backend validation.
 3. Emits `clear-projectiles` to destroy all in-flight projectiles.
 4. If `currentWave % 6 === 0`: emits `evolution-milestone` for polygon evolution.
-5. Calls `GameManager.completeWave()` (awards wave bonus points, triggers save, pre-loads next upgrades).
+5. Calls `GameManager.completeWave(bonus)` with the plan's wave bonus (pays it offline only; online the server already paid it and returned the wallet), which also pre-loads the next wave's token, offer and plan.
 6. Increments `currentWave`.
 7. Calls `GameManager.setWave(currentWave)`.
-8. Saves the incremented wave to backend (if player is alive).
+
+Online persistence already happened in step 2, inside `waveValidation.completeWave()`.
 
 The game is now in the intermission.
 

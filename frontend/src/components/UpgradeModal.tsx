@@ -80,7 +80,7 @@ const SHOP_TABS: { id: ShopTab; label: string; shortLabel: string; comingSoon?: 
   { id: 'roll', label: 'Roll Upgrades', shortLabel: 'Roll' },
   { id: 'convert', label: 'Convert Fragments', shortLabel: 'Convert' },
   { id: 'upgrades', label: 'Purchase Upgrades', shortLabel: 'Upgrades', comingSoon: true },
-  { id: 'buildables', label: 'Purchase Buildables', shortLabel: 'Buildables', comingSoon: true },
+  { id: 'buildables', label: 'TBD', shortLabel: 'TBD...', comingSoon: true },
 ]
 
 /** The bordered box every shop tab sits in; Close / Start Wave stay outside it. */
@@ -183,8 +183,6 @@ function ConvertPanel({ fragments }: { fragments: FragmentCounts }) {
           aria-label="Amount to convert"
           value={draft}
           onChange={e => handleTyped(e.target.value)}
-          onBlur={() => setAmount(clampAmount(amount))}
-          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
           className={`text-center font-bold text-white tabular-nums bg-transparent border-b-2 border-gray-600 focus:border-polygon-primary outline-none ${isMobile ? 'w-12 text-xs' : 'w-24 text-lg'}`}
         />
         <button onClick={() => changeAmount(1)} className={stepButtonClass}>+1</button>

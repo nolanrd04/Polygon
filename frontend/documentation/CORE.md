@@ -29,7 +29,7 @@ The single source of truth for all runtime game state. Both the Phaser scene (sy
 | `health` | `number` | Current HP |
 | `maxHealth` | `number` | Maximum HP |
 | `speed` | `number` | Movement speed (px/s) |
-| `points` | `number` | Currency for buying upgrades |
+| `fragments` | `FragmentCounts` | The wallet: a count per tier (common to legendary) for buying upgrades, rerolling and converting. See `systems/FragmentBudget.ts` |
 | `kills` | `number` | Total enemies killed |
 | `polygonSides` | `number` | Player polygon sides (3 = triangle, evolves over time) |
 | `unlockedAttacks` | `string[]` | Attack types available to the player |
@@ -44,10 +44,11 @@ The single source of truth for all runtime game state. Both the Phaser scene (sy
 | `updatePlayerStats(updates)` | Merges partial updates into player stats, emits `player-stats-update` |
 | `takeDamage(amount)` | Reduces health, triggers `player-death` on reaching 0 (once per session) |
 | `heal(amount)` | Restores health, capped at `maxHealth` |
-| `addPoints(points)` | Increments points, emits `player-stats-update` |
+| `addFragments(counts)` | Adds per-tier counts to the wallet, emits `player-stats-update`. Keeps working after death |
 | `addKill()` | Increments kill count; blocked after death |
 | `applyUpgrade(id, effects)` | Adds upgrade ID to the list and applies simple stat effects |
-| `completeWave()` | Marks wave inactive, awards wave bonus points, triggers backend save and pre-loads next wave's upgrades |
+| `completeWave(bonus)` | Marks the wave inactive, pre-loads the next wave (token, offer and plan) and emits `wave-complete` with the bonus. Offline it adds the wave bonus to the wallet itself; online the server pays it and the wallet arrives with the `/api/waves/complete` response, so adding it here would double-count |
+| `resetStatsToBase()` | Resets max health, speed and polygon sides to their base values. `UpgradeSystem.replay()` calls it before re-applying the ledger; health and the wallet are untouched |
 | `startWave()` | Marks wave as active |
 | `setWave(n)` | Sets the current wave number (called by WaveManager) |
 | `pause()` / `resume()` | Toggles pause state, emits `game-pause` / `game-resume` |

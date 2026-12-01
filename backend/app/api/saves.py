@@ -5,7 +5,7 @@ from app.core.security import get_current_user
 from app.models.user import User
 from app.models.game_save import (
     UpgradeEntry, DeathFrozenState,
-    GameStatsResponse, PointsResponse, UpgradesResponse, PlayerStateResponse,
+    GameStatsResponse, UpgradesResponse, PlayerStateResponse,
     FullGameSaveResponse
 )
 from app.repositories.game_save_repository import GameSaveRepository
@@ -14,7 +14,7 @@ from app.repositories.player_stats_repository import PlayerStatsRepository
 router = APIRouter()
 
 
-# NOTE: Points, upgrades, game-stats, and death-state are no longer accepted
+# NOTE: Fragments, upgrades, game-stats, and death-state are no longer accepted
 # as direct client saves. All of it is now written server-side by
 # wave_service.complete_wave() (normal completion AND death, via is_death) and
 # waves.py's select_upgrade/reroll — the only endpoints with a legitimate,
@@ -107,7 +107,6 @@ async def load_full_game(
         time_survived=getattr(save, 'time_survived', 0)
     )
 
-    points = PointsResponse(current_points=save.current_points)
 
     # Get upgrade history (prefer new format, fallback to legacy)
     upgrade_history = getattr(save, 'upgrade_history', None)
@@ -151,7 +150,7 @@ async def load_full_game(
 
     return FullGameSaveResponse(
         game_stats=game_stats,
-        points=points,
+        fragments=save.wallet,
         upgrades=upgrades,
         player_state=player_state,
         death_state=death_state,

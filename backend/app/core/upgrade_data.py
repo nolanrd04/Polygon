@@ -41,12 +41,15 @@ def get_upgrade(upgrade_id: str) -> Dict[str, Any] | None:
     return UPGRADES.get(upgrade_id)
 
 
-def get_roll_cost(upgrade: Dict[str, Any], discounted: bool, difficulty: Difficulty) -> int:
-    """What an upgrade costs when bought from a rolled offer."""
+def get_roll_price(upgrade: Dict[str, Any], discounted: bool, difficulty: Difficulty) -> Dict[str, Any]:
+    """
+    What an upgrade costs from a rolled offer: `cost` fragments of its own
+    rarity, discount included. Mirrors getRollPrice in FragmentBudget.ts.
+    """
     cost = upgrade.get("cost", 0)
-    if not discounted:
-        return cost
-    return math.ceil(cost * (100 - difficulty.roll_discount_percent) / 100)
+    if discounted:
+        cost = math.ceil(cost * (100 - difficulty.roll_discount_percent) / 100)
+    return {"tier": upgrade.get("rarity", "common"), "amount": cost}
 
 
 def roll_offer_discounts(offers: List[Dict[str, Any]], difficulty: Difficulty) -> List[Dict[str, Any]]:

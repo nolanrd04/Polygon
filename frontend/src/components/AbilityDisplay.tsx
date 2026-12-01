@@ -188,7 +188,7 @@ function AbilityPad({ slot, left, top, size }: {
  *
  * Each component reports its own extent rather than this file guessing at another
  * one's Tailwind — `hudBlockBottom()` covers the health readout (left) and the
- * wave/points block (right), `perfOverlayBottom()` the FPS readout parked under
+ * wave/fragments block (right), `perfOverlayBottom()` the FPS readout parked under
  * the wave block, returning 0 when it is switched off.
  *
  * One ceiling for both columns keeps the pairs level with each other. The right

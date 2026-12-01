@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import axios from '../config/axios'
 import { useBackendConnection } from '../hooks/useBackendConnection'
 import LoadGameModal from '../components/LoadGameModal'
+import { FragmentRow } from '../components/FragmentIcon'
+import { emptyFragments, pointsToFragments, type FragmentCounts } from '../game/systems/FragmentBudget'
 
 export default function MainMenu() {
   const navigate = useNavigate()
@@ -11,7 +13,7 @@ export default function MainMenu() {
   const [hasSavedGame, setHasSavedGame] = useState(false)
   const [savedGameWave, setSavedGameWave] = useState(0)
   const [isGameOver, setIsGameOver] = useState(false)
-  const [finalStats, setFinalStats] = useState({ wave: 0, points: 0, kills: 0 })
+  const [finalStats, setFinalStats] = useState<{ wave: number; fragments: FragmentCounts; kills: number }>({ wave: 0, fragments: emptyFragments(), kills: 0 })
   const [showLoadModal, setShowLoadModal] = useState(false)
 
   useEffect(() => {
@@ -46,10 +48,12 @@ export default function MainMenu() {
           const deathState = response.data.death_state
           setFinalStats({
             wave: deathState?.waves_completed ?? response.data.game_stats.current_wave,
-            points: deathState?.points_at_death ?? response.data.points.current_points,
+            // Deaths from before fragments only recorded points.
+            fragments: deathState?.fragments_at_death
+              ?? (deathState?.points_at_death ? pointsToFragments(deathState.points_at_death) : response.data.fragments),
             kills: deathState?.enemies_killed ?? response.data.game_stats.current_kills ?? 0
           })
-          console.log('[MAIN MENU] Run ended - Wave:', deathState?.waves_completed, 'Points:', deathState?.points_at_death, 'Kills:', deathState?.enemies_killed)
+          console.log('[MAIN MENU] Run ended - Wave:', deathState?.waves_completed, 'Fragments:', deathState?.fragments_at_death, 'Kills:', deathState?.enemies_killed)
         } else {
           console.log('[MAIN MENU] Game is active - showing continue button')
         }
@@ -124,7 +128,7 @@ export default function MainMenu() {
             <h2 className="text-xl font-bold text-red-400 mb-2">RUN ENDED</h2>
             <div className="text-gray-300 text-sm space-y-1">
               <p>Wave Reached: <span className="text-white font-bold">{finalStats.wave}</span></p>
-              <p>Final Points: <span className="text-white font-bold">{finalStats.points}</span></p>
+              <div className="flex flex-wrap items-center gap-x-2">Final Fragments: <FragmentRow counts={finalStats.fragments} size={12} className="font-bold" /></div>
               <p>Total Kills: <span className="text-white font-bold">{finalStats.kills}</span></p>
             </div>
           </div>
@@ -144,6 +148,7 @@ export default function MainMenu() {
         <button
           disabled={!isBackendConnected}
           onClick={async () => {
+            sessionStorage.removeItem('loadSavedGame')
             // If user has a saved game, delete it (starting fresh)
             if (hasSavedGame && isLoggedIn) {
               const token = localStorage.getItem('token')

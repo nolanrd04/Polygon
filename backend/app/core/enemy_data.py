@@ -36,7 +36,7 @@ def _load_enemy_data() -> tuple[
     base_health = data["base_health"]
     base_damage = data["base_damage"]
     min_wave = data["min_wave"]
-    score_chance = data["score_chance"]
+    fragment_weight = data["fragment_weight"]
     hexagon_ratio = data["hexagon_shield_ratio"]
     boss_waves = set(data["boss_waves"])
     boss_only = set(data["boss_only_enemies"])
@@ -49,7 +49,7 @@ def _load_enemy_data() -> tuple[
         base_health,
         base_damage,
         min_wave,
-        score_chance,
+        fragment_weight,
         hexagon_ratio,
         boss_waves,
         boss_only,
@@ -63,7 +63,7 @@ def _load_enemy_data() -> tuple[
     ENEMY_BASE_HEALTH,
     ENEMY_BASE_DAMAGE,
     ENEMY_MIN_WAVE,
-    ENEMY_SCORE_CHANCE,
+    ENEMY_FRAGMENT_WEIGHT,
     HEXAGON_SHIELD_RATIO,
     BOSS_WAVES,
     BOSS_ONLY_ENEMIES,
@@ -271,14 +271,12 @@ def calculate_expected_health_spawned(wave: int, difficulty: Difficulty) -> int:
     return int(total)
 
 
-def get_enemy_score_chance(enemy_type: str) -> float:
+def get_enemy_fragment_weight(enemy_type: str) -> float:
     """
-    Chance (0-1) that a kill of this enemy type drops score, mirroring each
-    enemy's `scoreChance` in frontend/src/game/entities/enemies/*.ts. Defaults
-    to 0.0 for unknown types (defensive only; callers only iterate enemy_deaths
-    entries already passed through validate_enemy_spawn).
+    A planned enemy's share of the wave's fragments vs other classes, mirroring
+    each class's `static fragmentWeight` (default 1 on Enemy).
     """
-    return ENEMY_SCORE_CHANCE.get(enemy_type, 0.0)
+    return ENEMY_FRAGMENT_WEIGHT.get(enemy_type, 1.0)
 
 
 def get_enemy_bundle_drop_chance(enemy_type: str, difficulty: Difficulty, wave: int) -> float:

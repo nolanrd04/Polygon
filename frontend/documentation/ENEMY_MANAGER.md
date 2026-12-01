@@ -18,15 +18,13 @@ Creates two Phaser groups: `enemyGroup` (for collision with player/projectiles) 
 
 ## Enemy spawning
 
-### `spawnEnemy(typeId, x?, y?, dropScore = true, dropBundle = true, configure?)`
+### `spawnEnemy(typeId, x?, y?, dropBundle = true, configure?)`
 
 1. Looks up `typeId` in `EnemyRegistry` (from `entities/enemies/index.ts`).
 2. If no position given, picks a random point on one of the four world edges.
 3. Instantiates the enemy, calls `SetDefaults()`.
-4. `dropScore` / `dropBundle` control death drops for enemies spawned as sub-spawns (e.g. Octogon splitting into Squares, SuperOctogon's minions) so they don't award extra score/bundles on top of the parent's:
-   - `dropScore = false` zeroes `scoreChance`.
+4. `dropBundle` controls bundle drops for enemies spawned as sub-spawns (e.g. Octogon splitting into Squares, SuperOctogon's minions) so they don't award extra bundles on top of the parent's. Fragments need no flag: an enemy only pays what its `fragments` field holds, and only planned wave spawns get any (`WaveManager` sets it through `configure`, along with `planIndex`):
    - `dropBundle = false` sets `canDropBundle = false`, which makes `DropBundles()` a no-op regardless of `bundleDropChance`. (`bundleDropChance` itself is a chance override — `0` means "use the difficulty's default chance", not "never drop"; `canDropBundle` is the actual on/off switch.)
-   - `dropScore = false, dropBundle = true` carries the enemy's original `scoreChance` over to `bundleDropChance`, so a no-score sub-spawn can still roll for a bundle at that rate.
 5. Applies wave scaling:
    - `health *= waveMultiplier`
    - `damage *= waveMultiplier`

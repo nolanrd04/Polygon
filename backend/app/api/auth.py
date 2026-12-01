@@ -20,8 +20,6 @@ router = APIRouter()
 
 class UserRegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
-    first_name: str = Field(..., min_length=1, max_length=100)
-    last_name: str = Field(..., min_length=1, max_length=100)
     password: str = Field(..., min_length=8, max_length=128)
 
     @field_validator("password")
@@ -64,15 +62,11 @@ async def register(
     auth_service = AuthService(db)
     user = await auth_service.register_user(
         username=user_data.username,
-        first_name=user_data.first_name,
-        last_name=user_data.last_name,
         password=user_data.password
     )
     return UserResponse(
         id=user.id,
         username=user.username,
-        first_name=user.first_name,
-        last_name=user.last_name,
         created_at=user.created_at,
         updated_at=user.updated_at
     )

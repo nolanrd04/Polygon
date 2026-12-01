@@ -12,9 +12,9 @@ Deliberately separate from `GameSave` (one-per-user, deleted on new game — the
 |------|------|
 | `app/models/game_run.py` | `GAME_VERSION` constant, `OfferRoll`, `WaveSnapshot`, `GameRun` models |
 | `app/repositories/game_run_repository.py` | `find_active_by_user_id()`, `abandon_active_runs()`, `append_wave_snapshot()`, `finalize()`, indexes |
-| `app/models/wave_token.py` | `RolledOffer`; token analytics fields `rerolls_used`, `reroll_points_spent`, `offers_rolled` |
+| `app/models/wave_token.py` | `RolledOffer`; token analytics fields `rerolls_used`, `reroll_commons_spent`, `offers_rolled` |
 | `app/services/wave_service.py` | All three capture hook points + `_record_wave_snapshot()` |
-| `app/api/waves.py` | `RerollRequest.token`; reroll route passes token/cost/post-reroll points through |
+| `app/api/waves.py` | `RerollRequest.token`; reroll route passes the token through; the cost is the fixed `REROLL_PRICE`, never client-sent |
 | `app/core/enemy_data.py` | `calculate_expected_health_spawned(wave, difficulty)` |
 | `app/main.py` | Registers `GameRunRepository().create_indexes()` on startup |
 | `frontend/src/game/services/WaveValidation.ts` | Reroll request includes `token: this.waveToken` (the only frontend change) |
@@ -29,15 +29,15 @@ POST /api/waves/start  (wave 1, no save)
   → WaveService.start_wave()
       → game_run_repo.abandon_active_runs(user_id)     // retire stale run from a deleted save
       → game_run_repo.create(GameRun{seed, difficulty, game_version, status: "active"})
-      → WaveValidationToken.create_for_wave(..., points_at_roll=current_points)
-          → offers_rolled = [RolledOffer{upgrades: opening offer, points_at_roll}]
+      → WaveValidationToken.create_for_wave(..., wallet_at_roll=wallet, offer_prices=...)
+          → offers_rolled = [RolledOffer{upgrades: opening offer, wallet_at_roll, prices}]
 
 POST /api/waves/reroll
-  → route: updated_points = current_points − reroll_cost   // computed BEFORE the service call
-  → WaveService.reroll_upgrades(..., token_string, reroll_cost, points_after_reroll)
+  → route: spend REROLL_PRICE (50 commons) from the wallet in one guarded write
+  → WaveService.reroll_upgrades(..., token_string, wallet_after_reroll)
       → roll new offer, then ONE atomic update matched by exact token string:
-          $inc  {rerolls_used, reroll_points_spent}
-          $push {offers_rolled: {upgrades, points_at_roll}}
+          $inc  {rerolls_used, reroll_commons_spent}
+          $push {offers_rolled: {upgrades, wallet_at_roll, prices}}
 
 POST /api/waves/bundle-pickup            // pre-existing; relevant because grants land in
   → token.bundle_upgrades                // upgrades_obtained_free, never in pick rates
@@ -65,7 +65,8 @@ GameRun (collection: game_runs)
   started_at, ended_at, final_wave
   death_cause                  # always None today — waits on a real death system
   total_kills / total_damage_dealt / total_damage_taken /
-  total_points_earned / total_time_seconds     # denormalized at death; None until then
+  total_fragment_value_earned (in commons) / total_time_seconds   # denormalized at death; None until then
+  total_points_earned          # legacy, runs from before fragments
   wave_snapshots: [WaveSnapshot]
 
 WaveSnapshot (embedded, one per completed wave)
@@ -76,15 +77,19 @@ WaveSnapshot (embedded, one per completed wave)
   player_speed, player_polygon_sides, attack_type
   player_projectile_damage, player_explosion_damage
   enemy_total_health_spawned, enemy_health_multiplier
-  points_earned, points_spent, rerolls, reroll_points_spent
+  fragments_earned, fragments_bonus, fragments_spent, fragments_auto_converted   # {tier: count}
+  reroll_commons_spent, rerolls
+  points_earned, points_spent, reroll_points_spent   # legacy, 0 on new runs
   upgrade_offers: [OfferRoll], upgrades_purchased, upgrades_obtained_free
   flag_count, highest_flag_severity
   recorded_at
 
 OfferRoll (embedded in upgrade_offers)
   upgrades: [str]              # the ids shown in this roll
-  points_at_roll: int | None   # player's points when this roll appeared
-  unaffordable: [str]          # slots whose cost > points_at_roll, resolved at write time
+  wallet_at_roll: {tier: count} | None   # the wallet when this roll appeared
+  prices: [{tier, amount}]               # each slot's price, discount included
+  unaffordable: [str]          # slots the wallet couldn't cover even with auto-convert, resolved at write time
+  points_at_roll: int | None   # legacy, before fragments
 ```
 
 ### Status semantics
@@ -108,10 +113,10 @@ Abandoned runs keep their snapshots and **count in analysis by default** (restar
 | `player_projectile_damage/player_explosion_damage` | Theoretical damage *output* from the authorized upgrade list, not realized damage — reuses the anti-cheat ceiling calc `_calculate_max_damage_per_hit()`; `player_projectile_damage` is one primary hit's damage × `polygon_sides` (`Player.shoot()` fires one projectile per vertex). Exists to separate "the damage stat is outrunning enemy health" from "landed damage is outrunning enemy health" (`damage_dealt`/`overkill_ratio` only count what actually hit) — e.g. a damage-scaled healing upgrade snowballs off the stat, not off hit rate. `player_explosion_damage` is force-zeroed unless `explosion_on_kill`/`explosive_bullets` is owned — `_calculate_max_damage_per_hit()`'s `max_explosion` is nonzero even with neither owned (it's a validation ceiling, only ever consulted when `hits.explosion > 0`), which would otherwise phantom-inflate every non-explosion build's damage total |
 | `enemy_total_health_spawned` | `calculate_expected_health_spawned()` at write time — see below |
 | `enemy_health_multiplier` | `Difficulty.get_health_multiplier(wave_number - 1)` at write time — the per-unit enemy health curve (`exp(wave/8)` on Normal) alone, independent of enemy count/composition. `enemy_total_health_spawned` conflates the curve with how many enemies spawn and which (bigger) types unlock at higher waves, which dominates its growth — compare player damage output against this instead to isolate "is my damage stat outscaling the official per-enemy curve" from "is it outscaling total wave pressure" |
-| `points_earned` | Server-credited total (wave bonus + validated drops) |
-| `points_spent`, `upgrades_purchased` | `existing_save.upgrade_history` filtered by `wave_number == this wave` — exact because the save is read *before* this completion appends anything (this wave's shop buys are already there from `select_upgrade`; this wave's free grants are not yet; prior waves' entries carry prior wave numbers) |
+| `fragments_earned`, `fragments_bonus` | Server-credited per tier: the planned kills reported and validated, plus the plan's wave bonus. A death submission pays its planned kills but never the bonus, so `fragments_bonus` is 0 on a death wave |
+| `fragments_spent`, `fragments_auto_converted`, `upgrades_purchased` | `existing_save.upgrade_history` filtered by `wave_number == this wave` — exact because the save is read *before* this completion appends anything (this wave's shop buys are already there from `select_upgrade`; this wave's free grants are not yet; prior waves' entries carry prior wave numbers) |
 | `upgrades_obtained_free` | The `newly_recorded` bundle + milestone list `_save_game_state` already builds |
-| `rerolls`, `reroll_points_spent`, `upgrade_offers` | Copied off the wave's own token (`offers_rolled`), affordability resolved during the copy |
+| `rerolls`, `reroll_commons_spent`, `upgrade_offers` | Copied off the wave's own token (`offers_rolled`), affordability resolved during the copy |
 | `flag_count`, `highest_flag_severity` | This submission's anti-cheat flags (same severity ordering as `_flag_wave`) |
 | `game_version` | The `GAME_VERSION` constant live at write time |
 
@@ -121,9 +126,9 @@ Abandoned runs keep their snapshots and **count in analysis by default** (restar
 
 The wave's `WaveValidationToken` doubles as the per-wave analytics accumulator, reusing the exact pattern `bundles_granted`/`bundle_upgrades` established: **atomic `$inc`/`$push` matched by exact token string**. `(user_id, wave_number)` is not unique — a mid-wave reload can leave two open tokens for one wave — and the exact match guarantees writes land on the token that will actually be submitted at `/waves/complete`.
 
-- The opening offer (fresh roll *or* reused offer on a reload) is recorded at token creation with the player's current points (70-point new-game bonus when no save exists yet).
+- The opening offer (fresh roll *or* reused offer on a reload) is recorded at token creation with the player's current wallet (the rolled starting fragments when no save exists yet) and each slot's price.
 - Each reroll appends its new offer with the player's balance *after* the reroll cost.
-- **Points-at-roll is the affordability baseline** because points only ever decrease during a shop phase (buys and rerolls deduct; earning happens mid-wave). So `points_at_roll ≥ cost` means "could have bought it if prioritized." An upgrade that became unaffordable only after another buy still counts as a real choice against it.
+- **Wallet-at-roll is the affordability baseline** because the wallet only ever shrinks during a shop phase (buys, rerolls and conversions spend; earning happens mid-wave). A slot is affordable if the wallet covers its price, auto-convert included, so `unaffordable` means "couldn't have bought it even with auto-convert." An upgrade that became unaffordable only after another buy still counts as a real choice against it.
 - `unaffordable` is resolved at **snapshot-write time with the costs live for that run** — a future cost rebalance must not rewrite which upgrades old players could afford (same reasoning as `enemy_total_health_spawned`).
 - Pick-rate analysis drops unaffordable showings from the denominator (not buying what you couldn't afford isn't preference signal) and reports them in their own column. An upgrade with only unaffordable showings gets rate `-`, not 0%.
 - **Bundle/milestone grants never enter offers or pick rates** — they're forced random upgrades, not choices, and live only in `upgrades_obtained_free`.
@@ -171,7 +176,7 @@ Standalone pymongo script (no app imports, no auth). Run from `backend/`: `venv/
 | `survival` | % of runs still alive entering each wave + deaths per wave |
 | `pick-rate` | Per-upgrade: affordable showings, priced-out showings, buys, rate; `--by-wave` groups per wave |
 
-Metrics cover combat (`damage_dealt`, `dps`, `damage_taken`, `incoming_dps`, `accuracy`, `kills`, `overkill_ratio`), damage output potential (`projectile_damage`, `explosion_damage`, `player_damage_total`, `damage_stat_vs_enemy_health`, `damage_stat_vs_health_curve` — theoretical from the upgrade list, uncapped by hit rate, unlike `overkill_ratio`; the `_vs_health_curve` variant compares against the per-unit `enemy_health_multiplier` curve rather than the count/composition-conflated `enemy_total_health_spawned` pool — read it as a wave-X/wave-Y growth-rate ratio, not a raw per-wave number), build state (`max_health`, `health_margin`, `speed`, `polygon_sides`), pressure (`enemy_health_spawned`, `enemy_health_multiplier`), pacing (`wave_duration`), economy (`points_earned/spent`, `net_points`, `rerolls`, `reroll_points_spent`, `unaffordable_offers`), upgrades (`upgrades_purchased/free`, `pick_rate`), and anti-cheat (`flag_count`). Ratio metrics return nothing (not fake zeros) on zero denominators.
+Metrics cover combat (`damage_dealt`, `dps`, `damage_taken`, `incoming_dps`, `accuracy`, `kills`, `overkill_ratio`), damage output potential (`projectile_damage`, `explosion_damage`, `player_damage_total`, `damage_stat_vs_enemy_health`, `damage_stat_vs_health_curve` — theoretical from the upgrade list, uncapped by hit rate, unlike `overkill_ratio`; the `_vs_health_curve` variant compares against the per-unit `enemy_health_multiplier` curve rather than the count/composition-conflated `enemy_total_health_spawned` pool — read it as a wave-X/wave-Y growth-rate ratio, not a raw per-wave number), build state (`max_health`, `health_margin`, `speed`, `polygon_sides`), pressure (`enemy_health_spawned`, `enemy_health_multiplier`), pacing (`wave_duration`), economy (`fragments_earned/bonus/spent/auto_converted` and `net_fragments`, all valued in commons; `fragments_earned_<tier>` for per-tier counts; `rerolls`, `reroll_commons_spent`, `unaffordable_offers`; the `points_*` metrics remain for runs from before fragments), upgrades (`upgrades_purchased/free`, `pick_rate`), and anti-cheat (`flag_count`). Ratio metrics return nothing (not fake zeros) on zero denominators.
 
 Shared filters: `--from-wave/--to-wave`, `--difficulty`, `--game-version`, `--exclude-flags <severity>` (drops snapshots at/above that severity), `--exclude-abandoned`, `--csv <path>`, `--plot <path.png>`.
 
@@ -180,7 +185,7 @@ Every "between wave X and Y" question is `--from-wave/--to-wave` (+ `--cumulativ
 ```bash
 # Examples
 venv/bin/python scripts/analyze_runs.py metric damage_taken --from-wave 1 --to-wave 30 --plot dmg.png
-venv/bin/python scripts/analyze_runs.py metric points_earned --cumulative --csv points.csv
+venv/bin/python scripts/analyze_runs.py metric fragments_earned --cumulative --csv fragments.csv
 venv/bin/python scripts/analyze_runs.py pick-rate --by-wave --game-version 0.2.2
 venv/bin/python scripts/analyze_runs.py survival --exclude-flags high
 ```
@@ -216,6 +221,8 @@ Matches the `upgrade_history` append-only pattern, and playtesting volume doesn'
 
 - **`death_cause` is always `None`.** Nothing records what killed the player (a death is just `is_death=True`). The field exists so no migration is needed once a proper death system ships (frontend death submission would gain a `killed_by`). `ended_at`/`final_wave` are not blocked — they mirror `DeathFrozenState`.
 - **`GAME_VERSION` bump is a manual obligation.** Forgetting it on a balance patch blends incompatible runs under one version tag. Per-wave stamping means even a mid-run bump lands each wave correctly; the bump itself is the only thing that can't be automated away.
+- **Pre-fragment runs have points, not fragments.** Their `points_*` fields are filled and the `fragments_*` ones are empty (0 in the metrics). Economy trends don't compare across that change; filter by `game_version`.
+- **`upgrades_obtained_free` undercounts intermission pickups.** It reads the token's `bundle_upgrades`, and between-waves pickups are saved to the save instead (see `collect_upgrade_bundle`). The build and upgrade history are right; only the "Free upgrades" metric is low.
 - **Pre-history dev data is partial.** Runs recorded during the feature's own rollout (2026-08-11, all `0.1.0`) have final-offer-only or points-unknown offer history; their pick rates overcount. The `pick-rate` orphan-buys note flags this, and `--game-version` filtering ages it out naturally.
 - **Old wave tokens accumulate.** `wave_validation_tokens` has no TTL; unused tokens pile up harmlessly. A TTL index on `expires_at` would clean them (mirror the `revoked_tokens` pattern).
 - **Per-wave-per-upgrade pick-rate slices are thin** until run count grows — trust the overall view first.

@@ -34,6 +34,10 @@ FALLBACK_SPAWN_WEIGHTS: List[EnemySpawnWeight] = _DATA["fallback_spawn_weights"]
 SCHEDULED_BOSS_SPAWNS: Dict[int, List[str]] = {int(k): v for k, v in _DATA["scheduled_boss_spawns"].items()}
 BUNDLE_RARITY_WEIGHTS_BY_WAVE: Dict[int, RarityWeights] = {int(k): v for k, v in _DATA["bundle_rarity_weights"].items()}
 FALLBACK_BUNDLE_RARITY_WEIGHTS: RarityWeights = _DATA["fallback_bundle_rarity_weights"]
+FRAGMENT_VALUE_BY_WAVE: Dict[int, int] = {int(k): v for k, v in _DATA["fragment_value"].items()}
+FALLBACK_FRAGMENT_VALUE: int = _DATA["fallback_fragment_value"]
+FRAGMENT_VALUE_SPLIT_BY_WAVE: Dict[int, RarityWeights] = {int(k): v for k, v in _DATA["fragment_value_split"].items()}
+FALLBACK_FRAGMENT_VALUE_SPLIT: RarityWeights = _DATA["fallback_fragment_value_split"]
 RARITY_WEIGHTS_BY_WAVE, FALLBACK_RARITY_WEIGHTS = _load_rarity_weights()
 
 
@@ -85,6 +89,12 @@ class NormalDifficulty(Difficulty):
 
     def get_bundle_rarity_weights(self, wave: int) -> RarityWeights:
         return BUNDLE_RARITY_WEIGHTS_BY_WAVE.get(wave, FALLBACK_BUNDLE_RARITY_WEIGHTS)
+
+    def get_fragment_value(self, wave: int) -> int:
+        return FRAGMENT_VALUE_BY_WAVE.get(wave, FALLBACK_FRAGMENT_VALUE)
+
+    def get_fragment_value_split(self, wave: int) -> RarityWeights:
+        return FRAGMENT_VALUE_SPLIT_BY_WAVE.get(wave, FALLBACK_FRAGMENT_VALUE_SPLIT)
 
     def get_health_multiplier(self, wave: int) -> float:
         return math.exp(wave / 8)

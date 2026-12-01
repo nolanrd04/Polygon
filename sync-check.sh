@@ -31,7 +31,7 @@ fi
 echo ""
 
 # Value-parity check: parses each enemy's SetDefaults() (health/damage/
-# scoreChance/bundleDropChance) and diffs against backend/app/core/data/enemies.json.
+# bundleDropChance/bundleDropMax, static fragmentWeight) and diffs against backend/app/core/data/enemies.json.
 # See scripts/enemy_defs_sync.py for the parser/diff logic.
 if ! python3 "$REPO_ROOT/scripts/enemy_defs_sync.py"; then
     STATUS=1

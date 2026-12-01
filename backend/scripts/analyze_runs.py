@@ -13,7 +13,7 @@ Usage (from backend/):
   venv/bin/python scripts/analyze_runs.py metrics
   venv/bin/python scripts/analyze_runs.py metric damage_taken
   venv/bin/python scripts/analyze_runs.py metric dps --from-wave 5 --to-wave 30 --plot dps.png
-  venv/bin/python scripts/analyze_runs.py metric points_earned --cumulative --csv points.csv
+  venv/bin/python scripts/analyze_runs.py metric fragments_earned --cumulative --csv fragments.csv
   venv/bin/python scripts/analyze_runs.py metric damage_taken --exclude-flags high
   venv/bin/python scripts/analyze_runs.py survival --plot survival.png
   venv/bin/python scripts/analyze_runs.py pick-rate --from-wave 5 --to-wave 15
@@ -47,6 +47,15 @@ SEVERITY_ORDER = ["low", "medium", "high", "critical"]
 # over these same per-wave values - nothing needs separate storage.
 def _ratio(num, den):
     return (num / den) if den else None
+
+
+# Mirrors app/core/fragment_budget.py's WORTH (this script doesn't import the app).
+FRAGMENT_WORTH = {"common": 1, "uncommon": 5, "rare": 25, "epic": 100, "legendary": 400}
+
+
+def _value(wallet):
+    """A per-tier dict's worth in commons."""
+    return sum((wallet or {}).get(tier, 0) * worth for tier, worth in FRAGMENT_WORTH.items())
 
 
 METRICS = {
@@ -93,13 +102,19 @@ METRICS = {
     "enemy_health_spawned": ("Total enemy health spawned", lambda s: s.get("enemy_total_health_spawned", 0)),
     # Pacing
     "wave_duration": ("Wave duration (seconds)", lambda s: s.get("wave_duration_seconds", 0)),
-    # Economy
-    "points_earned": ("Points earned", lambda s: s.get("points_earned", 0)),
-    "points_spent": ("Points spent on shop upgrades", lambda s: s.get("points_spent", 0)),
-    "net_points": ("Earned - spent (shop + rerolls)",
-                   lambda s: s.get("points_earned", 0) - s.get("points_spent", 0) - s.get("reroll_points_spent", 0)),
+    # Economy, valued in commons (per-tier counts are the fragments_earned_<tier> metrics below)
+    "fragments_earned": ("Fragment value earned, kills + bonus (in commons)", lambda s: _value(s.get("fragments_earned"))),
+    "fragments_bonus": ("Fragment value of the wave bonus (in commons)", lambda s: _value(s.get("fragments_bonus"))),
+    "fragments_spent": ("Fragment value spent on shop upgrades (in commons)", lambda s: _value(s.get("fragments_spent"))),
+    "fragments_auto_converted": ("Fragment value auto-convert used to pay (in commons)",
+                                 lambda s: _value(s.get("fragments_auto_converted"))),
+    "net_fragments": ("Earned - spent, shop + rerolls (in commons)",
+                      lambda s: _value(s.get("fragments_earned")) - _value(s.get("fragments_spent")) - s.get("reroll_commons_spent", 0)),
     "rerolls": ("Rerolls used", lambda s: s.get("rerolls", 0)),
-    "reroll_points_spent": ("Points spent on rerolls", lambda s: s.get("reroll_points_spent", 0)),
+    "reroll_commons_spent": ("Commons spent on rerolls", lambda s: s.get("reroll_commons_spent", 0)),
+    # Legacy, before fragments
+    "points_earned": ("Points earned (legacy)", lambda s: s.get("points_earned", 0)),
+    "points_spent": ("Points spent on shop upgrades (legacy)", lambda s: s.get("points_spent", 0)),
     # Upgrades / build trajectory
     "upgrades_purchased": ("Shop upgrades bought", lambda s: len(s.get("upgrades_purchased", []))),
     "upgrades_free": ("Free upgrades (bundles + milestones)", lambda s: len(s.get("upgrades_obtained_free", []))),
@@ -107,15 +122,20 @@ METRICS = {
                   lambda s: _ratio(len(s.get("upgrades_purchased", [])),
                                    sum(len(o.get("upgrades", [])) - len(o.get("unaffordable", []))
                                        for o in s.get("upgrade_offers", [])))),
-    "unaffordable_offers": ("Offer slots the player couldn't afford when rolled",
+    "unaffordable_offers": ("Offer slots the player couldn't afford when rolled, even with auto-convert",
                             lambda s: sum(len(o.get("unaffordable", [])) for o in s.get("upgrade_offers", []))),
     # Anti-cheat context
     "flag_count": ("Anti-cheat flags raised", lambda s: s.get("flag_count", 0)),
 }
+for _tier in FRAGMENT_WORTH:
+    METRICS[f"fragments_earned_{_tier}"] = (f"{_tier.capitalize()} fragments earned",
+                                            lambda s, t=_tier: (s.get("fragments_earned") or {}).get(t, 0))
 
-CUMULATIVE_OK = {"wave_duration", "points_earned", "points_spent", "net_points",
-                 "rerolls", "reroll_points_spent", "damage_dealt", "damage_taken",
+CUMULATIVE_OK = {"wave_duration", "fragments_earned", "fragments_bonus", "fragments_spent",
+                 "fragments_auto_converted", "net_fragments", "rerolls", "reroll_commons_spent",
+                 "points_earned", "points_spent", "damage_dealt", "damage_taken",
                  "kills", "upgrades_purchased", "upgrades_free", "flag_count"}
+CUMULATIVE_OK |= {f"fragments_earned_{tier}" for tier in FRAGMENT_WORTH}
 
 
 def build_run_filter(args, version_at_run_level=False):

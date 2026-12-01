@@ -11,6 +11,8 @@ Systems live in `frontend/src/game/systems/`. They are classes instantiated once
 | [AbilitySystem](ABILITY_SYSTEM.md) | `AbilitySystem.ts` | Binds every ability's key, owns charge queues and cooldowns, dispatches `Upgrade.onActivate`, feeds the HUD and mobile buttons |
 | [CollisionManager](COLLISION_MANAGER.md) | `CollisionManager.ts` | Registers all Phaser overlap/collider callbacks; handles damage, knockback, pierce, and effects |
 | KillRewards | `KillRewards.ts` | `awardPlayerKill(enemy)` — everything a player-credited kill awards; shared by projectile hits and debuff kills ([BUFFS.md](BUFFS.md)) |
+| FragmentBudget | `FragmentBudget.ts` | The fragment economy's shared maths: tiers and worth, prices and roll discounts, conversion cost and auto-convert, the per-wave budget roll and its split among planned enemies, the starting wallet. Pure functions, no scene. The backend mirrors it in `app/core/fragment_budget.py` ([see Fragment economy](DIFFICULTY.md#fragment-economy)) |
+| FragmentPopups | `FragmentPopups.ts` | The floating "+N" per tier on each paying kill; a pooled set of Phaser objects fed by the `fragments-awarded` event |
 | [EnemyManager](ENEMY_MANAGER.md) | `EnemyManager.ts` | Spawns, updates, and removes enemies; manages enemy projectiles; applies wave scaling |
 | [MapManager](MAP_MANAGER.md) | `MapManager.ts` | Generates the seeded obstacle layout and background grid |
 | [ProjectileManager](PROJECTILE_MANAGER.md) | `ProjectileManager.ts` | Legacy — mostly unused; Player now manages its own projectiles directly |
@@ -40,14 +42,14 @@ MainScene.update()
     │
     └── waveManager.isWaveComplete() → waveManager.completeWave()
             └── waveValidation.completeWave() (backend submit)
-            └── GameManager.completeWave() (points, backend save, pre-load next upgrades)
+            └── GameManager.completeWave() (offline wave bonus, pre-load the next wave)
             └── currentWave++
 
 CollisionManager (event-driven, registered in create())
     ├── player projectile ↔ enemy → handleProjectileEnemyCollision()
     │       → UpgradeEffectSystem.onProjectileHit() (lifesteal, etc.)
     │       → enemy.takeDamage()
-    │       → awardPlayerKill() (KillRewards.ts: kill, points, on-kill hooks, bundles)
+    │       → awardPlayerKill() (KillRewards.ts: kill, the enemy's planned fragments, on-kill hooks, bundles)
     │       → projectile._recordHit() (pierce management)
     │       → enemy.applyKnockback()
     │

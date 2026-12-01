@@ -13,12 +13,12 @@ All components live in `frontend/src/components/`.
 Always-visible heads-up display. Shows:
 - **Health bar** – filled rectangle scaled to `health / maxHealth`, color shifts red as health drops.
 - **Wave counter** – current wave number.
-- **Points** – current currency (used to buy upgrades).
+- **Fragments** – the wallet, one `FragmentIcon` and count per tier (stacked in a column on tall phones). A bonus popup shows the wave bonus when `wave-complete` fires.
 - **Kill count** – total enemies killed this session.
 
-Props: `health`, `maxHealth`, `points`, `kills`, `wave`.
+Props: `health`, `maxHealth`, `fragments`, `kills`, `wave`.
 
-Also exports **`hudBlockBottom()`** — the bottom edge of this HUD in CSS pixels, the taller of the health block (left) and the wave/points block (right), halved on mobile where both are `scale(0.5)`. The mobile ability pads hang off the joysticks and grow upward, so they need to know where this ends. The unscaled block heights are constants at the top of the file, beside the markup they describe.
+Also exports **`hudBlockBottom()`** — the bottom edge of this HUD in CSS pixels, the taller of the health block (left) and the wave/fragments block (right), halved on mobile where both are `scale(0.5)`. The mobile ability pads hang off the joysticks and grow upward, so they need to know where this ends. The unscaled block heights are constants at the top of the file, beside the markup they describe.
 
 ---
 
@@ -98,16 +98,29 @@ Draws an `IconID` (`data/ID.ts`) from its `ICONS` map, falling back to `fallback
 
 The shop, opened on demand during the [intermission](WAVE_MANAGER.md#intermission) (desktop: `IntermissionBar` or Tab; mobile: the pause menu). Fetches the offered upgrades for the current wave from `WaveValidationService.getOfferedUpgrades()`, displays three cards, and lets the player purchase one.
 
-- Shows upgrade name, description, rarity badge, and cost.
-- Grays out upgrades the player cannot afford.
-- Includes a **Reroll** button (cost increases each reroll) that calls `waveValidation.rerollUpgrades()`.
+- Four tabs: **Roll** (the three cards), **Convert**, and two "coming soon" placeholders. Every tab sits in the same bordered box (`SHOP_PANEL_CLASS`); **Close** and **Start Wave** stay outside it.
+- Each card shows the upgrade name, description, rarity badge and its price as a `FragmentIcon` and amount (a rolled discount shows the lowered price). Cards the wallet can't cover are grayed out. With auto-convert on, "can cover" includes converting other tiers.
+- **Reroll** costs a fixed `REROLL_PRICE` (50 commons) and calls `waveValidation.rerollUpgrades()`; it's disabled when the wallet can't pay it.
+- The **Auto-convert fragments** checkbox sets `waveValidation.autoConvert` (off by default, lasts the session). Off, a card is only affordable in its own tier; if converting would cover it, the card says so.
 - **Close** (`onClose`) returns to the field without starting the wave.
 - **Start Wave** (`onStartWave`) starts the next wave.
 - Includes a **View Upgrades** button to open `ViewUpgrades`.
 
+### Convert tab (`ConvertPanel`)
+
+Pick a source and a target tier (`TierPicker`; picking the other side's tier swaps them), then type the amount to get. The `-1`, `+1`, `-10` and `+10` buttons and `MAX` snap the amount to a valid batch (converting down yields whole batches, converting up any amount), and the "Get" line shows the result. Typing doesn't snap and nothing clamps on blur: an invalid amount stays as typed, the "Get" line turns red and **Convert** stays disabled. The conversion goes through `waveValidation.convertFragments`, so online the server works out the cost and returns the wallet.
+
 The shop can be closed and reopened within one intermission, and it remounts each time. So purchased cards are seeded from the cached offer's `purchased` flags on load, not kept in component state alone. `WaveValidation.selectUpgrade` marks the entry bought in both online and offline mode (`markOfferPurchased`).
 
-Props: `onStartWave`, `onClose`, `playerPoints`, `selectedAttack`.
+Props: `onStartWave`, `onClose`, `fragments`, `selectedAttack`.
+
+---
+
+## FragmentIcon
+
+**File:** `FragmentIcon.tsx`
+
+`FragmentIcon` draws one tier as a hollow polygon outline in the tier's colour: common is a triangle, uncommon a square, rare a pentagon, epic a hexagon, legendary a septagon (`fragmentPolygon` in `FragmentBudget.ts`). `FragmentRow` draws all five tiers with their counts, always all five so the layout doesn't jump as counts appear (`vertical` stacks them for tall phones). Used by the HUD, the shop, the wave-complete screen and the upgrade prices.
 
 ---
 
@@ -125,9 +138,9 @@ Props: `wave`, `shopOpen`, `onToggleShop`, `onStartWave`.
 
 **File:** `WaveComplete.tsx`
 
-Splash screen shown briefly when a wave ends. Displays the wave number and points earned from the wave bonus. **Continue** closes it and leaves the player on the field in the intermission; the shop is opened separately.
+Splash screen shown briefly when a wave ends. Displays the wave number and the fragments the wave bonus paid (`FragmentRow`). **Continue** closes it and leaves the player on the field in the intermission; the shop is opened separately.
 
-Props: `wave`, `score`, `isPrime`, `onContinue`.
+Props: `wave`, `bonus`, `onContinue`.
 
 ---
 

@@ -7,6 +7,8 @@ from pydantic import BaseModel, Field, field_validator
 from app.core.database import get_database
 from app.core.security import get_current_user
 from app.models.user import User
+from app.models.game_save import WavePlan
+from app.core.fragment_budget import REROLL_PRICE, apply_payment, can_afford, convert, plan_payment, spend
 from app.services.wave_service import WaveService
 from app.repositories.player_stats_repository import PlayerStatsRepository
 
@@ -22,6 +24,12 @@ class WaveStartResponse(BaseModel):
     token: str
     expires_in: int  # seconds
     offered_upgrades: List[Dict[str, Any]]
+    # The server-rolled wave the client spawns from (see fragment_budget.plan_wave).
+    wave_plan: WavePlan
+    # Authoritative wallet (a new run's starting fragments on wave 1).
+    fragments: Dict[str, int]
+    # Between-waves bundle buffs already saved, held until the wave starts.
+    pending_buffs: List["BundleBuffRollOut"] = Field(default_factory=list)
 
 
 class FrameSample(BaseModel):
@@ -56,7 +64,11 @@ class WaveCompleteRequest(BaseModel):
     frame_samples: List[FrameSample]
     enemy_deaths: List[EnemyDeath]
     upgrades_used: List[str]
-    points_earned: int = Field(default=0, ge=0)
+    # Indices into the wave plan (spawns + bosses) of planned enemies that
+    # paid out. The server pays them from its own plan.
+    planned_kills: List[int] = Field(default_factory=list, max_length=2000)
+    # The client's own total, only compared against the server's for debugging.
+    fragments_earned: Optional[Dict[str, int]] = Field(default=None)
     shots_fired: List[float] = Field(default_factory=list)
     # Frame of each shots_fired entry (same order). Gaps are checked in ms,
     # since the fire cooldown runs on scene time; the frame only places the
@@ -80,17 +92,24 @@ class WaveCompleteResponse(BaseModel):
     success: bool
     message: str
     errors: List[str] = Field(default_factory=list)
-    current_points: Optional[int] = None
+    fragments: Optional[Dict[str, int]] = None
 
 
 class UpgradeSelectRequest(BaseModel):
     upgrade_id: str
     wave: int
+    # The shop's auto-convert toggle. Off: pay from the price's own tier only.
+    auto_convert: bool = False
+
+
+class ConvertFragmentsRequest(BaseModel):
+    from_tier: str
+    to_tier: str
+    amount: int = Field(..., gt=0, le=10_000_000)
 
 
 class RerollRequest(BaseModel):
     wave: int
-    reroll_cost: int = Field(..., ge=0)
     # The client's active wave-validation token - same reasoning as
     # BundlePickupRequest.token: the exact string identifies which of
     # possibly-several open tokens for this wave will actually be submitted
@@ -103,7 +122,7 @@ class RerollRequest(BaseModel):
 class RerollResponse(BaseModel):
     success: bool
     offered_upgrades: List[Dict[str, Any]]
-    current_points: int
+    fragments: Dict[str, int]
 
 
 class BundlePickupRequest(BaseModel):
@@ -149,6 +168,9 @@ class BundleBuffRollOut(BaseModel):
     stats: Dict[str, float] = Field(default_factory=dict)
 
 
+WaveStartResponse.model_rebuild()  # resolves its forward ref to BundleBuffRollOut
+
+
 class BundlePickupResponse(BaseModel):
     success: bool
     upgrade_ids: List[str] = Field(default_factory=list)
@@ -169,12 +191,13 @@ async def start_wave(
     - Creates a long-lived validation token (matches the auth token's own
       session length - see WaveService.WAVE_TOKEN_LIFETIME_SECONDS)
     - Rolls 3 random upgrades based on rarity weights
-    - Returns token and offered upgrades to client
+    - Rolls the wave plan (enemies and the fragments each pays), reused on a reload
+    - Returns token, offered upgrades, wave plan and wallet to client
     """
     wave_service = WaveService(db)
 
     try:
-        token, offered_upgrades = await wave_service.start_wave(
+        token, offered_upgrades, wave_plan, wallet, pending_buffs = await wave_service.start_wave(
             user_id=current_user.id,
             username=current_user.username,
             wave_number=request.wave_number,
@@ -186,7 +209,10 @@ async def start_wave(
         return WaveStartResponse(
             token=token.token,
             expires_in=expires_in,
-            offered_upgrades=offered_upgrades
+            offered_upgrades=offered_upgrades,
+            wave_plan=wave_plan,
+            fragments=wallet,
+            pending_buffs=[BundleBuffRollOut(**b) for b in pending_buffs]
         )
     except ValueError as e:
         raise HTTPException(
@@ -227,13 +253,14 @@ async def complete_wave(
         "frame_samples": [f.model_dump() for f in request.frame_samples],
         "enemy_deaths": [e.model_dump() for e in request.enemy_deaths],
         "upgrades_used": request.upgrades_used,
-        "points_earned": request.points_earned,
+        "planned_kills": request.planned_kills,
+        "fragments_earned": request.fragments_earned,
         "shots_fired": request.shots_fired,
         "shot_frames": request.shot_frames,
         "wave_start_frame": request.wave_start_frame
     }
 
-    is_valid, errors, current_points = await wave_service.complete_wave(
+    is_valid, errors, wallet = await wave_service.complete_wave(
         user_id=current_user.id,
         username=current_user.username,
         token_string=request.token,
@@ -245,14 +272,14 @@ async def complete_wave(
         return WaveCompleteResponse(
             success=True,
             message="Wave completed successfully",
-            current_points=current_points
+            fragments=wallet
         )
     else:
         return WaveCompleteResponse(
             success=False,
             message="Wave validation failed",
             errors=errors,
-            current_points=current_points
+            fragments=wallet
         )
 
 
@@ -271,7 +298,7 @@ async def select_upgrade(
     - Stack limits not exceeded
     """
     from app.repositories.game_save_repository import GameSaveRepository
-    from app.core.upgrade_data import get_upgrade, can_apply_upgrade, get_roll_cost
+    from app.core.upgrade_data import get_upgrade, can_apply_upgrade, get_roll_price
     from app.core.difficulty import get_difficulty
 
     game_save_repo = GameSaveRepository(db)
@@ -327,43 +354,108 @@ async def select_upgrade(
     # Add upgrade to current upgrades in game save
     updated_upgrades = game_save.current_upgrades + [request.upgrade_id]
 
-    # Deduct upgrade cost from points. The discount comes from the saved offer,
-    # never from the client.
-    upgrade_cost = get_roll_cost(
+    # The price and discount come from the saved offer, never from the client.
+    # Auto-convert only runs when the player has the shop toggle on.
+    price = get_roll_price(
         upgrade,
         game_save.offered_upgrades[upgrade_index].discounted,
         get_difficulty(game_save.difficulty_id)
     )
-    updated_points = max(0, game_save.current_points - upgrade_cost)
+    wallet = game_save.wallet
+    steps = plan_payment(wallet, price, request.auto_convert)
+    new_wallet = apply_payment(wallet, price, steps) if steps is not None else None
+    if new_wallet is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Not enough fragments"
+        )
 
     # Server-timestamped append to the ordered purchase history, so it's
     # authoritative (this is what /api/saves/full's load path reconstructs
     # build state from) instead of trusting a client-submitted history.
     from datetime import datetime
-    from app.models.game_save import UpgradeEntry
+    from app.models.game_save import UpgradeEntry, FragmentPriceRecord, ConversionRecord
     updated_history = game_save.upgrade_history + [UpgradeEntry(
         upgrade_id=request.upgrade_id,
         purchased_at=int(datetime.utcnow().timestamp() * 1000),
         wave_number=request.wave,
-        cost_paid=upgrade_cost
+        cost_paid=FragmentPriceRecord(**price),
+        conversions=[ConversionRecord(**step) for step in steps]
     )]
 
-    await game_save_repo.update_by_id(
+    # Convert, pay and grant in one write, only if nothing else spent from
+    # this wallet, bought this offer slot, or saved a bundle pickup (which
+    # this write's upgrade lists would erase) in the meantime.
+    pickups = game_save.intermission_bundles_granted
+    # A max-health upgrade raises current health by the same amount, as in-game.
+    health_delta = WaveService(db).max_health_delta(game_save.current_upgrades, updated_upgrades)
+    updated = await game_save_repo.update_if_wallet_unchanged(
         game_save.id,
+        wallet,
         {
+            "current_health": max(1, game_save.current_health + health_delta),
+            "current_max_health": game_save.current_max_health + health_delta,
             "current_upgrades": updated_upgrades,
             "offered_upgrades": [u.model_dump() for u in updated_offered_upgrades],
-            "current_points": updated_points,
+            "fragments": new_wallet,
             "upgrade_history": [e.model_dump() for e in updated_history]
+        },
+        extra_filter={
+            f"offered_upgrades.{upgrade_index}.purchased": False,
+            # None matches saves from before the field existed.
+            "intermission_bundles_granted": {"$in": [0, None]} if pickups == 0 else pickups,
         }
     )
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Save changed during purchase, try again"
+        )
 
     return {
         "success": True,
         "message": f"Upgrade {upgrade['name']} applied",
         "current_upgrades": updated_upgrades,
-        "current_points": updated_points
+        "fragments": new_wallet
     }
+
+
+@router.post("/convert-fragments")
+async def convert_fragments(
+    request: ConvertFragmentsRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """
+    Convert fragments between tiers. The server works out the cost and
+    rejects anything invalid or unaffordable.
+    """
+    from app.repositories.game_save_repository import GameSaveRepository
+
+    game_save_repo = GameSaveRepository(db)
+    game_save = await game_save_repo.find_by_user_id(current_user.id)
+    if not game_save or not game_save.can_continue:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No active game found"
+        )
+
+    wallet = game_save.wallet
+    new_wallet = convert(wallet, request.from_tier, request.to_tier, request.amount)
+    if new_wallet is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or unaffordable conversion"
+        )
+
+    updated = await game_save_repo.update_if_wallet_unchanged(game_save.id, wallet, {"fragments": new_wallet})
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Save changed during conversion, try again"
+        )
+
+    return {"success": True, "fragments": new_wallet}
 
 
 @router.post("/bundle-pickup", response_model=BundlePickupResponse)
@@ -418,9 +510,9 @@ async def reroll_upgrades(
     Reroll the offered upgrades for the current wave.
 
     Validates that:
-    - User has enough points for reroll
+    - User has enough commons for the reroll (never auto-converts)
     - Game save exists
-    - Deducts reroll cost
+    - Deducts the server-set reroll price
     - Rolls new upgrades
     """
     from app.repositories.game_save_repository import GameSaveRepository
@@ -436,15 +528,13 @@ async def reroll_upgrades(
             detail="No active game found"
         )
 
-    # Check if user has enough points
-    if game_save.current_points < request.reroll_cost:
+    wallet = game_save.wallet
+    if not can_afford(wallet, REROLL_PRICE):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Not enough points. Need {request.reroll_cost}, have {game_save.current_points}"
+            detail="Not enough fragments to reroll"
         )
-
-    # Deduct reroll cost
-    updated_points = game_save.current_points - request.reroll_cost
+    new_wallet = spend(wallet, REROLL_PRICE)
 
     # Roll new upgrades
     new_upgrades = await wave_service.reroll_upgrades(
@@ -454,21 +544,24 @@ async def reroll_upgrades(
         wave_number=game_save.current_wave,
         difficulty_id=game_save.difficulty_id,
         token_string=request.token,
-        reroll_cost=request.reroll_cost,
-        points_after_reroll=updated_points
+        wallet_after_reroll=new_wallet
     )
 
-    # Update game save with new points and new offered upgrades
-    await game_save_repo.update_by_id(
+    # Pay and swap the offer in one write, guarded so two concurrent rerolls
+    # can't share one payment.
+    paid = await game_save_repo.update_if_wallet_unchanged(
         game_save.id,
-        {
-            "current_points": updated_points,
-            "offered_upgrades": new_upgrades["offered_upgrade_objs"]
-        }
+        wallet,
+        {"fragments": new_wallet, "offered_upgrades": new_upgrades["offered_upgrade_objs"]}
     )
+    if not paid:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Save changed during reroll, try again"
+        )
 
     return RerollResponse(
         success=True,
         offered_upgrades=new_upgrades["offered_upgrades"],
-        current_points=updated_points
+        fragments=new_wallet
     )

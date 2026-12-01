@@ -1,5 +1,5 @@
 /** Available attack/projectile types */
-export type AttackType = 'bullet' | 'laser' | 'zapper' | 'flamer' | 'spinner' | 'healer' | 'controller'  | 'plagueBringer'
+export type AttackType = 'bullet' | 'laser' | 'zapper' | 'flamer' | 'spinner' | 'healer' | 'controller'  | 'plagueBringer' | 'magician' | 'clicker'
 
 /** Info about each attack type for the UI */
 export const ATTACK_INFO: Record<AttackType, {
@@ -37,5 +37,13 @@ export const ATTACK_INFO: Record<AttackType, {
   plagueBringer: {
     name: 'Plague Bringer',
     description: 'Spread disease to enemies, causing varying damage and debuffs over time.'
+  },
+  magician: {
+    name: 'Magician',
+    description: 'Consume mana to charge up and release powerful spells.'
+  },
+  clicker: {
+    name: 'Clicker',
+    description: 'Click to do damage. It\'s that easy!'
   }
 }

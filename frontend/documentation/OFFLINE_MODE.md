@@ -54,21 +54,19 @@ No wave token is issued — `waveToken` stays `null`.
 ### Upgrade selection
 
 `WaveValidationService.selectUpgrade()` skips `POST /api/waves/select-upgrade`. Instead it:
-1. Looks up the upgrade's `cost` in the local JSON pool.
-2. Subtracts the cost from `GameManager.getPlayerStats().points` directly.
-3. Returns `{ success: true, newPoints }` with the locally computed value.
+1. Works out the offered card's price (`getOfferPrice`, discount included).
+2. Pays it from `GameManager.getPlayerStats().fragments` with `payFragments`, converting other tiers only if the shop's auto-convert toggle is on.
+3. Returns `{ success: true, fragments }` with the locally computed wallet.
 
-The backend never becomes authoritative for points in offline mode.
+`convertFragments` converts locally in the same way. The backend never becomes authoritative for the wallet in offline mode.
 
 ### Upgrade reroll
 
-`WaveValidationService.rerollUpgrades()` skips `POST /api/waves/reroll`. It deducts the reroll cost locally, regenerates 3 upgrades using the same rarity-weighted local selection algorithm, updates `offeredUpgrades`, and returns the new pool with the new point total.
+`WaveValidationService.rerollUpgrades()` skips `POST /api/waves/reroll`. It spends the fixed `REROLL_PRICE` locally, regenerates 3 upgrades using the same rarity-weighted local selection algorithm, updates `offeredUpgrades`, and returns the new pool with the new wallet. Waves spawn from a plan `WaveManager` rolls itself, since there is no server plan.
 
 ### Save system
 
-All five save endpoints (`/api/saves/*`) are guarded by `isInitialized` and auth token checks in `SaveManager`. With no token, every individual save method returns `{ success: false, error: 'NO_AUTH' }` immediately. The composite methods (`saveOnWaveComplete`, `saveOnDeath`, etc.) run these methods in parallel and silently discard the failures.
-
-Nothing is persisted to the backend during an offline session.
+With no token, `SaveManager` only keeps local session state (the upgrade history and the death snapshot). The server does all the saving online, so an offline session persists nothing to the backend; the copy-paste save below is the only way to keep progress.
 
 ---
 
@@ -83,11 +81,11 @@ Offline players can still save and restore progress using a copy-paste JSON syst
 | `exportLocalSave()` | Serializes the current `FullGameSave` to a pretty-printed JSON string |
 | `importLocalSave(raw)` | Parses a JSON string; validates required fields; returns `FullGameSave` or `null` |
 | `applyLocalSave(save)` | Calls `GameManager.reset()` then `SaveManager.restoreGameState(save)` |
-| `summarizeLocalSave()` | Returns a human-readable header: `"Wave 5 • 3 upgrades • 120 points"` |
+| `summarizeLocalSave()` | Returns a human-readable header: `"Wave 5 • 3 upgrades • 120 fragments"` |
 
 The exported JSON uses the same `FullGameSave` shape as the backend's `/api/saves/full` response (after camelCase transformation). This means `SaveManager.restoreGameState()` handles both backend loads and local imports through the same code path. The upgrade purchase history array preserves insertion order so stats are reconstructed identically on restore.
 
-`importLocalSave` rejects the paste if any of `gameStats`, `points`, `upgrades`, `playerState`, or `upgrades.purchaseHistory` are missing.
+`importLocalSave` rejects the paste if any of `gameStats`, `upgrades`, `playerState`, or `upgrades.purchaseHistory` are missing, or if it has neither `fragments` nor the legacy `points` (a points-only paste becomes commons).
 
 ---
 
