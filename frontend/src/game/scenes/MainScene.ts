@@ -754,7 +754,7 @@ export class MainScene extends Phaser.Scene {
   private stepLogic(): void {
     // UPDATE TOUCH CONTROLS
     if (this.touchControls) {
-      this.touchControls.update()
+      this.touchControls.update(!this.upgradeMenuOpen && GameManager.getState().isWaveActive)
     }
 
     // INCREMENT FRAME COUNTER FOR WAVE VALIDATION
@@ -772,8 +772,8 @@ export class MainScene extends Phaser.Scene {
       )
     }
 
-    // Intermission: the player can roam, shoot and collect bundles, but player
-    // time stands still (no regen, buff ticks, ability cooldowns, bundle expiry).
+    // Intermission: the player can roam and collect bundles, but cannot shoot
+    // and player time stands still (no regen, buff ticks, ability cooldowns, bundle expiry).
     const betweenWaves = !GameManager.getState().isWaveActive
     AbilitySystem.setFrozen(betweenWaves)
 
@@ -819,7 +819,12 @@ export class MainScene extends Phaser.Scene {
       }
 
       // Handle shooting (skip if touching joystick)
-      if (pointer.isDown && !this.upgradeMenuOpen && !this.touchControls.isTouchingJoystick(pointer)) {
+      if (
+        (pointer.isDown || SETTINGS.autoFire) &&
+        !this.upgradeMenuOpen &&
+        GameManager.getState().isWaveActive &&
+        !this.touchControls.isTouchingJoystick(pointer)
+      ) {
         this.player.shoot(worldPoint.x, worldPoint.y)
       }
     }

@@ -9,6 +9,7 @@ interface StoredSettings {
   showEnemyHealthNumber?: boolean
   showFPS?: boolean
   showDiagnostics?: boolean
+  autoFire?: boolean
   brightness?: number
 }
 
@@ -29,6 +30,7 @@ export const SETTINGS_DEFAULTS = {
   fullscreen: false,
   showFPS: false,
   showDiagnostics: false,
+  autoFire: false,
   screenShake: true,
   showEnemyHealthBar: true,
   showEnemyHealthNumber: true
@@ -72,6 +74,9 @@ export const SETTINGS = {
    */
   get showDiagnostics(): boolean {
     return getSettingsFromStorage()?.showDiagnostics ?? SETTINGS_DEFAULTS.showDiagnostics
+  },
+  get autoFire(): boolean {
+    return getSettingsFromStorage()?.autoFire ?? SETTINGS_DEFAULTS.autoFire
   },
   /**
    * Ambient light level the player asked for, 0.05-1.0 (SettingsPage stores it
