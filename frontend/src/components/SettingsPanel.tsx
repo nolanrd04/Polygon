@@ -16,6 +16,7 @@ interface Settings {
   fullscreen: boolean
   showFPS: boolean
   showDiagnostics: boolean
+  autoFire: boolean
   screenShake: boolean
   showEnemyHealthBar: boolean
   showEnemyHealthNumber: boolean
@@ -164,6 +165,22 @@ export default function SettingsPanel({ onBack, backLabel, className }: Settings
             </button>
           </div>
         )}
+        <div className="flex justify-between items-center py-2 border-t border-gray-700">
+          <span className="text-gray-300">Auto Fire</span>
+          <button
+            onClick={() => updateSetting('autoFire', !settings.autoFire)}
+            aria-pressed={settings.autoFire}
+            className={`w-12 h-6 rounded-full transition-colors ${
+              settings.autoFire ? 'bg-polygon-primary' : 'bg-gray-600'
+            }`}
+          >
+            <div
+              className={`w-5 h-5 bg-white rounded-full transition-transform ${
+                settings.autoFire ? 'translate-x-6' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
         {/*
         <div className="flex justify-between items-center py-2 border-t border-gray-700">
           <span className="text-gray-300">Screen Shake</span>

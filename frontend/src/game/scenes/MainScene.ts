@@ -752,9 +752,12 @@ export class MainScene extends Phaser.Scene {
    * never by the frame's real delta.
    */
   private stepLogic(): void {
+    // Auto fire only runs during a wave; manual shooting works at any time
+    const autoFiring = SETTINGS.autoFire && GameManager.getState().isWaveActive
+
     // UPDATE TOUCH CONTROLS
     if (this.touchControls) {
-      this.touchControls.update()
+      this.touchControls.update(!this.upgradeMenuOpen, autoFiring)
     }
 
     // INCREMENT FRAME COUNTER FOR WAVE VALIDATION
@@ -819,7 +822,11 @@ export class MainScene extends Phaser.Scene {
       }
 
       // Handle shooting (skip if touching joystick)
-      if (pointer.isDown && !this.upgradeMenuOpen && !this.touchControls.isTouchingJoystick(pointer)) {
+      if (
+        (pointer.isDown || autoFiring) &&
+        !this.upgradeMenuOpen &&
+        !this.touchControls.isTouchingJoystick(pointer)
+      ) {
         this.player.shoot(worldPoint.x, worldPoint.y)
       }
     }

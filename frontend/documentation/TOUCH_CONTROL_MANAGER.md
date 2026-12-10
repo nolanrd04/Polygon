@@ -53,17 +53,20 @@ Converts a DOM client coordinate to screen-pixel game space: `(clientX − rect.
 **`getForce()`**  
 Returns `{ x, y, magnitude, angle }` where x/y are normalized (−1 to 1) and magnitude is the total joystick deflection (0 = center, 1 = edge). Used by `updateJoystickInput()` to drive player movement and aiming.
 
-The right joystick triggers shooting when `magnitude > 0.5`, giving a deadzone so accidental nudges don't fire.
+The right joystick triggers shooting when `magnitude > 0.5`, giving a deadzone so accidental nudges don't fire. With Auto Fire running, the player shoots whatever the stick is doing.
 
 ---
 
-## update()
+## update(canShoot, autoFiring)
 
-Called every frame by `MainScene.update()`:
+Called once per logic step by `MainScene.stepLogic()`:
 
 1. Updates both joystick instances.
 2. Reads left joystick force → calls `player.move(fx, fy)`.
-3. Reads right joystick force → calls `player.rotateTowards()` and `player.shoot()` if magnitude exceeds 0.5.
+3. Reads right joystick force → calls `player.rotateTowards()` if the stick is deflected.
+4. Calls `player.shoot()` if `canShoot` and either `autoFiring` or the magnitude exceeds 0.5.
+
+`canShoot` is false while the shop is open. `autoFiring` is the Auto Fire setting during a wave only, so in the intermission mobile shoots from the stick alone.
 
 ---
 
