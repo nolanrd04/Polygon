@@ -161,6 +161,7 @@ tr.flashrow td{animation:rowflash 2.4s ease-out}
       <span id="filepath">—</span>
       <span id="chip" class="chip"></span>
       <span id="dims"></span>
+      <span id="ordChip" class="chip" style="display:none" title="Sub-IDs (e.g. SRD-01-1) are shown grouped under their parent (SRD-01) and sorted by sub-number. Display only — the CSV on disk keeps its own row order.">auto-ordered</span>
       <span class="spacer"></span>
       <div class="seg">
         <button id="btnTable" class="on" title="Spreadsheet view">Table</button>
@@ -174,7 +175,7 @@ tr.flashrow td{animation:rowflash 2.4s ease-out}
     </div>
     <div id="gridWrap"></div>
     <div id="cardsWrap"></div>
-    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document tree, away from SRD · orange ← = links going up the tree, toward SRD (click an arrow: jump to it, right-click: list them) · saving a file auto-creates its reverse links in the targets</div>
+    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document tree, away from SRD · orange ← = links going up the tree, toward SRD (click an arrow: jump to it, right-click: list them) · saving a file auto-creates its reverse links in the targets · sub-IDs (SRD-01-1) are shown grouped under their parent and sorted by number — display only, the CSV keeps its own order</div>
   </main>
 </div>
 <div id="linkMenu"></div>
@@ -325,7 +326,7 @@ function gotoLink(path, id){
       setTimeout(() => card.classList.remove('flashcard'), 2600);
     }
   } else {
-    const tr = gridWrap.querySelectorAll('tr.row')[r - 1];
+    const tr = gridWrap.querySelector('tr.row[data-r="' + r + '"]');
     if (tr){
       tr.scrollIntoView({ block:'center', behavior:'smooth' });
       tr.classList.remove('flashrow'); void tr.offsetWidth; tr.classList.add('flashrow');
@@ -450,8 +451,89 @@ function updateChip(){
     (S.grid.length > 1 ? ' · ' + (S.grid.length - 1) + ' components' : '');
 }
 
+/* ---------- Auto-ordering (display only) ----------
+   A row whose first-column ID extends a parent ID that exists in the same
+   file (e.g. SRD-01-1 under SRD-01, AC-21-3 under AC-21) is grouped under
+   that parent in DISPLAY order, sorted numerically by sub-number (ties keep
+   file order). Parent/anchor rows keep the file's own order, so full IDs
+   never need renumbering when the file changes. The CSV on disk is never
+   reordered: this mapping only affects rendering, and every edit, link, and
+   save still targets the real grid row. Rows with no ID or an unmatched ID
+   stay in file order. */
+function idIndexMap(){
+  const ids = new Map();                        // id -> first row index
+  for (let r = 1; r < S.grid.length; r++){
+    const id = String((S.grid[r] || [])[0] || '').trim();
+    if (id && !ids.has(id)) ids.set(id, r);
+  }
+  return ids;
+}
+function parentOfId(ids, id){
+  const m = String(id).match(/^(.*)-(\d+)$/);
+  return (m && ids.has(m[1])) ? m[1] : null;
+}
+/* File index of the row's group anchor (its parent if it is a sub row). */
+function groupAnchorRow(r){
+  const ids = idIndexMap();
+  const id = String((S.grid[r] || [])[0] || '').trim();
+  const p = parentOfId(ids, id);
+  return p ? ids.get(p) : r;
+}
+/* Rows whose ID extends a parent present in the file — their position within
+   the parent group is owned by the auto-ordering; up/down swaps their ID with
+   the neighbouring sub row instead of moving the whole row. */
+function subRowSet(){
+  const ids = idIndexMap();
+  const out = new Set();
+  for (let r = 1; r < S.grid.length; r++){
+    const id = String((S.grid[r] || [])[0] || '').trim();
+    if (id && parentOfId(ids, id)) out.add(r);
+  }
+  return out;
+}
+function computeDisplayOrder(grid){
+  const ids = new Map();
+  for (let r = 1; r < grid.length; r++){
+    const id = String((grid[r] || [])[0] || '').trim();
+    if (id && !ids.has(id)) ids.set(id, r);
+  }
+  const subsOf = new Map();                     // parent -> [sub ids]
+  for (const id of ids.keys()){
+    const p = parentOfId(ids, id);
+    if (p){
+      if (!subsOf.has(p)) subsOf.set(p, []);
+      subsOf.get(p).push(id);
+    }
+  }
+  const subNum = id => +id.match(/-(\d+)$/)[1];
+  for (const arr of subsOf.values())
+    arr.sort((a, b) => (subNum(a) - subNum(b)) || (ids.get(a) - ids.get(b)));
+  const order = [], emitted = new Set();
+  const emitRow = r => {                       // emits a row, then its subs recursively
+    if (emitted.has(r)) return;
+    emitted.add(r); order.push(r);
+    const id = String((grid[r] || [])[0] || '').trim();
+    const subs = subsOf.get(id);
+    if (subs) for (const sid of subs) emitRow(ids.get(sid));
+  };
+  for (let r = 1; r < grid.length; r++){
+    if (emitted.has(r)) continue;
+    const id = String((grid[r] || [])[0] || '').trim();
+    const isSub = id && parentOfId(ids, id) && ids.get(id) === r;
+    if (isSub) continue;                       // held back; emitted under its parent
+    emitRow(r);
+  }
+  for (let r = 1; r < grid.length; r++) if (!emitted.has(r)){ order.push(r); emitted.add(r); }
+  return order;
+}
+
 /* ---------- Rendering ---------- */
 function renderEditor(){
+  norm();
+  S.displayOrder = computeDisplayOrder(S.grid);
+  const ordChip = $('#ordChip');
+  if (ordChip) ordChip.style.display =
+    S.displayOrder.some((v, i) => v !== i + 1) ? '' : 'none';
   filepathEl.textContent = S.cur || '—';
   $('#btnTable').classList.toggle('on', S.view === 'table');
   $('#btnCards').classList.toggle('on', S.view === 'cards');
@@ -486,11 +568,14 @@ function renderTable(){
   }
   if (hidden.size) h += '<th class="linkcol-h" title="Linked columns are hidden — rows with links show an arrow here"></th>';
   h += '</tr></thead><tbody>';
-  for (let r = 1; r < S.grid.length; r++){
-    h += '<tr class="row"><td class="gutter"><div class="gwrap"><span class="rn">' + r + '</span>' +
+  const subRows = subRowSet();
+  for (const r of (S.displayOrder || [])){
+    if (r < 1 || r >= S.grid.length) continue;
+    const isSub = subRows.has(r);
+    h += '<tr class="row" data-r="' + r + '"><td class="gutter"><div class="gwrap"><span class="rn">' + r + '</span>' +
       '<div class="gtools">' +
-      '<button class="tbtn" data-act="rowU" data-r="' + r + '" title="Move up">↑</button>' +
-      '<button class="tbtn" data-act="rowD" data-r="' + r + '" title="Move down">↓</button>' +
+      '<button class="tbtn" data-act="rowU" data-r="' + r + '" title="' + (isSub ? 'Swap its ID with the sub row above — stays under its parent' : 'Move up') + '">↑</button>' +
+      '<button class="tbtn" data-act="rowD" data-r="' + r + '" title="' + (isSub ? 'Swap its ID with the sub row below — stays under its parent' : 'Move down') + '">↓</button>' +
       '<button class="tbtn" data-act="rowAdd" data-r="' + r + '" title="Insert row below">＋</button>' +
       '<button class="tbtn" data-act="rowX" data-r="' + r + '" title="Delete row">✕</button>' +
       '</div></div></td>';
@@ -532,7 +617,8 @@ function renderCards(){
   const hdr = S.grid[0];
   const hidden = new Set(linkColsOf(S.grid));   // Linked* fields are hidden; the arrow replaces them
   let h = '<div class="cards">';
-  for (let r = 1; r < S.grid.length; r++){
+  for (const r of (S.displayOrder || [])){
+    if (r < 1 || r >= S.grid.length) continue;
     const title = (S.grid[r][0] || '').trim() || ('Row ' + r);
     const links = rowLinks(r);
     let lk = '';
@@ -585,11 +671,43 @@ gridWrap.addEventListener('click', e => {
     case 'colX':
       if (colCount() <= 1){ toast('Cannot delete the last column', 'warn'); break; }
       pushHistory(); S.grid.forEach(row => row.splice(c, 1)); afterStruct(); break;
-    case 'rowAdd': pushHistory(); S.grid.splice(r + 1, 0, new Array(colCount()).fill('')); afterStruct(); break;
+    case 'rowAdd': {
+      /* Insert so the new row appears directly below the clicked row's
+         group: for a sub row, that means right after its parent anchor in
+         the file, so it renders inside the parent's group. */
+      const anchor = groupAnchorRow(r);
+      pushHistory(); S.grid.splice(anchor + 1, 0, new Array(colCount()).fill('')); afterStruct();
+      break;
+    }
     case 'rowAddEnd': pushHistory(); S.grid.push(new Array(colCount()).fill('')); afterStruct(); break;
     case 'rowX': pushHistory(); S.grid.splice(r, 1); afterStruct(); break;
-    case 'rowU': if (r <= 1) break; pushHistory(); var t1 = S.grid[r-1]; S.grid[r-1] = S.grid[r]; S.grid[r] = t1; afterStruct(); break;
-    case 'rowD': if (r >= S.grid.length - 1) break; pushHistory(); var t2 = S.grid[r+1]; S.grid[r+1] = S.grid[r]; S.grid[r] = t2; afterStruct(); break;
+    /* Sub rows: swap the ID with the rendered neighbour above/below, but
+       only with another sub row — the parent above and the group edge below
+       lock the sub inside its parent. Anchor rows: swap places with the
+       next anchor row in display order (subs in between stay with their
+       parent). */
+    case 'rowU': case 'rowD': {
+      const dir = (act === 'rowU') ? -1 : 1;
+      const subRows = subRowSet();
+      const od = S.displayOrder || [];
+      const pos = od.indexOf(r);
+      if (pos < 0) break;
+      const np = pos + dir;
+      if (np < 0 || np >= od.length) break;
+      const n = od[np];
+      if (subRows.has(r)){
+        if (!subRows.has(n)) break;              // parent above / group edge: locked
+        pushHistory();
+        const t = S.grid[r][0]; S.grid[r][0] = S.grid[n][0]; S.grid[n][0] = t;
+        afterStruct();
+        break;
+      }
+      let p = np;
+      while (p >= 0 && p < od.length && subRows.has(od[p])) p += dir;
+      if (p < 0 || p >= od.length) break;
+      pushHistory(); const t1 = S.grid[p]; S.grid[p] = S.grid[r]; S.grid[r] = t1; afterStruct();
+      break;
+    }
   }
 });
 cardsWrap.addEventListener('click', e => {
@@ -624,8 +742,14 @@ gridWrap.addEventListener('keydown', e => {
   const t = e.target;
   if (!t || t.tagName !== 'TEXTAREA') return;
   let r = +t.dataset.r, c = +t.dataset.c;
-  if (e.key === 'ArrowDown') r++;
-  else if (e.key === 'ArrowUp') r--;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    const od = S.displayOrder || [];
+    const pos = od.indexOf(r);
+    if (pos < 0) return;
+    const np = e.key === 'ArrowDown' ? pos + 1 : pos - 1;
+    if (np < 0 || np >= od.length) return;
+    r = od[np];
+  }
   else if (e.key === 'ArrowRight') c++;
   else if (e.key === 'ArrowLeft') c--;
   else return;
