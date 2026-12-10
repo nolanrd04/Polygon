@@ -60,5 +60,9 @@ SRD-13,Post-Wave Persistence,,AC-27;AC-28;AC-08,TBD
 SRD-13-1,,"Persistent player stats (highest wave, kills, etc.) are updated only after a wave passes validation.",AC-27-1;AC-02-4,
 SRD-13-2,,"The validated post-wave state (wallet, upgrades, health, bundle pickups) is persisted authoritatively; the next wave's token reuses the stored wave plan on reload.",AC-28-1,
 SRD-13-3,,"Health changes caused by purchases or pickups are derived from the upgrade lists, never from client-reported values.",AC-08-1,
-SRD-14,Run Analytics,,AC-29,TBD
-SRD-14-1,,"Every validated wave appends a snapshot (damage, kills, accuracy inputs, economy, upgrades, enemy health pool, anti-cheat flag context) to an append-only per-run document used for balancing; runs are never deleted.",AC-29-1,
+SRD-14,Run Analytics,,AC-01;AC-03;AC-29,TBD
+SRD-14-1,,"Every validated wave appends a snapshot (damage, kills, accuracy inputs, economy, upgrades, enemy health pool, anti-cheat flag context) to an append-only per-run document used for balancing; runs are never deleted (full field list, call chain, and failure behavior are documented in backend/documentation/RUN_ANALYTICS.md).",AC-29-1,
+SRD-14-2,,One GameRun document exists per playthrough. It is created when a new run starts; a stale active run left over from a deleted save is abandoned (its snapshots are kept). Runs are never deleted.,AC-01-4,
+SRD-14-3,,"A death submission finalizes the run with its final wave, end time, and denormalized totals.",AC-29-2,
+SRD-14-4,,"Analytics never block gameplay: a missing run is logged and skipped, and snapshots are recorded even on flagged waves.",AC-29-3,
+SRD-14-5,,Reroll activity (count and commons spent) accumulates on the token in the same atomic update that appends the rolled offer; a stale or missing reroll token is logged but a paid reroll still succeeds.,AC-03-3,

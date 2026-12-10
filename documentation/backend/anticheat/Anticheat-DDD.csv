@@ -1,16 +1,18 @@
 ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
-AC-01,WaveService.start_wave,,Anticheat-CODE.csv:WaveService.start_wave,SRD-01
+AC-01,WaveService.start_wave,,Anticheat-CODE.csv:WaveService.start_wave,SRD-01;SRD-14
 AC-01-1,,"Issues the one-time wave validation token at the PREVIOUS wave's completion, before the intermission, so the intermission cannot expire it.",,SRD-01-1
 AC-01-2,,Rejects a wave number that doesn't match the live save's current wave before any write; auto-creates player stats if missing.,,SRD-01-2;SRD-01-3
 AC-01-3,,"Rolls the whole wave server-side (spawn plan, per-enemy fragments, bonus) and the upgrade offer; copies saved between-waves bundle buffs onto the token so a reload keeps them; returns token + offers + wave plan + authoritative wallet + pending buffs.",,SRD-01-5;SRD-01-6
+AC-01-4,,"""On starting a new run, retires any stale active analytics run left over from a deleted save and opens a fresh GameRun; abandoned runs keep their snapshots for analysis."",",,SRD-14-2
 AC-02,WaveService.complete_wave,,Anticheat-CODE.csv:WaveService.complete_wave,SRD-02;SRD-03
 AC-02-1,,"Main anti-cheat entry point. Atomically consumes the token with find-one-and-mark-used filtering on used=False and unexpired, closing the TOCTOU race where two concurrent submissions could both pass.",,SRD-02-1
 AC-02-2,,"Rejects missing/unknown tokens, expired or reused tokens, and tokens issued to a different user.",,SRD-02-2;SRD-02-3;SRD-02-4;SRD-02-5
 AC-02-3,,"Builds the BuffTimeline from the token's bundle_buffs ledger plus the client's wave_start_frame, then runs upgrade-legitimacy, fire-rate, damage, movement, kill-count, and enemy-type validations.",,SRD-03-1;SRD-03-2
 AC-02-4,,Any flag causes _flag_wave; a clean wave credits planned-kill fragments and persists the validated post-wave state.,,SRD-10-2;SRD-13-1
-AC-03,WaveService.reroll_upgrades,,Anticheat-CODE.csv:WaveService.reroll_upgrades,SRD-04
+AC-03,WaveService.reroll_upgrades,,Anticheat-CODE.csv:WaveService.reroll_upgrades,SRD-04;SRD-14
 AC-03-1,,Charges the fixed server-side REROLL_PRICE (never client-sent) through the guarded wallet write; a wallet conflict returns 409.,,SRD-04-5
 AC-03-2,,"Re-rolls the offer WITHOUT variant pity, so a player who doesn't want the guaranteed variant can reroll into an ordinary offer; appends the new offer to the token's offers_rolled.",,SRD-04-4;SRD-04-6
+AC-03-3,,"""Accumulates reroll count and commons spent on the token in the same atomic update (matched by exact token string) that appends the new offer; a stale or missing reroll token logs and skips, never blocking a paid reroll."",",,SRD-14-5
 AC-04,WaveService._roll_upgrades,,Anticheat-CODE.csv:WaveService._roll_upgrades,SRD-04
 AC-04-1,,"Rolls offers from the available pool: excludes curses, visual effects, starting upgrades, and anything can_apply_upgrade rejects for the player's current upgrades/attack type.",,SRD-04-2;SRD-04-3
 AC-04-2,,"Variant pity: only on the wave-start roll at VARIANT_PITY_WAVE (10), a player owning none of their attack type's variants gets an offer made entirely of them.",,SRD-04-4
@@ -75,6 +77,8 @@ AC-28,WaveService._save_game_state,,Anticheat-CODE.csv:WaveService._save_game_st
 AC-28-1,,"Persists the validated post-wave state: authoritative wallet, upgrades, health, bundle pickups, and the snapshot the next wave's token reuses on reload.",,SRD-13-2
 AC-29,WaveService._record_wave_snapshot,,Anticheat-CODE.csv:WaveService._record_wave_snapshot,SRD-14
 AC-29-1,,"Appends a WaveSnapshot (damage, kills, accuracy inputs, economy, upgrades, enemy health pool, anti-cheat flag context) to the append-only GameRun document for balancing analytics.",,SRD-14-1
+AC-29-2,,"""Finalizes the run on a death submission: final wave, ended_at, and denormalized totals. GameRun documents are never deleted."",",,SRD-14-3
+AC-29-3,,"""Analytics are fail-open and inclusive: a missing run logs and skips without failing the wave, and snapshots are recorded on flagged waves too, never filtered."",",,SRD-14-4
 AC-30,BuffTimeline.from_grants,,Anticheat-CODE.csv:BuffTimeline.from_grants,SRD-11
 AC-30-1,,Builds the validation timeline from the token's bundle_buffs ledger plus the client's wave_start_frame; grants are added in start order.,,SRD-11-6
 AC-30-2,,"A queued grant (picked up between waves) starts on the wave's start frame, bounded to [latest queued granted_frame, last_frame], so a lie only moves windows, never lengthens them.",,SRD-11-2;SRD-11-5
