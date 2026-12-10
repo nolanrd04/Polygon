@@ -114,7 +114,7 @@ th:hover .tools{display:flex}
 .toast.err{border-left-color:var(--red)}
 .toast.warn{border-left-color:var(--orange)}
 .toast.out{opacity:0;transform:translateY(6px);transition:.3s}
-/* --- cross-document link arrows (green → = down the doc ladder, orange ← = up) --- */
+/* --- cross-document link arrows (green → = down the doc tree, orange ← = up) --- */
 .linkcell{width:34px;min-width:34px;text-align:right;vertical-align:top}
 th.linkcol-h{width:34px;min-width:34px}
 .lstack{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
@@ -174,7 +174,7 @@ tr.flashrow td{animation:rowflash 2.4s ease-out}
     </div>
     <div id="gridWrap"></div>
     <div id="cardsWrap"></div>
-    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document ladder · orange ← = links going up (click an arrow: jump to it, right-click: list them) · saving a file auto-creates its reverse links in the targets</div>
+    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document tree, away from SRD · orange ← = links going up the tree, toward SRD (click an arrow: jump to it, right-click: list them) · saving a file auto-creates its reverse links in the targets</div>
   </main>
 </div>
 <div id="linkMenu"></div>
@@ -237,10 +237,11 @@ function linkColsOf(grid){
   ((grid && grid[0]) || []).forEach((h, i) => { if (isLinkCol(h)) out.push(i); });
   return out;
 }
-/* Document ladder (same order as the file tree): CODE < DDD < SRD < SVTC < SVTP.
-   A link whose target sits further down the ladder is a "down" link (green →);
-   anything else is an "up" link (orange ←). */
-const DOC_ORDER = { CODE:0, DDD:1, SRD:2, SVTC:3, SVTP:4 };
+/* Document tree: SRD is the root (top); DDD and SVTC hang off SRD, CODE
+   off DDD, SVTP off SVTC. A link whose target sits closer to the SRD root
+   is an "up" link (orange ←); anything further from it is a "down" link
+   (green →). */
+const DOC_ORDER = { SRD:0, DDD:1, CODE:2, SVTC:3, SVTP:4 };
 function docTypeOfPath(p){
   const m = String(p || '').match(/-(SRD|DDD|CODE|SVTC|SVTP)\.csv$/i);
   return m ? m[1].toUpperCase() : null;
@@ -503,9 +504,9 @@ function renderTable(){
       if (links.length){
         lc = '<div class="lstack">';
         if (links.some(L => L.dir === 'down'))
-          lc += '<button class="rowlink down" data-r="' + r + '" data-dir="down" title="Links going down the document ladder — click: jump to the first · right-click: list them">→</button>';
+          lc += '<button class="rowlink down" data-r="' + r + '" data-dir="down" title="Links going down the document tree — click: jump to the first · right-click: list them">→</button>';
         if (links.some(L => L.dir === 'up'))
-          lc += '<button class="rowlink up" data-r="' + r + '" data-dir="up" title="Links going up the document ladder — click: jump to the first · right-click: list them">←</button>';
+          lc += '<button class="rowlink up" data-r="' + r + '" data-dir="up" title="Links going up the document tree — click: jump to the first · right-click: list them">←</button>';
         lc += '</div>';
       }
       h += '<td class="linkcell">' + lc + '</td>';
@@ -538,9 +539,9 @@ function renderCards(){
     if (links.length){
       lk = '<div class="lstack">';
       if (links.some(L => L.dir === 'down'))
-        lk += '<button class="rowlink down" data-r="' + r + '" data-dir="down" title="Links going down the document ladder — click: jump to the first · right-click: list them">→</button>';
+        lk += '<button class="rowlink down" data-r="' + r + '" data-dir="down" title="Links going down the document tree — click: jump to the first · right-click: list them">→</button>';
       if (links.some(L => L.dir === 'up'))
-        lk += '<button class="rowlink up" data-r="' + r + '" data-dir="up" title="Links going up the document ladder — click: jump to the first · right-click: list them">←</button>';
+        lk += '<button class="rowlink up" data-r="' + r + '" data-dir="up" title="Links going up the document tree — click: jump to the first · right-click: list them">←</button>';
       lk += '</div>';
     }
     h += '<div class="card" data-crow="' + r + '"><header><span class="cid">#' + r + '</span>' +
