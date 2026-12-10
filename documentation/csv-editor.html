@@ -174,7 +174,7 @@ tr.flashrow td{animation:rowflash 2.4s ease-out}
     </div>
     <div id="gridWrap"></div>
     <div id="cardsWrap"></div>
-    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document ladder · orange ← = links going up (click an arrow: jump to it, right-click: list them)</div>
+    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document ladder · orange ← = links going up (click an arrow: jump to it, right-click: list them) · saving a file auto-creates its reverse links in the targets</div>
   </main>
 </div>
 <div id="linkMenu"></div>
@@ -672,7 +672,20 @@ async function saveCurrent(){
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({ path:e.path, content:text }) });
       const out = await res.json();
-      if (out.ok){ e.content = text; e.dirty = false; renderTree(); updateChip(); toast('Saved ' + base(e.path) + ' to disk', 'ok'); }
+      if (out.ok){
+        e.content = text; e.dirty = false; renderTree(); updateChip();
+        toast('Saved ' + base(e.path) + ' to disk', 'ok');
+        const al = out.autoLinks || [];
+        if (al.length){
+          for (const u of (out.updated || [])){
+            const en = S.entries.get(u.path);
+            if (en && !en.dirty && u.path !== S.cur) en.content = u.content; // keep other files' in-memory copies fresh
+          }
+          const short = f => (String(f).split('/').pop() || String(f)).replace(/\.csv$/i, '');
+          const ex = al.slice(0, 2).map(a => a.row + ' ← ' + a.added.join(', ') + ' (' + short(a.file) + ')').join(';  ');
+          toast('Auto-linked ' + al.length + ' reverse link' + (al.length > 1 ? 's' : '') + ' — ' + ex + (al.length > 2 ? '; …' : ''), 'ok');
+        }
+      }
       else toast('Save failed: ' + (out.error || 'unknown error'), 'err');
     }catch(err){ toast('Save failed: ' + ((err && err.message) || err), 'err'); }
     return;
