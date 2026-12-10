@@ -39,6 +39,7 @@ SRD-07-1,,"Player stats are permanent account-level lifetime totals that are nev
 SRD-07-2,,"Stats are stored as one document per user, enforced by a unique index on user_id, and are looked up by user id.",GS-21-1;GS-23-1,
 SRD-07-3,,Deleting a save to start a new game increments the account's games_played lifetime counter.,GS-01-2,
 SRD-07-4,,"The leaderboard returns the top player-stat documents sorted by highest wave then level descending, with a default limit of 10.",GS-22-1;GS-23-1,
+SRD-07-5,,"The leaderboard ranking key is the all-time highest-wave stat that the stats writer maintains (highest_wave_ever); a sort or index on a wave field no document carries ranks every player equal and leaves only the level tiebreak.",GS-35-1,
 SRD-08-1,,"Every document is written through to_dict serialization with field aliases and None fields excluded, so a null id is dropped and the database assigns one; reads reconstruct the model from the raw document and treat an empty document as absent.",GS-04-1;GS-37-1;GS-38-1,
 SRD-08-2,,Document ids are validated as real ObjectIds; an invalid id value is rejected.,GS-36-1,
 SRD-08-3,,"Repository queries accept arbitrary filters, coerce string ids to ObjectId, return models or None, and page list queries with skip and a default limit of 100 with an optional sort.",GS-05-1;GS-06-1;GS-07-1,
