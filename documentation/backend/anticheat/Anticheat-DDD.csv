@@ -55,7 +55,7 @@ AC-20-2,,Fire-rate buffs active over the shot's frame range (per the buff timeli
 AC-21,WaveService._validate_damage,,Anticheat-CODE.csv:WaveService._validate_damage,SRD-06
 AC-21-1,,Buckets reported hits by the projectile's buff signature (stamped by the client at fire time); each bucket's buffs must overlap on the timeline for the hit's frames.,,SRD-06-3
 AC-21-2,,Each bucket's per-hit ceiling uses the timeline's buff-filtered stat query; dot damage gets its own ceiling from the buckets' dotOnHit defs; total hits are bounded by shots fired in those ranges.,,SRD-06-2;SRD-06-4;SRD-06-5
-AC-21-3,"""Reported total damage below 80% of the expected minimum for the wave (from enemy counts and difficulty) is flagged with the deviation percent."",",,,SRD-06-1
+AC-21-3,,"""Reported total damage below 80% of the expected minimum for the wave (from enemy counts and difficulty) is flagged with the deviation percent."",",,SRD-06-1
 AC-22,WaveService._validate_movement,,Anticheat-CODE.csv:WaveService._validate_movement,SRD-07
 AC-22-1,,"Validates player movement frame-by-frame in a single forward pass simulating the dash-charge queue, allowing legitimate dash bursts over the walk-speed baseline.",,SRD-07-1;SRD-07-2
 AC-22-2,,Walk speed per interval includes any granted move-speed buff active in it; dash speed does not read buffs. Tolerance is 2% for honest sampling/rounding noise.,,SRD-07-1;SRD-07-4
