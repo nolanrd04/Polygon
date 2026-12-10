@@ -14,6 +14,7 @@ SRD-03-2,,"A username may contain only letters, digits, underscores, and hyphens
 SRD-03-3,,Usernames are normalized to lowercase before storage and before lookup.,UM-11-1;UM-07-1,
 SRD-03-4,,"A username can exist at most once in the database, enforced by a unique index on the users collection.",UM-09-1,
 SRD-03-5,,A case-insensitive check reports whether a username is already taken.,UM-08-1,
+SRD-03-6,,The taken-username check and the insert are not atomic; two simultaneous registrations of the same username cannot both succeed because the unique index rejects the second write.,UM-09-1,
 SRD-04-1,,An account created more than 30 days ago that never completed a wave (highest_wave_ever of 0 or no player stats) is deleted; an account that ever completed a wave is kept.,UM-05-2;UM-05-3,
 SRD-04-2,,"Deleting an account cascades to every document the user owns in player_stats, game_saves, game_runs, and wave_validation_tokens.",UM-05-1;UM-05-4,
 SRD-04-3,,"flagged_waves documents are never deleted with the account, preserving anti-cheat history.",UM-05-1,
@@ -21,3 +22,4 @@ SRD-04-4,,"Owned data is deleted before the user document, so a cleanup interrup
 SRD-04-5,,Cleanup runs once at startup and then every 24 hours while the server is up; a failing run is logged and never stops subsequent runs.,UM-06-1,
 SRD-04-6,,The users collection carries an index on created_at so the age-based cleanup scan does not need a full collection scan.,UM-09-1,
 SRD-05-1,,Updating a user's player stats succeeds only when a player-stats document exists for the user; otherwise HTTP 404 'Player stats not found' is raised.,UM-04-1,
+SRD-05-2,,"Player-stats retrieval never raises: it returns the stats document when one exists and nothing when it does not, so missing stats are treated as an empty profile rather than an error.",,
