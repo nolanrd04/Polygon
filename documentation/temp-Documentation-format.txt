@@ -1,0 +1,247 @@
+TEMPORARY REFERENCE: DOCUMENTATION CSV FORMATS
+==============================================
+This file documents the STRUCTURE AND FORMAT of the documentation CSVs —
+columns, row conventions, ID shapes and link grammar. It says nothing about
+the technical content of the documents themselves.
+
+Reference implementation: backend/anticheat/Anticheat-CODE.csv,
+Anticheat-DDD.csv and Anticheat-SRD.csv — the only trio in the tree that
+currently carries data. Examples below are taken from it.
+
+
+1. THE DOCUMENT TREE
+--------------------
+The five document types form a tree with SRD at the top (the root):
+
+    SRD     — root: requirements
+    ├── DDD — design: components and their behaviour
+    │   └── CODE — the function registry: what exists in the code
+    └── SVTC — software verification test components
+        └── SVTP — software verification test procedures
+
+DDD and SVTC link up to SRD; CODE links up to DDD; SVTP links up to
+SVTC. In the editor a link whose target sits closer to the SRD root is an
+"up" link (orange ← arrow); a link further from the root is a "down"
+link (green → arrow).
+
+Tier headers at a glance (Anticheat):
+
+  CODE   FunctionName,FilePath,LineNumber,LinkedDDD
+  DDD    ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+  SRD    RequirementID,Title,Description,LinkedDDD,LinkedSVTC
+  SVTC   TestComponentID,TestObjective,Approach,LinkedSRD,LinkedSVTP
+  SVTP   TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC
+
+This document covers CODE, DDD and SRD; SVTC/SVTP appear only as link
+targets (their files are still header-only fillers).
+
+
+2. FILES AND FOLDERS
+--------------------
+    documentation/<layer>/<feature>/<Feature>-<TIER>.csv
+
+  layer    backend | frontend
+  feature  kebab-case folder name (anticheat, auth-security, ui, ...)
+  Feature  the feature's display name used as the file prefix
+           (Anticheat, Auth-Security, Fragment-Economy, ...)
+  TIER     CODE | DDD | SRD | SVTC | SVTP
+
+All five tiers of a feature share one prefix and live in the same folder:
+
+    backend/anticheat/Anticheat-CODE.csv
+    backend/anticheat/Anticheat-DDD.csv
+    backend/anticheat/Anticheat-SRD.csv
+    backend/anticheat/Anticheat-SVTC.csv
+    backend/anticheat/Anticheat-SVTP.csv
+
+The shared prefix is what makes bare links resolvable (section 6): a
+LinkedSRD value inside Anticheat-DDD.csv resolves against the sibling
+Anticheat-SRD.csv.
+
+Note: the 12 filler features use slightly different headers (CODE adds a
+Purpose column; DDD uses SourceFile + LinkedSVTC instead of LinkedCODE).
+The Anticheat headers above are the reference format.
+
+
+3. CODE FILE FORMAT
+-------------------
+Header:  FunctionName,FilePath,LineNumber,LinkedDDD
+One row per function / class method.
+
+  FunctionName  the row ID. Shape: ClassName.methodName, unique in the
+                file. Private methods keep their leading underscore
+                (WaveService._roll_upgrades). Classes present in
+                Anticheat: WaveService, BuffTimeline, WaveValidationToken,
+                FlaggedWave, FlagReason.
+  FilePath      repository-root-relative path of the defining file,
+                e.g. backend/app/services/wave_service.py
+  LineNumber    line of the definition inside that file.
+  LinkedDDD     up-link to the design component this function implements.
+                Always the explicit form  Anticheat-DDD.csv:AC-01
+                Always exactly one target — never empty, never multiple.
+
+Anticheat counts: 39 rows, 39 unique FunctionNames, every row linked.
+
+
+4. DDD FILE FORMAT
+------------------
+Header:  ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+
+Two row kinds, told apart by ID shape:
+
+PARENT COMPONENT ROWS — ID  AC-<nn>   (e.g. AC-01)
+
+  ComponentName  required. Must equal the FunctionName of the CODE row
+                 the component implements:  AC-01 <-> WaveService.start_wave
+  Description    empty on parent rows.
+  LinkedCODE     required. Explicit down-link to that function:
+                 Anticheat-CODE.csv:WaveService.start_wave
+  LinkedSRD      up-link(s) to the requirement(s) this component serves.
+                 Bare SRD IDs; multiple values semicolon-separated:
+                 SRD-01;SRD-14
+
+  In Anticheat there is exactly one parent per CODE row (39 = 39), and
+  every parent's ComponentName matches its LinkedCODE target exactly.
+
+CHILD ROWS — ID  AC-<nn>-<m>   (e.g. AC-01-1)
+
+  ComponentName  empty.
+  Description    required. One behavioural statement per row, full
+                 sentences.
+  LinkedCODE     empty — children reach the code only through their
+                 parent.
+  LinkedSRD      bare SRD IDs, normally the child requirement that mirrors
+                 this child (AC-01-1 <-> SRD-01-1); semicolon-separated
+                 when several.
+
+Every row — parent or child — must carry at least one outgoing link
+(LinkedCODE on parents, LinkedSRD on both kinds).
+
+Anticheat counts: 105 rows = 39 parents + 66 children.
+
+
+5. SRD FILE FORMAT
+------------------
+Header:  RequirementID,Title,Description,LinkedDDD,LinkedSVTC
+
+PARENT REQUIREMENT ROWS — ID  SRD-<nn>   (e.g. SRD-01)
+
+  Title        required. Short name, e.g. "Wave Token Issuance".
+  Description  empty on parent rows.
+  LinkedDDD    required. Bare DDD IDs of the components that satisfy the
+               requirement, semicolon-separated:  AC-01;AC-35
+               Always parent-level (AC-<nn>) IDs.
+  LinkedSVTC   Holds the back-links of SVTC rows: saving an SVTC file
+               appends its row ids here (section 7). TBD until test
+               components exist — all 14 Anticheat parents are TBD
+               because Anticheat-SVTC.csv is still a filler. A back-link
+               landing in a TBD cell yields e.g. "TBD;SVTC-01"; the
+               editor ignores the TBD token.
+
+CHILD REQUIREMENT ROWS — ID  SRD-<nn>-<m>   (e.g. SRD-01-1)
+
+  Title        empty.
+  Description  required. One testable statement per row, full sentences.
+  LinkedDDD    required. Bare child-level DDD IDs (AC-<nn>-<m>), normally
+               the child that implements this requirement.
+  LinkedSVTC   empty until tests exist.
+
+ID prefixes: SRD rows always use the literal "SRD-" prefix; DDD rows use
+the feature-specific prefix ("AC-" for Anticheat).
+
+Anticheat counts: 67 rows = 14 parents + 53 children.
+
+
+6. LINK VALUE GRAMMAR
+---------------------
+A link cell holds one or more targets separated by semicolons, no spaces:
+
+    SRD-01;SRD-14
+
+Two target forms:
+
+  BARE ID        SRD-01
+                 Resolved through the column name: LinkedSRD -> sibling
+                 <prefix>-SRD.csv, LinkedDDD -> <prefix>-DDD.csv, and so
+                 on. Used for DDD<->SRD traffic.
+
+  EXPLICIT       Anticheat-DDD.csv:AC-01
+                 File.csv:RowID. The file part wins over column-name
+                 resolution. Used for CODE<->DDD traffic in Anticheat.
+
+Convention per link column (Anticheat reference; SVTC rows pending):
+
+    CODE.LinkedDDD    explicit   Anticheat-DDD.csv:AC-01
+    DDD.LinkedCODE    explicit   Anticheat-CODE.csv:WaveService.start_wave
+    DDD.LinkedSRD     bare       SRD-01
+    SRD.LinkedDDD     bare       AC-01
+    SRD.LinkedSVTC    bare / TBD / empty — holds SVTC back-links
+    SVTC.LinkedSRD    bare       SRD-01
+    SVTC.LinkedSVTP   bare       (no rows yet)
+
+Special values:
+
+  TBD   a deliberate placeholder meaning "not decided yet" (used while a
+        tier does not exist). Not a link — it draws no arrow and is never
+        auto-replaced.
+  ""    empty means no link.
+
+Unknown / dangling IDs are reported as warnings by the tooling, never
+guessed at.
+
+
+7. TWO-WAY LINKS (BACK-LINKS)
+-----------------------------
+Every link is expected to have its reverse present in the target file:
+
+    CODE row --LinkedDDD--> DDD row
+        implies the DDD row's LinkedCODE contains
+        Anticheat-CODE.csv:<FunctionName>
+
+    DDD row --LinkedSRD--> SRD row
+        implies the SRD row's LinkedDDD contains the DDD's ComponentID
+
+    SVTC row --LinkedSRD--> SRD row
+        implies the SRD row's LinkedSVTC contains the SVTC's
+        TestComponentID
+
+Saving through the csv-editor (csv-server.py) enforces this automatically:
+after a save, the server scans the saved file's links and appends any
+missing reverses into the target files. The pass is
+
+  - append-only: existing cells are only ever extended, never rewritten
+    or removed;
+  - idempotent: re-saving identical content adds nothing;
+  - format-preserving: quoting, line endings, BOM and trailing newline
+    survive byte-for-byte.
+
+The editor toasts the auto-added links and draws per-row arrows: green ->
+for links going down the tree (away from SRD), orange <- for links going
+up (toward SRD). Click an arrow to jump to its target; right-click to
+list all of a row's links.
+
+
+8. CSV MECHANICS
+----------------
+- Plain ASCII, LF line endings, no BOM, trailing newline at EOF.
+- RFC-4180 quoting: a field containing commas or quotes is double-quoted;
+  embedded quotes are doubled. Multi-sentence descriptions are quoted;
+  short titles, names and link lists are not.
+- No stray whitespace inside link cells; no spaces after semicolons.
+- The editor preserves whatever a file already uses (quoting style, EOL,
+  trailing newline) on save — match the file you are editing.
+
+
+9. CURRENT STATE (at time of writing)
+-------------------------------------
+- Only backend/anticheat carries data: CODE 39 rows, DDD 105 rows
+  (39 parents + 66 children), SRD 67 rows (14 parents + 53 children).
+  The other 12 feature folders are header-only fillers.
+- The link graph is fully symmetric — every link has its reverse
+  (318+ edges, zero missing).
+- SVTC files carry a LinkedSRD column (replacing the earlier LinkedDDD):
+  verification test components link up to SRD, not to DDD. All SVTC and
+  SVTP files are still header-only.
+- Six DDD child rows carry no LinkedSRD yet (AC-07-1, AC-09-1, AC-13-1,
+  AC-31-2, AC-33-1, AC-33-2) — a pre-existing gap against the section 4
+  convention, left untouched.
