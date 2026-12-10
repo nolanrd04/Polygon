@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Polygon CSV Editor
+GenericName=Documentation CSV Editor
+Comment=Start the local documentation CSV editor (server + browser)
+Exec=/home/shaynes/Documents/GitHub/Polygon/documentation/start-csv-editor.sh
+Path=/home/shaynes/Documents/GitHub/Polygon/documentation
+Icon=text-x-generic
+Terminal=false
+Categories=Utility;TextTools;
+StartupNotify=false

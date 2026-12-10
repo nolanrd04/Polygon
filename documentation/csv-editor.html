@@ -114,6 +114,33 @@ th:hover .tools{display:flex}
 .toast.err{border-left-color:var(--red)}
 .toast.warn{border-left-color:var(--orange)}
 .toast.out{opacity:0;transform:translateY(6px);transition:.3s}
+/* --- cross-document link arrows (green → = down the doc ladder, orange ← = up) --- */
+.linkcell{width:34px;min-width:34px;text-align:right;vertical-align:top}
+th.linkcol-h{width:34px;min-width:34px}
+.lstack{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.rowlink{border:0;background:none;font-size:14px;line-height:1;
+  cursor:pointer;padding:3px 5px;margin:3px 4px 0 0;border-radius:5px;font-family:inherit}
+.rowlink.up{color:var(--orange)}
+.rowlink.up:hover{background:#3a2c14;color:#ffc069}
+.rowlink.down{color:var(--green)}
+.rowlink.down:hover{background:#12351f;color:#8fe6b0}
+tr.flashrow td{animation:rowflash 2.4s ease-out}
+@keyframes rowflash{0%{background:#5c431a}60%{background:#3a2c14}100%{background:var(--panel)}}
+.card.flashcard{animation:cardflash 2.4s ease-out}
+@keyframes cardflash{0%{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+  100%{border-color:var(--line);box-shadow:none}}
+#linkMenu{position:fixed;z-index:120;min-width:190px;max-width:340px;background:#1c2434;
+  border:1px solid #3a4763;border-radius:8px;box-shadow:0 8px 24px #000a;padding:4px;display:none}
+#linkMenu.on{display:block}
+.lm-head{padding:5px 9px 4px;color:var(--muted);font-size:11px;border-bottom:1px solid var(--line);
+  margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm-item{padding:6px 9px;border-radius:6px;cursor:pointer}
+.lm-item:hover{background:#24345c}
+.lm-item.nofind{cursor:default}
+.lm-item.nofind:hover{background:none}
+.lm-val{font-weight:600;color:#ffc069;font-size:13px}
+.lm-item.nofind .lm-val{color:var(--muted)}
+.lm-sub{color:var(--muted);font-size:11px;margin-top:1px}
 </style>
 </head>
 <body>
@@ -147,14 +174,17 @@ th:hover .tools{display:flex}
     </div>
     <div id="gridWrap"></div>
     <div id="cardsWrap"></div>
-    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk</div>
+    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document ladder · orange ← = links going up (click an arrow: jump to it, right-click: list them)</div>
   </main>
 </div>
+<div id="linkMenu"></div>
 <div id="toasts"></div>
 <input type="file" id="dirInput" webkitdirectory directory multiple hidden>
 <script>
 'use strict';
 const EMBEDDED = {"generated": "2026-12-09", "files": [{"path": "backend/anticheat/Anticheat-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/anticheat/Anticheat-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/anticheat/Anticheat-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/anticheat/Anticheat-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/anticheat/Anticheat-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/auth-security/Auth-Security-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/auth-security/Auth-Security-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/auth-security/Auth-Security-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/auth-security/Auth-Security-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/auth-security/Auth-Security-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/fragment-economy/Fragment-Economy-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/fragment-economy/Fragment-Economy-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/fragment-economy/Fragment-Economy-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/fragment-economy/Fragment-Economy-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/fragment-economy/Fragment-Economy-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/game-state/Game-State-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/game-state/Game-State-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/game-state/Game-State-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/game-state/Game-State-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/game-state/Game-State-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/upgrades/Backend-Upgrades-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/upgrades/Backend-Upgrades-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/upgrades/Backend-Upgrades-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/upgrades/Backend-Upgrades-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/upgrades/Backend-Upgrades-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/user-management/User-Management-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/user-management/User-Management-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/user-management/User-Management-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/user-management/User-Management-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/user-management/User-Management-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/buffs/Buffs-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/buffs/Buffs-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/buffs/Buffs-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/buffs/Buffs-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/buffs/Buffs-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/combat/Combat-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/combat/Combat-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/combat/Combat-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/combat/Combat-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/combat/Combat-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/core-loop/Core-Loop-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/core-loop/Core-Loop-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/core-loop/Core-Loop-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/core-loop/Core-Loop-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/core-loop/Core-Loop-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/rendering/Rendering-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/rendering/Rendering-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/rendering/Rendering-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/rendering/Rendering-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/rendering/Rendering-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/ui/UI-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/ui/UI-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/ui/UI-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/ui/UI-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/ui/UI-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/waves/Waves-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/waves/Waves-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/waves/Waves-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/waves/Waves-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/waves/Waves-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}]};
+
+const SERVER = location.protocol === 'http:' || location.protocol === 'https:';
 
 const $ = s => document.querySelector(s);
 const gridWrap = $('#gridWrap'), cardsWrap = $('#cardsWrap'), treeEl = $('#tree'),
@@ -199,6 +229,153 @@ function norm(){
 function colCount(){ return Math.max(1, ...S.grid.map(r => r.length)); }
 const base = p => p.split('/').pop();
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- Cross-document links (Linked* columns) ---------- */
+const isLinkCol = h => /^linked/i.test((h || '').trim());
+function linkColsOf(grid){
+  const out = [];
+  ((grid && grid[0]) || []).forEach((h, i) => { if (isLinkCol(h)) out.push(i); });
+  return out;
+}
+/* Document ladder (same order as the file tree): CODE < DDD < SRD < SVTC < SVTP.
+   A link whose target sits further down the ladder is a "down" link (green →);
+   anything else is an "up" link (orange ←). */
+const DOC_ORDER = { CODE:0, DDD:1, SRD:2, SVTC:3, SVTP:4 };
+function docTypeOfPath(p){
+  const m = String(p || '').match(/-(SRD|DDD|CODE|SVTC|SVTP)\.csv$/i);
+  return m ? m[1].toUpperCase() : null;
+}
+function linkTargetType(colName, value){
+  const m = String(value).match(/^(.+\.csv):/i);   // explicit "File.csv:ID" values win
+  if (m){ const t = docTypeOfPath(m[1].trim()); if (t) return t; }
+  const suf = String(colName).replace(/^linked/i, '').toUpperCase();
+  return Object.prototype.hasOwnProperty.call(DOC_ORDER, suf) ? suf : null;
+}
+function linkDir(curPath, L){
+  const cur = docTypeOfPath(curPath), tgt = linkTargetType(L.col, L.value);
+  if (!cur || !tgt || DOC_ORDER[tgt] <= DOC_ORDER[cur]) return 'up';
+  return 'down';
+}
+function rowLinks(r){
+  const out = [];
+  const hdr = S.grid[0] || [];
+  for (const ci of linkColsOf(S.grid)){
+    const raw = String((S.grid[r] || [])[ci] || '').trim();
+    if (!raw) continue;
+    for (const part of raw.split(';')){
+      const v = part.trim();
+      if (!v || v.toUpperCase() === 'TBD') continue;
+      const L = { col:(hdr[ci] || '').trim() || 'Link', value:v };
+      L.dir = linkDir(S.cur, L);
+      out.push(L);
+    }
+  }
+  return out;
+}
+function findRowById(path, id){
+  const e = S.entries.get(path); if (!e) return -1;
+  const g = (path === S.cur) ? S.grid : parseCSV(e.content);
+  for (let r = 1; r < g.length; r++) if ((g[r][0] || '').trim() === id) return r;
+  return -1;
+}
+function resolveLink(curPath, colName, value){
+  let file = null, id = String(value).trim();
+  const m = id.match(/^(.+\.csv):(.+)$/i);
+  if (m){ file = m[1].trim(); id = m[2].trim(); }
+  else {
+    const suf = colName.replace(/^linked/i, '').toUpperCase();
+    const pm = suf && curPath.match(/^(.*\/)(.*)\.csv$/);
+    if (pm){
+      const sm = pm[2].match(/^(.*)-(SRD|DDD|CODE|SVTC|SVTP)$/i);
+      if (sm){
+        const cand = pm[1] + sm[1] + '-' + suf + '.csv';
+        if (S.entries.has(cand)) file = cand;
+      }
+    }
+  }
+  if (file){
+    let p = S.entries.has(file) ? file : null;
+    if (!p){
+      const bn = base(file);
+      for (const q of S.entries.keys()) if (base(q) === bn){ p = q; break; }
+    }
+    if (p){
+      if (findRowById(p, id) >= 0) return { path:p, id };
+    } else return { path:null, id };
+  }
+  for (const q of S.entries.keys()){
+    if (findRowById(q, id) >= 0) return { path:q, id };
+  }
+  return { path:null, id };
+}
+function gotoLink(path, id){
+  if (!path || !S.entries.has(path)){ toast('Link target not found: ' + id, 'err'); return; }
+  if (S.cur !== path){
+    selectFile(path);              // asks about unsaved changes first
+    if (S.cur !== path) return;    // user cancelled the switch
+  }
+  const r = findRowById(path, id);
+  if (r < 0){ toast('Row "' + id + '" not found in ' + base(path), 'err'); return; }
+  if (S.view === 'cards'){
+    const card = cardsWrap.querySelector('.card[data-crow="' + r + '"]');
+    if (card){
+      card.scrollIntoView({ block:'center', behavior:'smooth' });
+      card.classList.remove('flashcard'); void card.offsetWidth; card.classList.add('flashcard');
+      setTimeout(() => card.classList.remove('flashcard'), 2600);
+    }
+  } else {
+    const tr = gridWrap.querySelectorAll('tr.row')[r - 1];
+    if (tr){
+      tr.scrollIntoView({ block:'center', behavior:'smooth' });
+      tr.classList.remove('flashrow'); void tr.offsetWidth; tr.classList.add('flashrow');
+      setTimeout(() => tr.classList.remove('flashrow'), 2600);
+    }
+  }
+}
+function linkActivate(r, dir){
+  let links = rowLinks(r);
+  if (dir) links = links.filter(L => L.dir === dir);
+  if (!links.length) return;
+  for (const L of links){
+    const t = resolveLink(S.cur, L.col, L.value);
+    if (t.path){ gotoLink(t.path, t.id); return; }
+  }
+  toast('No matching row found for: ' + links.map(L => L.value).join(', '), 'warn');
+}
+function hideLinkMenu(){ const m = $('#linkMenu'); m.classList.remove('on'); m.innerHTML = ''; }
+function showLinkMenu(anchor, r, dir){
+  const m = $('#linkMenu');
+  let links = rowLinks(r);
+  if (dir) links = links.filter(L => L.dir === dir);
+  if (!links.length){ hideLinkMenu(); return; }
+  m.innerHTML = '<div class="lm-head">' + esc(base(S.cur)) + ' · row ' + r +
+    (dir === 'down' ? ' · <span style="color:var(--green)">→ down links</span>'
+      : dir === 'up' ? ' · <span style="color:var(--orange)">← up links</span>' : '') + '</div>';
+  for (const L of links){
+    const t = resolveLink(S.cur, L.col, L.value);
+    const d = document.createElement('div');
+    d.className = 'lm-item' + (t.path ? '' : ' nofind');
+    const v = document.createElement('div'); v.className = 'lm-val'; v.textContent = L.value;
+    const s = document.createElement('div'); s.className = 'lm-sub';
+    s.textContent = L.col + ' → ' + (t.path ? base(t.path) : 'not found');
+    d.appendChild(v); d.appendChild(s);
+    if (t.path) d.onclick = () => { hideLinkMenu(); gotoLink(t.path, t.id); };
+    m.appendChild(d);
+  }
+  m.classList.add('on');
+  const rect = anchor.getBoundingClientRect();
+  const mw = m.offsetWidth, mh = m.offsetHeight;
+  let x = Math.min(rect.right, window.innerWidth - mw - 8);
+  let y = rect.bottom + 4;
+  if (y + mh > window.innerHeight - 8) y = Math.max(8, rect.top - mh - 4);
+  m.style.left = Math.max(8, x) + 'px';
+  m.style.top = y + 'px';
+}
+document.addEventListener('click', e => {
+  const m = $('#linkMenu');
+  if (m.classList.contains('on') && !m.contains(e.target) && !e.target.closest('.rowlink')) hideLinkMenu();
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideLinkMenu(); });
 
 /* ---------- File tree ---------- */
 function groupOf(path){
@@ -291,10 +468,13 @@ function grow(t){ t.style.height = 'auto'; t.style.height = Math.max(37, Math.mi
 function renderTable(){
   norm();
   const cols = colCount();
+  const hidden = new Set(linkColsOf(S.grid));   // Linked* columns are hidden; arrows replace them
   let h = '<table><colgroup><col style="width:56px">';
-  for (let c = 0; c < cols; c++) h += '<col style="width:190px">';
+  for (let c = 0; c < cols; c++) if (!hidden.has(c)) h += '<col style="width:190px">';
+  if (hidden.size) h += '<col style="width:34px">';
   h += '</colgroup><thead><tr><th class="gutter">#</th>';
   for (let c = 0; c < cols; c++){
+    if (hidden.has(c)) continue;
     h += '<th><div class="cellwrap">' +
       '<textarea data-r="0" data-c="' + c + '" rows="1" spellcheck="false" title="Column name — click to edit">' + esc(S.grid[0][c] || '') + '</textarea>' +
       '<div class="tools">' +
@@ -303,6 +483,7 @@ function renderTable(){
       '<button class="tbtn" data-act="colX" data-c="' + c + '" title="Delete column">✕</button>' +
       '</div></div></th>';
   }
+  if (hidden.size) h += '<th class="linkcol-h" title="Linked columns are hidden — rows with links show an arrow here"></th>';
   h += '</tr></thead><tbody>';
   for (let r = 1; r < S.grid.length; r++){
     h += '<tr class="row"><td class="gutter"><div class="gwrap"><span class="rn">' + r + '</span>' +
@@ -313,12 +494,26 @@ function renderTable(){
       '<button class="tbtn" data-act="rowX" data-r="' + r + '" title="Delete row">✕</button>' +
       '</div></div></td>';
     for (let c = 0; c < cols; c++){
+      if (hidden.has(c)) continue;
       h += '<td><div class="cellwrap"><textarea data-r="' + r + '" data-c="' + c + '" rows="1" spellcheck="false">' + esc(S.grid[r][c] || '') + '</textarea></div></td>';
+    }
+    if (hidden.size){
+      const links = rowLinks(r);
+      let lc = '';
+      if (links.length){
+        lc = '<div class="lstack">';
+        if (links.some(L => L.dir === 'down'))
+          lc += '<button class="rowlink down" data-r="' + r + '" data-dir="down" title="Links going down the document ladder — click: jump to the first · right-click: list them">→</button>';
+        if (links.some(L => L.dir === 'up'))
+          lc += '<button class="rowlink up" data-r="' + r + '" data-dir="up" title="Links going up the document ladder — click: jump to the first · right-click: list them">←</button>';
+        lc += '</div>';
+      }
+      h += '<td class="linkcell">' + lc + '</td>';
     }
     h += '</tr>';
   }
   if (S.grid.length <= 1){
-    h += '<tr class="addfirst"><td colspan="' + (cols + 1) + '"><button data-act="rowAddEnd">＋ Add first component row</button></td></tr>';
+    h += '<tr class="addfirst"><td colspan="' + (cols + 1 + (hidden.size ? 1 : 0)) + '"><button data-act="rowAddEnd">＋ Add first component row</button></td></tr>';
   }
   h += '</tbody></table>';
   gridWrap.innerHTML = h;
@@ -334,13 +529,25 @@ function renderCards(){
     return;
   }
   const hdr = S.grid[0];
+  const hidden = new Set(linkColsOf(S.grid));   // Linked* fields are hidden; the arrow replaces them
   let h = '<div class="cards">';
   for (let r = 1; r < S.grid.length; r++){
     const title = (S.grid[r][0] || '').trim() || ('Row ' + r);
-    h += '<div class="card"><header><span class="cid">#' + r + '</span>' +
-      '<span class="ctitle" title="' + esc(title) + '">' + esc(title) + '</span>' +
+    const links = rowLinks(r);
+    let lk = '';
+    if (links.length){
+      lk = '<div class="lstack">';
+      if (links.some(L => L.dir === 'down'))
+        lk += '<button class="rowlink down" data-r="' + r + '" data-dir="down" title="Links going down the document ladder — click: jump to the first · right-click: list them">→</button>';
+      if (links.some(L => L.dir === 'up'))
+        lk += '<button class="rowlink up" data-r="' + r + '" data-dir="up" title="Links going up the document ladder — click: jump to the first · right-click: list them">←</button>';
+      lk += '</div>';
+    }
+    h += '<div class="card" data-crow="' + r + '"><header><span class="cid">#' + r + '</span>' +
+      '<span class="ctitle" title="' + esc(title) + '">' + esc(title) + '</span>' + lk +
       '<button class="tbtn" data-act="cardX" data-r="' + r + '" title="Delete component">✕</button></header><div class="fields">';
     for (let c = 0; c < hdr.length; c++){
+      if (hidden.has(c)) continue;
       const label = (hdr[c] || '').trim() || ('Column ' + (c + 1));
       h += '<div class="field"><label title="' + esc(label) + '">' + esc(label) + '</label>' +
         '<textarea data-r="' + r + '" data-c="' + c + '" rows="1" spellcheck="false">' + esc(S.grid[r][c] || '') + '</textarea></div>';
@@ -388,6 +595,26 @@ cardsWrap.addEventListener('click', e => {
   const b = e.target.closest('button[data-act="cardX"]');
   if (!b) return;
   pushHistory(); S.grid.splice(+b.dataset.r, 1); markDirty(); renderEditor();
+});
+gridWrap.addEventListener('click', e => {
+  const a = e.target.closest('button.rowlink');
+  if (!a) return;
+  hideLinkMenu(); linkActivate(+a.dataset.r, a.dataset.dir);
+});
+gridWrap.addEventListener('contextmenu', e => {
+  const a = e.target.closest('button.rowlink');
+  if (!a) return;
+  e.preventDefault(); showLinkMenu(a, +a.dataset.r, a.dataset.dir);
+});
+cardsWrap.addEventListener('click', e => {
+  const a = e.target.closest('button.rowlink');
+  if (!a) return;
+  hideLinkMenu(); linkActivate(+a.dataset.r, a.dataset.dir);
+});
+cardsWrap.addEventListener('contextmenu', e => {
+  const a = e.target.closest('button.rowlink');
+  if (!a) return;
+  e.preventDefault(); showLinkMenu(a, +a.dataset.r, a.dataset.dir);
 });
 function afterStruct(){ markDirty(); renderEditor(); }
 
@@ -439,6 +666,17 @@ async function saveCurrent(){
   if (!S.cur) return;
   const e = S.entries.get(S.cur);
   const text = serialize(S.grid, e.eol);
+  if (SERVER){
+    try{
+      const res = await fetch('/api/save', { method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ path:e.path, content:text }) });
+      const out = await res.json();
+      if (out.ok){ e.content = text; e.dirty = false; renderTree(); updateChip(); toast('Saved ' + base(e.path) + ' to disk', 'ok'); }
+      else toast('Save failed: ' + (out.error || 'unknown error'), 'err');
+    }catch(err){ toast('Save failed: ' + ((err && err.message) || err), 'err'); }
+    return;
+  }
   if (e.handle){
     try{
       const w = await e.handle.createWritable();
@@ -468,6 +706,23 @@ function download(name, text){
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 async function reloadDisk(){
+  if (SERVER){
+    try{
+      const res = await fetch('/api/files');
+      const data = await res.json();
+      const keep = S.cur;
+      S.entries.clear();
+      for (const f of data.files){
+        S.entries.set(f.path, { path:f.path, name:base(f.path), content:f.content, mode:'disk',
+          handle:null, fileObj:null, dirty:false, eol:detectEol(f.content) });
+      }
+      S.cur = null;
+      const next = S.entries.has(keep) ? keep : [...S.entries.keys()][0];
+      if (next) selectFile(next, true);
+      toast('Reloaded all files from disk', 'ok');
+    }catch(err){ toast('Reload failed: ' + ((err && err.message) || err), 'err'); }
+    return;
+  }
   let n = 0;
   for (const e of S.entries.values()){
     try{
@@ -587,7 +842,26 @@ function toast(msg, type){
 }
 
 /* ---------- Init ---------- */
+async function initServer(){
+  try{
+    const res = await fetch('/api/files');
+    const data = await res.json();
+    for (const f of data.files){
+      S.entries.set(f.path, { path:f.path, name:base(f.path), content:f.content, mode:'disk',
+        handle:null, fileObj:null, dirty:false, eol:detectEol(f.content) });
+    }
+  }catch(err){
+    toast('Could not load file list: ' + ((err && err.message) || err), 'err');
+  }
+  S.dirMode = 'server';
+  $('#loadInputBtn').style.display = 'none';
+  $('#openFsBtn').style.display = 'none';
+  renderTree();
+  const first = [...S.entries.keys()][0];
+  if (first){ S.cur = null; selectFile(first, true); }
+}
 (function init(){
+  if (SERVER){ initServer(); return; }
   for (const f of (EMBEDDED && EMBEDDED.files) || []){
     S.entries.set(f.path, { path:f.path, name:base(f.path), content:f.content,
       mode:'snapshot', handle:null, fileObj:null, dirty:false, eol:detectEol(f.content) });
