@@ -4,7 +4,6 @@ import { EventBus } from '../core/EventBus'
 import { IS_MOBILE } from '../core/Device'
 import { TOUCH_LAYOUT } from '../core/TouchLayout'
 import { ScreenSpaceLayer } from '../utils/ScreenSpaceLayer'
-import { SETTINGS } from '../core/SettingsStorage'
 
 /**
  * Manages all touch-based input for mobile devices.
@@ -288,7 +287,7 @@ export class TouchControlManager {
     }
   }*/
 
-  private updateJoystickInput(canShoot: boolean): void {
+  private updateJoystickInput(canShoot: boolean, autoFiring: boolean): void {
     if (!this.leftJoystick || !this.rightJoystick) return
 
     const leftForce = this.leftJoystick.getForce()
@@ -303,15 +302,15 @@ export class TouchControlManager {
       this.player.rotateTowards(targetX, targetY)
     }
 
-    if (canShoot && (SETTINGS.autoFire || rightForce.magnitude > 0.5)) {
+    if (canShoot && (autoFiring || rightForce.magnitude > 0.5)) {
       this.player.shoot(targetX, targetY)
     }
   }
 
-  update(canShoot = true): void {
+  update(canShoot = true, autoFiring = false): void {
     if (this.leftJoystick) this.leftJoystick.update()
     if (this.rightJoystick) this.rightJoystick.update()
-    this.updateJoystickInput(canShoot)
+    this.updateJoystickInput(canShoot, autoFiring)
   }
 
   destroy(): void {

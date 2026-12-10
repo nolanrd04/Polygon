@@ -101,13 +101,13 @@ Both signals fire only once the next wave's token is loaded, so nothing can star
 | Allowed | Frozen |
 |---|---|
 | Movement | Player buff ticks (`player._updateBuffs`) |
-| Shooting (shots are not recorded, see below) | `UpgradeSystem.dispatchUpdatePlayer` (regeneration and other per-tick upgrade hooks) |
+| Manual shooting (shots are not recorded, see below) | `UpgradeSystem.dispatchUpdatePlayer` (regeneration and other per-tick upgrade hooks) |
 | Picking up bundles | Ability use and cooldowns (`AbilitySystem.setFrozen`, [ABILITY_SYSTEM.md](ABILITY_SYSTEM.md#intermission-freeze)) |
 | Shop, rerolls | Bundle expiry (`DroppedUpgradeBundle._update(false)`; they still animate) |
 
 `MainScene.stepLogic` works these out from `betweenWaves` once per tick. Buffs from a bundle picked up now are still held until the wave starts ([BUFFS.md](BUFFS.md#bundle-drops)), because the server's `queued` window starts at `wave_start_frame`.
 
-**Shooting.** `WaveValidation.recordShotFired` ignores shots while `waveStartFrame` is `null` (the token is loaded but the wave hasn't started). The `start-next-wave` handler calls `player.clearProjectiles()`, so an unrecorded bullet can never land a hit in the wave. Fire-rate validation and run accuracy analytics only see wave shots.
+**Shooting.** `WaveValidation.recordShotFired` ignores shots while `waveStartFrame` is `null` (the token is loaded but the wave hasn't started). The `start-next-wave` handler calls `player.clearProjectiles()`, so an unrecorded bullet can never land a hit in the wave. Fire-rate validation and run accuracy analytics only see wave shots. Auto Fire ([PAGES.md](PAGES.md#settingspage)) is off in the intermission: only deliberate input shoots.
 
 **Movement samples.** `stepLogic` keeps sampling through the intermission, and the server checks those intervals like any other. `WaveValidation.markWaveStart` then drops all but the last intermission sample. `sampleFrame` caps the list at 200 and halves it on overflow, so a long intermission would otherwise thin the wave's own samples and loosen the movement check. The kept sample anchors the first in-wave interval, so the step into the wave is still speed-checked.
 

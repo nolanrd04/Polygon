@@ -68,11 +68,11 @@ Called once per rendered frame, at the display's refresh rate. It does no game l
 
 One fixed 1/60 s slice of game logic — see [CORE.md](CORE.md) for why the game does not run off the frame delta:
 
-1. Tick `TouchControlManager`.
+1. Work out `autoFiring` (the Auto Fire setting is on and a wave is active), then tick `TouchControlManager` with it and whether shooting is allowed (the shop is closed).
 2. Increment wave-validation frame counter; sample player state every 30 frames (exactly twice a second now the tick is fixed).
 3. Work out `betweenWaves` (`!isWaveActive`) and call `AbilitySystem.setFrozen(betweenWaves)`. During a wave, tick player buffs and `UpgradeSystem.dispatchUpdatePlayer(player, FIXED_STEP_MS)` (regeneration and other time-based effects); both are skipped in the [intermission](WAVE_MANAGER.md#intermission). Enemy buffs always tick.
 4. Read keyboard input and call `player.move()`. Joystick input takes priority on mobile.
-5. On desktop, rotate player toward mouse and shoot if pointer is down.
+5. On desktop, rotate player toward mouse and shoot if the pointer is down or `autoFiring`, unless the shop is open. A held pointer shoots in the intermission too.
 6. Tick `player.update()` (projectile management, spinner/flame tracking).
 7. Tick active `DroppedUpgradeBundle`s (`_update(!betweenWaves)`: they don't expire in the intermission) and `Particle.UpdateAll(FIXED_STEP_MS)`.
 8. Tick `enemyManager.update(playerX, playerY)`.
@@ -94,7 +94,7 @@ Looks up the upgrade definition from the merged JSON arrays, pays for it through
 |-------|---------|
 | `game-pause` / `game-resume` | Pauses/resumes the Phaser scene |
 | `start-next-wave` | Resets `upgradeMenuOpen`, clears player projectiles (intermission shots), calls `waveManager.startNextWave()` |
-| `show-upgrades` / `hide-upgrades` | Sets / clears `upgradeMenuOpen` (blocks desktop shooting while the shop is open) |
+| `show-upgrades` / `hide-upgrades` | Sets / clears `upgradeMenuOpen` (blocks all shooting, manual and auto, while the shop is open) |
 | `upgrade-selected` | Calls `applyUpgrade()` |
 | `upgrade-rerolled` | Plays reroll sound |
 | `dev-apply-upgrade` | Calls `applyUpgrade(id, true)` |

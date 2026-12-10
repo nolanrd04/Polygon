@@ -78,9 +78,11 @@ Registration form with username, password, and confirm-password fields. Performs
 
 **File:** `SettingsPage.tsx`
 
-In-game settings persisted to `localStorage.gameSettings`. Exposes toggles for:
-- Show enemy health bars (`showEnemyHealthBar`)
-- Show enemy health numbers (`showEnemyHealthNumber`)
-- Volume controls
+A wrapper around `SettingsPanel.tsx`, which `PauseMenu` renders too, so the same settings are reachable mid-run. Settings persist to `localStorage.gameSettings`; defaults and the typed getters (`SETTINGS`) live in `game/core/SettingsStorage.ts`. The panel exposes:
+- Music volume, SFX volume and brightness sliders (brightness applies on the next scene start)
+- Show FPS (`showFPS`), with Show Diagnostics (`showDiagnostics`) nested under it
+- Auto Fire (`autoFire`, off by default): fires without input during a wave, never in the [intermission](WAVE_MANAGER.md#intermission). Manual shooting works either way
+- Show enemy health bars (`showEnemyHealthBar`) and numbers (`showEnemyHealthNumber`)
+- Keybinds (`KeybindSettings.tsx`)
 
-`GameConfig.DEV_SETTINGS` reads from this same `localStorage` key so settings take effect immediately on next scene load.
+`GameConfig.DEV_SETTINGS` and `SETTINGS` read from this same `localStorage` key through getters. `autoFire` is read every logic step, so toggling it from the pause menu applies as soon as the game resumes.
