@@ -1,1 +1,28 @@
-ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC
+ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+UM-01,get_current_user_profile,,User-Management-CODE.csv:get_current_user_profile,SRD-01
+UM-01-1,,"Answers GET /api/users/me by projecting the token-authenticated caller onto a UserResponse (id, username, created_at, updated_at); the identity comes from the get_current_user dependency (owned by the auth feature), so no user id is ever taken from the request.",,SRD-01-1
+UM-02,UserService.get_user_by_id,,User-Management-CODE.csv:UserService.get_user_by_id,SRD-02
+UM-02-1,,Loads the user through UserRepository.find_by_id and raises HTTP 404 'User not found' when no user carries that id (accepts str or ObjectId).,,SRD-02-1
+UM-03,UserService.get_user_by_username,,User-Management-CODE.csv:UserService.get_user_by_username,SRD-02
+UM-03-1,,Delegates to the case-insensitive repository lookup and raises HTTP 404 'User not found' when no user carries that username.,,SRD-02-2
+UM-04,UserService.update_player_stats,,User-Management-CODE.csv:UserService.update_player_stats,SRD-05
+UM-04-1,,"Reads the user's PlayerStats document first and raises HTTP 404 'Player stats not found' when none exists, then writes the supplied update dict through the stats repository's update_by_id and returns the updated document.",,SRD-05-1
+UM-05,delete_inactive_accounts,,User-Management-CODE.csv:delete_inactive_accounts,SRD-04
+UM-05-1,,"Sweeps exactly the collections named by USER_OWNED_COLLECTIONS for the inactive ids: player_stats, game_saves, game_runs, and wave_validation_tokens. flagged_waves is deliberately absent from the list so anti-cheat history outlives the account.",,SRD-04-2;SRD-04-3
+UM-05-2,,"Selects candidate users whose created_at is older than now minus INACTIVE_ACCOUNT_DAYS (30 days), returning 0 immediately when none exist.",,SRD-04-1
+UM-05-3,,"Keeps any candidate whose player_stats shows highest_wave_ever greater than 0, so only accounts that never completed a wave are deleted.",,SRD-04-1
+UM-05-4,,"Deletes the owned-collections documents before the user documents themselves, so an interrupted run leaves the users matching next time and the rest is retried; returns the number of users deleted.",,SRD-04-2;SRD-04-4
+UM-06,run_cleanup_forever,,User-Management-CODE.csv:run_cleanup_forever,SRD-04
+UM-06-1,,"Runs the cleanup immediately and then once per CLEANUP_INTERVAL_SECONDS (24 hours) for as long as the server is up; any failure is logged with a traceback and the loop continues, and deletions are printed to stdout because app loggers below WARNING are not shown under uvicorn. Started as a background task at app startup.",,SRD-04-5
+UM-07,UserRepository.find_by_username,,User-Management-CODE.csv:UserRepository.find_by_username,SRD-02;SRD-03
+UM-07-1,,"Lowercases the queried username before matching it against the stored (already lowercased) username, making lookups case-insensitive and consistent with the model's normalization.",,SRD-02-3;SRD-03-3
+UM-08,UserRepository.username_exists,,User-Management-CODE.csv:UserRepository.username_exists,SRD-03
+UM-08-1,,"Case-insensitive existence check over the same lowercased match, used by the registration flow (auth feature) to reject taken usernames.",,SRD-03-5
+UM-09,UserRepository.create_indexes,,User-Management-CODE.csv:UserRepository.create_indexes,SRD-03;SRD-04
+UM-09-1,,"Creates a unique index on username (the database-level guarantee that two accounts can never share a username regardless of case) and an index on created_at, which serves the cleanup service's age-based candidate scan. Called at app startup.",,SRD-03-4;SRD-04-6
+UM-10,User (model),,User-Management-CODE.csv:User (model),SRD-03
+UM-10-1,,"The persisted user document: username constrained to 3-50 characters plus the bcrypt hashed_password, inheriting id, created_at, and updated_at from BaseMongoModel.",,SRD-03-1
+UM-11,User.validate_username,,User-Management-CODE.csv:User.validate_username,SRD-03
+UM-11-1,,"Pydantic field validator: after stripping underscores and hyphens the remainder must be alphanumeric, so only letters, digits, underscores, and hyphens are accepted; the surviving username is lowercased so storage is canonical.",,SRD-03-2;SRD-03-3
+UM-12,UserResponse (model),,User-Management-CODE.csv:UserResponse (model),SRD-01
+UM-12-1,,"The wire format for profiles: it declares only username on top of the inherited id/created_at/updated_at fields, so hashed_password can never appear in a response built from it.",,SRD-01-2

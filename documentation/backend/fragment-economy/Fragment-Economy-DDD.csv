@@ -1,1 +1,74 @@
-ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC
+ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+FE-01,empty_wallet,,Fragment-Economy-CODE.csv:empty_wallet,SRD-01
+FE-02,normalize_wallet,,Fragment-Economy-CODE.csv:normalize_wallet,SRD-01
+FE-03,add_wallets,,Fragment-Economy-CODE.csv:add_wallets,SRD-01
+FE-04,wallet_value,,Fragment-Economy-CODE.csv:wallet_value,SRD-01
+FE-05,points_to_fragments,,Fragment-Economy-CODE.csv:points_to_fragments,SRD-01
+FE-06,can_afford,,Fragment-Economy-CODE.csv:can_afford,SRD-01
+FE-07,spend,,Fragment-Economy-CODE.csv:spend,SRD-01
+FE-08,_is_up,,Fragment-Economy-CODE.csv:_is_up,SRD-02
+FE-09,conversion_cost,,Fragment-Economy-CODE.csv:conversion_cost,SRD-02
+FE-10,conversion_step,,Fragment-Economy-CODE.csv:conversion_step,SRD-02
+FE-11,max_conversion,,Fragment-Economy-CODE.csv:max_conversion,SRD-02
+FE-12,convert,,Fragment-Economy-CODE.csv:convert,SRD-02
+FE-13,auto_conversion_sources,,Fragment-Economy-CODE.csv:auto_conversion_sources,SRD-02
+FE-14,plan_auto_conversion,,Fragment-Economy-CODE.csv:plan_auto_conversion,SRD-03
+FE-15,plan_payment,,Fragment-Economy-CODE.csv:plan_payment,SRD-03
+FE-16,apply_payment,,Fragment-Economy-CODE.csv:apply_payment,SRD-03
+FE-17,_round_by_chance,,Fragment-Economy-CODE.csv:_round_by_chance,SRD-04
+FE-18,roll_wave_budget,,Fragment-Economy-CODE.csv:roll_wave_budget,SRD-04
+FE-19,_select_weighted_spawn,,Fragment-Economy-CODE.csv:_select_weighted_spawn,SRD-05
+FE-20,distribute_fragments,,Fragment-Economy-CODE.csv:distribute_fragments,SRD-05
+FE-21,plan_wave,,Fragment-Economy-CODE.csv:plan_wave,SRD-05
+FE-22,roll_starting_fragments,,Fragment-Economy-CODE.csv:roll_starting_fragments,SRD-06
+FE-23,_load_enemy_data,,Fragment-Economy-CODE.csv:_load_enemy_data,SRD-07
+FE-24,get_enemy_health,,Fragment-Economy-CODE.csv:get_enemy_health,SRD-08
+FE-25,calculate_minimum_damage_required,,Fragment-Economy-CODE.csv:calculate_minimum_damage_required,SRD-08
+FE-26,get_expected_natural_counts,,Fragment-Economy-CODE.csv:get_expected_natural_counts,SRD-09
+FE-27,get_family_members,,Fragment-Economy-CODE.csv:get_family_members,SRD-09
+FE-28,calculate_family_spawn_counts,,Fragment-Economy-CODE.csv:calculate_family_spawn_counts,SRD-09
+FE-29,calculate_expected_health_spawned,,Fragment-Economy-CODE.csv:calculate_expected_health_spawned,SRD-10
+FE-30,calculate_expected_health_spawned.effective_health,,Fragment-Economy-CODE.csv:calculate_expected_health_spawned.effective_health,SRD-10
+FE-31,get_enemy_fragment_weight,,Fragment-Economy-CODE.csv:get_enemy_fragment_weight,SRD-11
+FE-32,get_enemy_bundle_drop_chance,,Fragment-Economy-CODE.csv:get_enemy_bundle_drop_chance,SRD-12
+FE-33,get_enemy_bundle_drop_max,,Fragment-Economy-CODE.csv:get_enemy_bundle_drop_max,SRD-12
+FE-34,get_split_children,,Fragment-Economy-CODE.csv:get_split_children,SRD-09
+FE-35,validate_enemy_spawn,,Fragment-Economy-CODE.csv:validate_enemy_spawn,SRD-13
+FE-01-1,,Builds a fresh wallet with every tier (common through legendary) initialized to zero.,,SRD-01-1
+FE-02-1,,"Rebuilds any input dict as a full wallet: every tier present, each count coerced to int and floored at zero, missing tiers treated as zero.",,SRD-01-1
+FE-03-1,,"Merges two wallets by summing per-tier counts, treating a tier missing from either side as zero.",,SRD-01-3
+FE-04-1,,"Prices a wallet as the sum of count x worth over all tiers (common 1, uncommon 5, rare 25, epic 100, legendary 400).",,SRD-01-2
+FE-05-1,,"Converts a legacy points balance to commons at COMMONS_PER_OLD_POINT (50) per point, flooring a negative balance at zero.",,SRD-01-4
+FE-06-1,,Checks affordability in the price's own tier only: the wallet must hold at least the price's amount of that tier.,,SRD-01-5
+FE-07-1,,Returns a new wallet with the price's amount deducted from the price's tier only; every other tier passes through unchanged.,,SRD-01-6
+FE-08-1,,Classifies a conversion direction by tier worth: up only when the target tier is worth more than the source.,,SRD-02-1;SRD-02-2
+FE-09-1,,"Prices a conversion in source-tier units as amount x worth(target) x (6 if up else 5) over worth(source) x 5, rounded up once on the total: the 6/5 factor is the flat 20% up-conversion penalty, the 5/5 factor is penalty-free.",,SRD-02-1
+FE-10-1,,"Returns the smallest amount one conversion makes: 1 fragment for an up-conversion, and for a down-conversion the whole batch worth(source) / worth(target) (1 rare yields 25 commons at once).",,SRD-02-2
+FE-11-1,,"Caps the convertible amount by the source balance: an up-conversion divides the balance by the penalized per-unit cost, a down-conversion multiplies the balance by the batch step.",,SRD-02-3
+FE-12-1,,"Returns None instead of converting on an unknown or same tier, a non-int, bool, or non-positive amount, an amount that is not a multiple of the conversion step, or a cost above the source balance.",,SRD-02-4
+FE-12-2,,On a valid conversion returns a new wallet debiting the computed cost from the source tier and crediting the full amount to the target tier.,,SRD-02-6
+FE-13-1,,"Orders the auto-convert source tiers for a price tier: higher tiers first, closest above the price first, then lower tiers rarest first.",,SRD-02-5
+FE-14-1,,"Plans the conversions covering a price shortfall: walks the source tiers in priority order, rounding each step up to a whole batch (ceil(missing / step) x step) capped by what the wallet can supply; returns an empty list when the wallet already covers the price and None when nothing can cover it.",,SRD-03-2
+FE-15-1,,"Picks the payment strategy: auto-convert delegates to the conversion planner, otherwise the price is payable only from its own tier - empty steps when affordable, None when not.",,SRD-03-1
+FE-16-1,,"Executes a planned payment by applying each conversion step in order and then spending the price; any step that turns invalid or unaffordable fails the whole payment, leaving the wallet untouched.",,SRD-03-3
+FE-17-1,,"Rounds a fractional fragment count by chance - the floor, plus one more with probability equal to the fraction (2.04 becomes 2, or 3 on a 4% roll) - so rare tiers appear at their true rate instead of always rounding down.",,SRD-04-1
+FE-18-1,,"Rolls a wave's (enemies, bonus) wallets: each tier's total comes from the difficulty's fragment value x that tier's split share / worth, chance-rounded; the bonus takes BONUS_SHARE (10%) per tier and the enemy pool the remainder.",,SRD-04-1;SRD-04-2
+FE-19-1,,"Draws one spawn type by cumulative weight over the difficulty spawn-weight list, mirroring WaveManager.selectWeightedRandom, falling back to the first entry.",,SRD-05-1
+FE-20-1,,"Assigns every fragment of the enemy pool to exactly one planned enemy: each fragment lands on the enemy picked with probability proportional to its class fragment weight x a fresh 0.8-1.2 jitter, drawn per fragment per tier.",,SRD-05-2
+FE-21-1,,"Rolls the whole wave up front: the regular spawn count is the difficulty's enemy count (halved when a boss is scheduled), types drawn by weight, and scheduled bosses appended; a planned enemy's index is its position in the combined list.",,SRD-05-1;SRD-05-3
+FE-21-2,,"Returns the plan as spawns (type plus per-enemy fragment wallet), bosses (type plus wallet), and the bonus wallet.",,SRD-05-3
+FE-22-1,,"Rolls the starting wallet from wave 1 tier mix over common/uncommon/rare, one fragment at a time, until the value reaches exactly STARTING_FRAGMENT_VALUE (3500); a tier that would overshoot drops out of the roll.",,SRD-06-1
+FE-23-1,,"Loads the enemy roster from app/core/data/enemies.json at import into module constants (base health/damage, min_wave, fragment weights, hexagon shield ratio, boss waves and boss-only sets, split map, bundle drop chances/max, spawn families), defaulting missing optional keys to empty.",,SRD-07-1
+FE-24-1,,"Scales a type's base health by the difficulty's health multiplier evaluated at (wave - 1), truncates to int, and falls back to base health 70 for an unknown type.",,SRD-08-1
+FE-25-1,,"Sums each killed type wave-scaled health x count, adding the hexagon/super-hexagon shield - int(health x HEXAGON_SHIELD_RATIO) - which must be broken before the body is vulnerable.",,SRD-08-2
+FE-26-1,,"Computes expected natural spawns per type: the wave's enemy count split across its spawn weights as weighted shares (floats), plus each scheduled boss at +1; enemies spawned by other enemies are excluded.",,SRD-09-1
+FE-27-1,,"Prices one natural spawn of a family root: each on-death child counts once at the higher base health of child or grown form, and seeking-square minions count spawners x minion_max_total_per_spawner, with spawners = 1 + the children when a child grows back into the root.",,SRD-09-3
+FE-28-1,,"Sums, per type, each family root's expected natural count x its per-parent members from get_family_members.",,SRD-09-4
+FE-29-1,,"Builds the analytics health pool: natural counts x effective health (shields and split children included), plus family spawn counts minus minion types, truncated to int.",,SRD-10-1
+FE-29-2,,Excludes MINION_TYPES (seeking squares) from the denominator: their per-octogon lifetime budget is a loose upper bound (about 1100 enemies vs 125 natural spawns at wave 26) that would swing the damage-vs-health ratio.,,SRD-10-2
+FE-30-1,,"Prices one type for the health pool: its wave-scaled health, plus the hexagon-family shield, plus each deterministic split child's own effective health, one level deep.",,SRD-10-1
+FE-31-1,,"Returns a class's fragment weight from the roster (default 1.0 for an unknown type), mirroring each enemy's static fragmentWeight on the frontend.",,SRD-11-1
+FE-32-1,,"Returns the per-kill bundle drop chance: the type's own chance when it is above 0, else the difficulty's wave-level chance, mirroring MainScene's fallback.",,SRD-12-1
+FE-33-1,,"Returns the most bundles one death of a type can drop: its roster bundleDropMax (default 1), or the summed count.max of a boss's fixed drop table (arrow_head and dodecahedron: 22).",,SRD-12-2
+FE-34-1,,"Returns the deterministic list of types a death spawns (Octogon always spawns exactly 2 squares); each child is a real, separately-killable enemy that legitimately inflates a wave's kill count beyond its raw spawn count.",,SRD-09-2
+FE-35-1,,"Gates a spawn by roster membership and wave: boss-only types only on scheduled boss waves, every other type at or past its min_wave; an unknown type or one without a min_wave is rejected.",,SRD-13-1

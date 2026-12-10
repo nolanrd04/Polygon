@@ -1,1 +1,146 @@
-ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC
+ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+UI-01,App,,UI-CODE.csv:App,SRD-01
+UI-01-1,,"Declares a BrowserRouter with exactly one Route per page: / MainMenu, /login LoginPage, /register RegisterPage, /select-attack AttackSelectPage, /game GamePage, /settings SettingsPage, /update-notes UpdateNotesPage.",,SRD-01-1
+UI-01-2,,Calls initPerfFlag() at module scope before App renders so a ?perf=1 appended to the menu URL is captured before navigation can drop the query string.,,SRD-01-2
+UI-02,axiosInstance,,UI-CODE.csv:axiosInstance,SRD-03;SRD-06
+UI-02-1,,"Creates the shared axios instance with baseURL taken from import.meta.env.VITE_API_URL when set and undefined otherwise, so local development keeps /api/... paths relative and serves them through the Vite dev proxy.",,SRD-06-1
+UI-02-2,,"Response interceptor for 401: unless the failed request URL contains /auth/login or /auth/register (those pages render their own error text), it removes the stored token, sends the browser to /login via window.location.href, and logs a console warning; every error is still rejected so callers can handle it.",,SRD-03-1
+UI-02-3,,Request interceptor attaches Authorization: Bearer <token> from localStorage to every outgoing request whenever a token exists.,,SRD-06-2
+UI-02-4,,Re-attaches axios.isAxiosError to the exported instance (cast through the AxiosWithStatics interface) so pages can narrow a caught error before reading err.response.data.detail.,,SRD-06-3
+UI-03,useBackendConnection,,UI-CODE.csv:useBackendConnection,SRD-06
+UI-03-1,,"Starts optimistically connected (state initialized true) and probes GET /api/health with a 5000ms timeout immediately on mount and then every 30000ms, setting isConnected from each result.",,SRD-06-4
+UI-03-2,,"Clears the polling interval when the consuming component unmounts, so an unmounted page stops hitting /api/health.",,SRD-06-4
+UI-04,MainMenu,,UI-CODE.csv:MainMenu,SRD-02;SRD-03
+UI-04-1,,"On mount reads the localStorage token to set isLoggedIn and, when present, fetches GET /api/saves/full with an explicit Bearer header: a response sets hasSavedGame and the saved wave, marks the run over when !can_continue or death_state !== null, and derives final stats from death_state (waves_completed, fragments_at_death falling back to pointsToFragments(points_at_death), then response.fragments; enemies_killed falling back to game_stats.current_kills); a 404 simply means no save exists yet.",,SRD-03-2
+UI-04-2,,"Builds the button stack from auth and save state: CONTINUE GAME (logged in, save exists, run not over) labelled with the saved wave and setting loadSavedGame before navigating to /game; the primary button labelled NEW GAME or PLAY (no save) that clears loadSavedGame, DELETEs /api/saves/ with a Bearer header when a save exists, then opens /select-attack; logged-out users additionally get PLAY OFFLINE, LOAD OFFLINE SAVE and LOGIN; logged-in users get LOGOUT; SETTINGS and UPDATE NOTES are always shown.",,SRD-02-1
+UI-04-3,,"PLAY OFFLINE sets playOffline and selectedAttack=bullet in sessionStorage and navigates straight to /game, skipping attack selection; LOAD OFFLINE SAVE opens LoadGameModal over the menu.",,SRD-02-2
+UI-04-4,,"LOGOUT posts /api/auth/logout best-effort (errors only logged), removes the token, clears the save state, and reloads the page to a logged-out menu.",,SRD-03-3
+UI-04-5,,"Shows a yellow server-unavailable banner and disables the online buttons (primary game button, LOGIN) while useBackendConnection reports the backend down.",,SRD-02-3
+UI-04-6,,Renders the version footer v{__GAME_VERSION__} - Pre-release (EXPECT BUGS) absolutely positioned at the bottom; the menu centres its content with mt-auto/mb-auto on the in-flow children rather than justify-center so a tall stack stays scrollable.,,SRD-02-4
+UI-05,LoginPage,,UI-CODE.csv:LoginPage,SRD-03
+UI-05-1,,"Submits username and password to POST /api/auth/login, stores response.data.access_token under the localStorage key token, and navigates to /; on failure shows err.response.data.detail or the generic 'Login failed' after narrowing with axios.isAxiosError.",,SRD-03-5
+UI-05-2,,Shows a backend-unavailable banner and disables the submit button (labelled LOGGING IN... while loading) while the health probe reports the backend down.,,SRD-03-4
+UI-06,RegisterPage,,UI-CODE.csv:RegisterPage,SRD-03
+UI-06-1,,"Debounced username availability check: names shorter than 3 characters reset availability to unknown without a request, otherwise a 300ms setTimeout (cleared on change) fires GET /api/auth/check-username/<name>; a spinner, green dot, or red dot reflects checking, available, and taken, and submit stays disabled until usernameAvailable.",,SRD-03-6
+UI-06-2,,"Client-side validation before POST /api/auth/register: mismatched passwords produce 'Passwords do not match' and an unconfirmed username produces 'Username is not available'; username is limited to 3-50 characters and password to a minimum of 6; success navigates to /login without storing a token, so the user must log in.",,SRD-03-7
+UI-06-3,,Shows the same backend-unavailable banner as LoginPage and disables submit while the backend is down.,,SRD-03-4
+UI-07,AttackSelectPage,,UI-CODE.csv:AttackSelectPage,SRD-02
+UI-07-1,,"Renders every attack from ATTACK_INFO as a card with its icon, name, description, and per-attack color scheme; only bullet is in the implementedAttacks set, so every other card renders disabled with a COMING SOON label.",,SRD-02-5
+UI-07-2,,START GAME writes the selected attack to sessionStorage under selectedAttack and navigates to /game; BACK returns to /.,,SRD-02-5
+UI-08,GamePage,,UI-CODE.csv:GamePage,SRD-02
+UI-08-1,,"Mounts one Phaser Game into the container ref exactly once and picks the entry mode from sessionStorage: playOffline marks the player dead for a sandbox run and clears the flag; loadLocalSave syncs the HUD from already-restored GameManager state and clears the flag; loadSavedGame awaits SaveManager.loadFullGame() and restores the saved wave and health immediately, a null result meaning the save is over or invalid and showing an INVALID SAVE error before returning to the menu after 1500ms; a fresh online run starts from wave 1.",,SRD-02-6
+UI-08-2,,"Subscribes to the EventBus for wave-start (HUD wave plus the loadSavedGame flag so a refresh reloads the server save), wave-complete (HUD wave data, WaveComplete overlay, intermission), intermission-start, request-start-wave (mobile Play button), show-upgrades, player-stats-update (HUD health/fragments/kills), game-pause and game-resume, player-death, ability-state-update, and buff-state-update; a 100ms interval re-emits request-ability-state and request-buff-state so cooldowns and timers stay fresh.",,SRD-02-7
+UI-08-3,,"Adds a window keydown handler so Escape toggles pause and resume through GameManager based on the current isPaused state, working even while the Phaser scene is paused; teardown destroys the Phaser game, removes every EventBus listener, removes the keydown handler, and clears the polling interval.",,SRD-02-8
+UI-08-4,,"Wave and shop orchestration: handleStartWave refuses while a wave is already active (so a double press cannot start two waves), hides the shop and intermission, and emits start-next-wave; handleToggleShop/handleCloseShop/handleOpenShopFromPause flip the shop overlay and emit show-upgrades/hide-upgrades, the pause variant resuming the game first; handleWaveCompleteContinue only closes the WaveComplete overlay.",,SRD-02-9
+UI-08-5,,"On player-death, submits the final partial wave for server validation exactly once (guarded by a ref because the event fires every frame while dead) via waveValidation.completeWave(wave, true), which credits its kills and fragments and freezes death_state server-side.",,SRD-02-10
+UI-09,UpdateNotesPage,,UI-CODE.csv:UpdateNotesPage,SRD-02
+UI-09-1,,"Renders the bundled UPDATE_NOTES array in order as one card per release - version, date, title, and bulleted changes - inside a scrollable column with a BACK TO MENU button that returns to the menu.",,SRD-02-11
+UI-10,AbilityCard,,UI-CODE.csv:AbilityCard,SRD-04
+UI-10-1,,"Desktop readout card: a key chip and label; a recharging ability shows a progress bar toward the next charge plus an x<ready> counter, a consumable shows one pip per charge in hand; the card turns green whenever a recharging ability has a charge ready, otherwise it uses the slot theme (defaulting to blue).",,SRD-04-3
+UI-11,AbilityPad,,UI-CODE.csv:AbilityPad,SRD-04
+UI-11-1,,Mobile ability button: fires on pointerdown with preventDefault so activation happens on contact rather than release; disabled and dimmed when the slot has no charge; the key chip is dropped because it is keyboard-only information.,,SRD-04-2
+UI-11-2,,"Cooldown reads two ways at once: a scrim wipes down the pad as the cooldown progresses, alongside the progress bar under the label and a charge count when the ability holds more than one charge.",,SRD-04-2
+UI-12,abilityCeiling,,UI-CODE.csv:abilityCeiling,SRD-04
+UI-12-1,,"Computes the Y coordinate the mobile pad stack must stay below - max(hudBlockBottom(), perfOverlayBottom()) plus TOUCH_LAYOUT.abilityHudClearance - so pads growing upward from the joysticks never climb into the HUD or the perf readout; AbilityDisplay captures it once per mount via useState.",,SRD-04-1
+UI-13,useViewport,,UI-CODE.csv:useViewport,SRD-04
+UI-13-1,,"Tracks viewport width and height in CSS pixels through resize and orientationchange listeners (with cleanup), giving canvas-relative layouts the same coordinate space as the 1:1 Phaser canvas; the initial value is read lazily from window.",,SRD-04-4
+UI-14,AbilityDisplay,,UI-CODE.csv:AbilityDisplay,SRD-04
+UI-14-1,,"Returns null when the player has no ability slots; on desktop it renders a pointer-events-none stack of AbilityCards at the top left, while on mobile it lays AbilityPads through abilityPadPosition(index, w, h, ceiling, padCount) with padCount = max(bindingCount, highest slot index + 1) so pads are never laid out for an empty stack on the first frames.",,SRD-04-1
+UI-14-2,,The mobile pad container is pointer-events-none so touches on bare space fall through to the canvas joysticks; each pad re-enables pointer events for itself.,,SRD-04-1
+UI-15,sortBuffs,,UI-CODE.csv:sortBuffs,SRD-04
+UI-15-1,,"Resolves each slot through getBuffEntry (slots whose id has no def are dropped) and orders the result: active before pending, debuffs before buffs, higher rarity first (RARITY_RANK, unknown rank 0), then by name; shared by BuffBar and ViewBuffs so both screens agree on order.",,SRD-04-7
+UI-16,hexColor,,UI-CODE.csv:hexColor,SRD-04
+UI-16-1,,Converts a numeric buff color to a zero-padded six-digit CSS hex string; shared by BuffChip and ViewBuffs so a buff reads the same color on both screens.,,SRD-04-8
+UI-17,chipTime,,UI-CODE.csv:chipTime,SRD-04
+UI-17-1,,"Formats remaining milliseconds for a chip: whole seconds below a minute and whole minutes at or above it, always rounding up (Math.ceil) so a chip never shows 0s while still active.",,SRD-04-5
+UI-18,BuffChip,,UI-CODE.csv:BuffChip,SRD-04
+UI-18-1,,"Tinted square chip used by both the bar and the full list: the buff's own color as background at 0x33 alpha, a green border for buffs and red for debuffs, and the buff's GameIcon at 70% of the chip size, falling back to the generic Debuff/Buff icon when the def has none.",,SRD-04-6;SRD-04-8
+UI-19,BuffBar,,UI-CODE.csv:BuffBar,SRD-04
+UI-19-1,,"Measures its own width with a ResizeObserver and shows as many chips as fit (CHIP_SIZE 28 on mobile, 36 on desktop, plus a 4px gap), collapsing the overflow into a '+N' chip; the bar is positioned by buffBarBounds(viewport) on mobile or a quarter-viewport inset at the bottom on desktop.",,SRD-04-5
+UI-19-2,,Pending buffs render at 40% opacity labelled 'next'; any chip with 3000ms or less remaining pulses; each chip shows the compact remaining time from chipTime.,,SRD-04-5
+UI-19-3,,"Tapping the bar calls onOpen, which the host wires to pause the game and open the full buff list; desktop additionally shows a hover tooltip per chip.",,SRD-04-5
+UI-20,DevTools,,UI-CODE.csv:DevTools,SRD-04
+UI-20-1,,"Dev-only debug panel, mounted always by GamePage: a launcher at the bottom-right on desktop and bottom-centre between the joysticks on mobile, opening a full-bleed panel there; categories stat, effect, variant, visual, ability, enemies, and buffs are filtered from getAllUpgrades() with curses excluded from the lists.",,SRD-04-18
+UI-20-2,,"Grant and removal bypass the point economy: applying emits dev-apply-upgrade and bumps a refresh key so stack counts re-render, removing emits dev-remove-upgrade, and reset calls UpgradeSystem.reset().",,SRD-04-18
+UI-20-3,,"Further dev actions emit set-wave, dev-apply-buff carrying a buff id, target, and duration, dev-clear-buff, and dev-spawn-enemy for the sixteen listed enemy types; the collision-box toggle is passed through from GamePage.",,SRD-04-18
+UI-21,FragmentIcon,,UI-CODE.csv:FragmentIcon,SRD-04
+UI-21-1,,"Draws one fragment tier as an SVG polygon - fragmentPolygon(tier, 9.5, 12, 12) in a 24-unit box with a 4.0 stroke in the tier color - sized by the size prop and labelled for screen readers.",,SRD-04-14
+UI-22,FragmentRow,,UI-CODE.csv:FragmentRow,SRD-04
+UI-22-1,,"Always renders all five tiers so the layout does not jump as counts appear during a run; counts are locale-formatted in the tier color, and vertical mode stacks them as a right-aligned column with icons on the right edge for portrait phones.",,SRD-04-14
+UI-23,isTallMobile,,UI-CODE.csv:isTallMobile,SRD-04
+UI-23-1,,True on a mobile user agent with window.innerHeight above 500 - the same tall-screen threshold TouchControlManager uses - deciding when the five fragment counts stack instead of sitting side by side.,,SRD-04-12
+UI-24,useTallMobile,,UI-CODE.csv:useTallMobile,SRD-04
+UI-24-1,,Wraps isTallMobile in state and re-renders on window resize (with cleanup) so the stacked layout follows rotation; shared with UpgradeModal's reroll/currency/auto-convert row.,,SRD-04-12
+UI-25,hudBlockBottom,,UI-CODE.csv:hudBlockBottom,SRD-04
+UI-25-1,,"Reports the HUD's bottom edge in CSS pixels - TOP_PAD (16) plus the taller of the health block (62) and the wave block (88, or 188 when the fragment counts stack), halved on mobile - exported so the ability pads and bonus popup can hang below it.",,SRD-04-13
+UI-26,BonusPopup,,UI-CODE.csv:BonusPopup,SRD-04
+UI-26-1,,"Wave bonus readout: one '+amount' per non-zero tier under the HUD (top = hudBlockBottom() + 4, right-4, z-[60] above the wave-complete overlay), animated with the Web Animations API over 2200ms - fade and slide in by 15%, hold to 70%, fade out sliding up - with onfinish clearing it and the animation cancelled on unmount; renders nothing when every count is zero.",,SRD-04-11
+UI-27,GameHUD,,UI-CODE.csv:GameHUD,SRD-04
+UI-27-1,,"Top HUD: a HEALTH block on the left with a red gradient bar sized by health percentage and a rounded health/maxHealth readout, and a wave block pinned absolutely at the top-right (scale() does not shrink layout size, so a flex row would push it off-screen on narrow phones) showing the wave label, the fragment row, and the kill count; both blocks are scaled 0.5 on mobile and the whole layer is pointer-events-none.",,SRD-04-9
+UI-27-2,,"The wave label reads INFINITE MODE once the wave number passes 30, and the fragment row switches to the vertical stacked layout on tall phones.",,SRD-04-10
+UI-27-3,,Subscribes to EventBus wave-complete and shows a BonusPopup keyed by the wave id so consecutive waves each animate; unsubscribes on unmount.,,SRD-04-11
+UI-28,GameIcon,,UI-CODE.csv:GameIcon,SRD-05
+UI-28-1,,"Resolves an IconID through the ICONS table (react-icons/gi placeholders, CC BY 3.0) and falls back to the caller-supplied fallback icon when the requested id is missing or unknown, so every consumer renders something; rendered aria-hidden because adjacent text carries the meaning.",,SRD-05-13
+UI-29,IntermissionBar,,UI-CODE.csv:IntermissionBar,SRD-04
+UI-29-1,,"Desktop between-wave bar showing 'WAVE n READY' with a SHOP button and a START WAVE button labelled with their bound keys via formatKeyLabel(getBoundKeys(...)), parked 76px from the bottom; hidden entirely while the shop is open, but its keybind listener stays mounted for the whole intermission so the bindings work with the shop open.",,SRD-04-15
+UI-29-2,,"A window keydown handler ignores presses while GameManager is paused or the event target is an INPUT, TEXTAREA, or SELECT; it matches the StartWave binding to start the wave (preventDefault) and the ToggleShop binding to toggle the shop (ignoring auto-repeat); the buttons cancel mousedown so a focused button cannot swallow Space, which is the dash key.",,SRD-04-15
+UI-30,KeybindSettings,,UI-CODE.csv:KeybindSettings,SRD-05
+UI-30-1,,"Keybind editor embedded in SettingsPanel: rows per action (grouped by action group, two slots each) with all edits landing in a local draft (dirty when it differs from saved via bindingsEqual) so nothing is written until Apply calls saveBindings; Discard restores the saved map, Reset to Defaults loads getDefaultBindings() into the draft, an unsaved-changes warning shows while dirty, and each slot has a clear (x) button.",,SRD-05-8
+UI-30-2,,"While a slot is capturing, a capture-phase window keydown listener takes the next key: preventDefault and stopImmediatePropagation keep the press from reaching GamePage's pause handler or IntermissionBar, Escape cancels capture, reserved keys are refused, and any other key is assigned into the draft via assignKey; the capturing slot pulses with an ESC TO CANCEL hint.",,SRD-05-8
+UI-31,LoadGameModal,,UI-CODE.csv:LoadGameModal,SRD-05
+UI-31-1,,"Paste-a-save modal for logged-out players from the main menu: LOAD stays disabled until the textarea is non-blank; importLocalSave parses the pasted text and a null result shows 'Could not read that save...' instead of loading; success applies the save in memory with applyLocalSave, sets loadLocalSave and selectedAttack=bullet in sessionStorage, and navigates to /game where GamePage syncs the HUD from the restored state.",,SRD-05-9
+UI-32,PauseMenu,,UI-CODE.csv:PauseMenu,SRD-05
+UI-32-1,,"Full-screen pause overlay (z-[100], the overlay itself is the scroll container with touch-pan-y so a landscape-phone menu cannot clip): RESUME, VIEW UPGRADES, VIEW BUFFS with the active buff count, SETTINGS, and QUIT TO MENU; SHOP appears only when onOpenShop is provided (intermission, not already in the shop) and SAVE GAME only in sandbox mode (no token in localStorage).",,SRD-05-1
+UI-32-2,,"Sub-views replace the menu instead of stacking: ViewUpgrades, ViewBuffs, and SettingsPanel each render in place of it with BACK returning to the menu; initialView 'buffs' (a BuffBar tap) opens the buff list directly; SaveGameModal renders outside the scroll container so its absolute inset-0 pins to the screen rather than the scrolled content.",,SRD-05-1
+UI-33,topOffset,,UI-CODE.csv:topOffset,SRD-04
+UI-33-1,,"Parks the perf readout below the HUD block: hudBlockBottom() + 16, so it follows the HUD when the fragment counts stack on portrait phones.",,SRD-04-17
+UI-34,budgetColor,,UI-CODE.csv:budgetColor,SRD-04
+UI-34-1,,"Colors a work timing (update, render, lighting, ...) against the 16.7ms frame budget: green under half the budget, amber under 80%, red over.",,SRD-04-16
+UI-35,frameColor,,UI-CODE.csv:frameColor,SRD-04
+UI-35-1,,"Colors the whole-frame time differently from budgetColor because a healthy vsynced frame IS about 16.7ms: green under 1.1x the budget, amber under 1.35x, red past roughly 45fps.",,SRD-04-16
+UI-36,resolveMode,,UI-CODE.csv:resolveMode,SRD-04
+UI-36-1,,"Picks the overlay mode: full when the ?perf=1 flag is enabled (isPerfEnabled), off when the showFPS setting is false, full when showDiagnostics is on, basic otherwise.",,SRD-04-16
+UI-37,perfOverlayBottom,,UI-CODE.csv:perfOverlayBottom,SRD-04
+UI-37-1,,"Reports the readout's bottom edge from the freshly resolved mode - topOffset plus rows times ROW_HEIGHT plus dividers times DIVIDER_HEIGHT plus padding and borders - or 0 when the overlay is off, so the mobile ability pads can avoid it without the overlay being mounted.",,SRD-04-17
+UI-38,PerfOverlay,,UI-CODE.csv:PerfOverlay,SRD-04
+UI-38-1,,"Fixed performance readout (right-8, zIndex 9999) parked under the wave block; the mode is resolved once at mount and the content re-renders on a 200ms polling interval, cleared on unmount; basic mode shows three rows (fps, enemies, projectiles), full mode fourteen rows of frame time, render+other, update, lighting, light-group and lit/culled counts, flood-window percentage, and four peak rows separated by two dividers.",,SRD-04-16
+UI-38-2,,"The fps row is colored red below 55, amber below 58, and green above; work timings use budgetColor and the whole-frame time frameColor; render time is reported as max(0, frame time - update time) with a budget percentage; light groups turn amber above 3 and the flood window above 75%; full mode is clickable to reset the recorded peaks and takes pointer events, basic mode stays pointer-events-none.",,SRD-04-16
+UI-39,SaveGameModal,,UI-CODE.csv:SaveGameModal,SRD-05
+UI-39-1,,"Sandbox save-export modal opened from the pause menu: exports the local save text and a summary once at mount and auto-selects the textarea so a mobile long-press copies it; COPY TO CLIPBOARD uses navigator.clipboard.writeText and shows COPIED! or COPY FAILED - LONG-PRESS TEXT, resetting to the idle label after 2 seconds; CLOSE dismisses.",,SRD-05-10
+UI-40,SettingsPanel,,UI-CODE.csv:SettingsPanel,SRD-05
+UI-40-1,,"Settings UI shared by the full-page SettingsPage and the pause-menu overlay: state initializes by spreading SETTINGS_DEFAULTS underneath the parsed localStorage 'gameSettings' blob, so a blob saved before a setting existed cannot hand a control undefined, and every change persists the whole object back.",,SRD-05-6
+UI-40-2,,"Three sliders (music volume, sfx volume, brightness) each with a Default button reading SETTINGS_DEFAULTS directly that greys out and disables at the default value, plus toggles for fullscreen, show FPS, show diagnostics, screen shake, enemy health bar, and enemy health number.",,SRD-05-6
+UI-40-3,,"Toggling showFPS or showDiagnostics also calls clearPerfFlag(), so a ?perf=1 flag persisted from an earlier session cannot silently override the toggles.",,SRD-05-7
+UI-41,TierPicker,,UI-CODE.csv:TierPicker,SRD-05
+UI-41-1,,One row per fragment tier with the tier icon and localized balance; the selected tier is highlighted in its color and clicking a tier reports it upward - the same-tier avoidance logic lives in ConvertPanel.,,SRD-05-5
+UI-42,ConvertPanel,,UI-CODE.csv:ConvertPanel,SRD-05
+UI-42-1,,"Fragment conversion panel: From/To tier pickers where choosing the same tier on either side moves the other selection away (From moves To to the next tier, wrapping; To drops From to the lowest other tier that can pay, so swapping is one click), an amount field restricted to digits with a 9-digit cap, -10/-1/+1/+10/MAX step buttons, and an amount that snaps to whole conversion batches.",,SRD-05-5
+UI-42-2,,"Convert runs through waveValidation.convertFragments(from, to, amount) - server-authoritative - resetting to one step on success; CONVERT stays disabled unless the amount is a multiple of the conversion step and payable from the From balance; converting upwards shows a '+20% for converting upwards' note.",,SRD-05-5
+UI-43,UpgradeModal,,UI-CODE.csv:UpgradeModal,SRD-05
+UI-43-1,,"Shop overlay with four tabs: roll upgrades, convert fragments, and two further tabs marked coming soon and rendered disabled; the roll panel is hidden rather than unmounted when switching tabs so purchased cards stay put.",,SRD-05-2
+UI-43-2,,"Loads the offer from the backend on mount: getAllUpgrades() (curses excluded) resolves bare upgrade ids and waveValidation.getOfferedUpgrades() supplies the offer, accepting either full objects carrying purchased/discounted flags or bare ids; selected indices are re-seeded from purchased flags so reopening mid-intermission keeps earlier purchases.",,SRD-05-2
+UI-43-3,,"Purchasing checks affordability through planPayment (including any auto-convert coverage), emits upgrade-selected with the upgrade id on the EventBus, and flips the card to PURCHASED; a card is disabled when unaffordable, when it conflicts via replaces in either direction, or when already bought; discounted cards show a percent-off badge and strikethrough base cost, conversion breakdown lines appear when paying across tiers, and a zero-cost card shows FREE.",,SRD-05-3
+UI-43-4,,"Reroll checks the fixed REROLL_PRICE against the wallet, calls waveValidation.rerollUpgrades(currentWave), emits upgrade-rerolled, syncs the wallet from the backend result, and reloads the new offer with selections reset; an auto-convert checkbox toggles waveValidation.autoConvert; CLOSE and START WAVE sit outside the panel, and on tall phones the reroll/currency/auto-convert row stacks (useTallMobile).",,SRD-05-4
+UI-44,trim,,UI-CODE.csv:trim,SRD-05
+UI-44-1,,"Number formatting helper: integers print as-is, other values keep two decimals with trailing zeros and a dangling decimal point stripped.",,SRD-05-11
+UI-45,formatStat,,UI-CODE.csv:formatStat,SRD-05
+UI-45-1,,"Formats one buff stat effect line: the sign comes from the value; multipliers render as a signed percentage with a label (LifeRegen multipliers are labelled 'life regen' because they scale regen, not HP/s); flat values render signed with the STAT_LABEL unit, falling back to the raw stat id when unlabeled.",,SRD-05-11
+UI-46,formatTime,,UI-CODE.csv:formatTime,SRD-05
+UI-46-1,,"Formats remaining milliseconds as '12s' under a minute and m:ss with zero-padded seconds ('1:05') at or above it, rounding up so time never reads below what remains.",,SRD-05-11
+UI-47,BuffRow,,UI-CODE.csv:BuffRow,SRD-05
+UI-47-1,,"One row in the full buff list: a 40px BuffChip, the name in the buff's own hex color, the rarity, the description, stat effect lines joined from formatStat, and the remaining time from formatTime with a 'next wave' marker for pending slots; pending rows are dimmed and rows carry a green or red border by buff/debuff.",,SRD-05-11
+UI-48,BuffSection,,UI-CODE.csv:BuffSection,SRD-05
+UI-48-1,,A titled list section used for the debuff and buff groups; renders nothing when its list is empty so empty groups never show a header.,,SRD-05-11
+UI-49,ViewBuffs,,UI-CODE.csv:ViewBuffs,SRD-05
+UI-49-1,,"Full buff list opened from the pause menu or a BuffBar tap: sortBuffs order with the debuff section above the buffs section, a subtitle counting buffs and debuffs with plural handling, a 'No active buffs.' placeholder when the player has none, and a BACK button whose onTouchEnd preventDefault keeps the touch from leaking; the overlay sits at z-[110] with a scrollable max-h-[60vh] body.",,SRD-05-11
+UI-50,formatUnit,,UI-CODE.csv:formatUnit,SRD-05
+UI-50-1,,Turns a camelCase unit field into a lower-case space-separated label ('fireRate' becomes 'fire rate').,,SRD-05-12
+UI-51,formatValue,,UI-CODE.csv:formatValue,SRD-05
+UI-51-1,,Formats an aggregated upgrade total: a leading '+' unless the value is negative; multipliers render as percentages with trailing zeros stripped (three decimals when the percentage is under 0.01); flat numbers print exactly when integral and otherwise trim to two decimals.,,SRD-05-12
+UI-52,buildGroups,,UI-CODE.csv:buildGroups,SRD-05
+UI-52-1,,"Aggregates applied upgrade ids into groups: unknown ids are skipped, repeats are counted as stacks, and curses never appear because the source table excludes them; groups sort by rarity rank descending, then stack count descending, then name.",,SRD-05-12
+UI-52-2,,"The aggregated total multiplies the numeric effect or effectValue by the stack count; the unit is chosen from specificAttackType + fieldInTargetClass, else fieldInTargetClass, else effect, else targetClass, else 'value'; variant, visual_effect, and ability upgrades read 'Active' and anything else gets a dash placeholder.",,SRD-05-12
+UI-53,ViewUpgrades,,UI-CODE.csv:ViewUpgrades,SRD-05
+UI-53-1,,"Purchased-upgrade summary opened from the pause menu: groups are built once with useMemo from GameManager.getState().appliedUpgrades, the subtitle counts total upgrades across types, rows show rarity-colored borders and text, icon, name, rarity, description, stack count, and the aggregated total; an empty state reads 'No upgrades purchased yet.' and BACK returns to the menu.",,SRD-05-12
+UI-54,WaveComplete,,UI-CODE.csv:WaveComplete,SRD-02
+UI-54-1,,"Between-wave overlay (z-50): announces 'WAVE n-1 COMPLETE' for the wave just finished, lists the WAVE BONUS with a FragmentRow, pulses 'WARNING: BOSS INCOMING' when the upcoming wave is a multiple of 10, and CONTINUE hands control back to GamePage, which closes the overlay.",,SRD-02-9

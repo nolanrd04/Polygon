@@ -1,1 +1,137 @@
-ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC
+ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+FU-01,Upgrade.onApply,,Frontend-Upgrades-CODE.csv:Upgrade.onApply,SRD-04;SRD-05
+FU-01-1,,"onApply routes a stat_modifier def: a def missing targetClass, fieldInTargetClass or value logs a console error and returns; a Player-target def naming MaxHealth, Speed or PolygonSides goes to applyPlayerStat; everything else is added to a modifier channel via UpgradeModifierSystem.addModifier(targetClass, fieldInTargetClass, value, isMultiplier || false, curse || false).",,SRD-04-3;SRD-05-1
+FU-01-2,,"An Effect def with no effect id logs an error; otherwise UpgradeEffectSystem.addEffect(def.effect, def.effectValue ?? def.value ?? 0) increments the counter. A VisualEffect def registers through addVisualEffect. Ability and Variant defs fall through with no default application - ledger ownership is their state.",,SRD-04-3
+FU-01-3,,"The invalid-def branch of onApply (a stat_modifier missing targetClass, fieldInTargetClass or value) logs via console.error and returns before any channel write, so a malformed def applies nothing.",,SRD-04-4
+FU-02,Upgrade.applyPlayerStat,,Frontend-Upgrades-CODE.csv:Upgrade.applyPlayerStat,SRD-05
+FU-02-1,,applyPlayerStat writes straight to GameManager player stats: MaxHealth raises both maxHealth and current health by value; Speed raises speed; PolygonSides raises polygonSides and immediately calls ctx.player?.updatePolygon() to rebuild the mesh.,,SRD-05-4
+FU-03,UPGRADE_REGISTRY,,Frontend-Upgrades-CODE.csv:UPGRADE_REGISTRY,SRD-01
+FU-03-1,,"UPGRADE_REGISTRY is filled at module load by an eager import.meta.glob over ./{}/*.ts of the six category folders (stat_modifiers, effects, variants, visual_effects, abilities, curses): each module's exported def object and Upgrade subclass are paired into an entry keyed by the def id.",,SRD-01-1;SRD-01-2
+FU-03-2,,"The registration loop scans each module's exports for the Upgrade subclass (a function whose prototype extends Upgrade) and the def (an object with an id); a module missing either is logged and skipped, and a duplicate id is logged and skipped, so the first valid registration of an id wins.",,SRD-01-3
+FU-04,UpgradeSystem.apply,,Frontend-Upgrades-CODE.csv:UpgradeSystem.apply,SRD-01;SRD-02;SRD-04;SRD-08
+FU-04-1,,"apply() gates on canApply(def); a refusal logs a ""Cannot apply upgrade <id>"" console.warn and returns false with the ledger untouched.",,SRD-04-1
+FU-04-2,,"apply() constructs a fresh instance (new entry.ctor(entry.def)), appends it to the owned ledger, records a Variant def's targetClass/variantClass in activeVariants, and emits the upgrade-applied event through EventBus.",,SRD-04-2;SRD-01-1;SRD-02-1;SRD-08-2;SRD-08-3
+FU-04-3,,apply() prunes the def's replaces list through pruneAll before appending; when anything was pruned it calls replay() (so the eviction unwinds and the new instance re-applies through the replay) instead of calling instance.onApply(ctx) directly.,,SRD-04-2;SRD-08-1
+FU-05,UpgradeSystem.canApply,,Frontend-Upgrades-CODE.csv:UpgradeSystem.canApply,SRD-03
+FU-05-1,,canApply refuses when any id in def.incompatibleWith is currently owned.,,SRD-03-2
+FU-05-2,,canApply enforces stack caps: a stackable def with maxStacks is refused at stacks >= maxStacks; a non-stackable def is refused when stacks > 0.,,SRD-03-3
+FU-05-3,,canApply compares def.specificAttackType against GameManager state's unlockedAttacks[0] (defaulting to 'bullet') and refuses on mismatch.,,SRD-03-4
+FU-06,UpgradeSystem.canMeetDependencies,,Frontend-Upgrades-CODE.csv:UpgradeSystem.canMeetDependencies,SRD-03
+FU-06-1,,"canMeetDependencies walks def.dependentOn groups: required = group.count || 1; a plain string id counts as owned via hasUpgrade, an {id, minStacks} entry counts when getStackCount(id) >= minStacks; any group short of its required count fails the check (groups AND).",,SRD-03-1
+FU-07,UpgradeSystem.removeOne,,Frontend-Upgrades-CODE.csv:UpgradeSystem.removeOne,SRD-02;SRD-11
+FU-07-1,,"removeOne scans the owned ledger backwards for the last instance of the id, splices it out, runs its onRemove, and replays the remaining ledger so the removal unwinds against base stats.",,SRD-11-1
+FU-07-2,,removeOne drops exactly one GameManager mirror entry (removeLastAppliedUpgrade) for the removed id; an id that is not owned is a silent no-op.,,SRD-11-1;SRD-02-2
+FU-08,UpgradeSystem.pruneAll,,Frontend-Upgrades-CODE.csv:UpgradeSystem.pruneAll,SRD-02;SRD-08
+FU-08-1,,pruneAll removes every instance of the id from the ledger (onRemove plus removeLastAppliedUpgrade per instance) and reports whether anything was removed; the caller - apply's replaces handling - replays afterwards.,,SRD-08-1;SRD-02-2
+FU-09,UpgradeSystem.restore,,Frontend-Upgrades-CODE.csv:UpgradeSystem.restore,SRD-11
+FU-09-1,,"restore rebuilds the ledger from saved entries (entries.map(entry => new entry.ctor(entry.def))) and replays, so a loaded save re-establishes channels, counters and variants.",,SRD-11-4
+FU-10,UpgradeSystem.replay,,Frontend-Upgrades-CODE.csv:UpgradeSystem.replay,SRD-02;SRD-06;SRD-08;SRD-11
+FU-10-1,,"replay snapshots healthBefore, then clears UpgradeModifierSystem, UpgradeEffectSystem (both maps) and activeVariants, resets GameManager stats to base and ability charges, before re-applying.",,SRD-06-3;SRD-11-2
+FU-10-2,,"replay re-runs onApply for every owned instance in ledger order, re-recording each Variant def in activeVariants; because state was fully reset first, re-application rebuilds channels, counters and variants from scratch.",,SRD-02-1;SRD-11-2;SRD-08-2
+FU-10-3,,"replay finishes by setting health to Math.min(healthBefore, stats.maxHealth) and refreshing the polygon mesh, so hooks that heal during replay cannot exceed the pre-replay health (no double-apply on save restore, no heal on removal).",,SRD-11-3
+FU-11,UpgradeSystem.reset,,Frontend-Upgrades-CODE.csv:UpgradeSystem.reset,SRD-02;SRD-11
+FU-11-1,,"reset clears the owned ledger and activeVariants, then mirrors the clear into GameManager (setAppliedUpgrades([])) and replays when a context exists; without a context it resets the modifier and effect subsystems directly.",,SRD-11-4;SRD-02-2
+FU-11-2,,"reset never nulls the context, so later applies still work; the no-context branch (headless tests, early boot) is what requireContext's bare {gameManager} fallback exists for.",,SRD-11-4
+FU-12,UpgradeSystem.grantStartingUpgrades,,Frontend-Upgrades-CODE.csv:UpgradeSystem.grantStartingUpgrades,SRD-02;SRD-11
+FU-12-1,,"grantStartingUpgrades iterates UPGRADE_REGISTRY values, skipping defs without starting or ids already owned (hasUpgrade), and applies the rest through apply().",,SRD-11-5
+FU-12-2,,"Each successful grant is mirrored into GameManager (addAppliedUpgrade) and collected into the returned id list, which the caller mirrors into save history - making repeated calls idempotent.",,SRD-11-5;SRD-02-2
+FU-13,UpgradeSystem.dispatchModifyProjectileSpawn,,Frontend-Upgrades-CODE.csv:UpgradeSystem.dispatchModifyProjectileSpawn,SRD-07
+FU-13-1,,dispatchModifyProjectileSpawn iterates the owned ledger in acquisition order and calls only instances whose modifyProjectileSpawn differs from Upgrade.prototype's (baseProto) - the override check is the dispatch rule; MainScene calls it for every player projectile right before spawn.,,SRD-07-1;SRD-07-2
+FU-14,UpgradeSystem.dispatchModifyHitEnemy,,Frontend-Upgrades-CODE.csv:UpgradeSystem.dispatchModifyHitEnemy,SRD-07
+FU-14-1,,"dispatchModifyHitEnemy iterates the ledger in order, calling only overriding instances, before CollisionManager applies a player projectile's hit to an enemy.",,SRD-07-1;SRD-07-3
+FU-15,UpgradeSystem.dispatchOnHitEnemy,,Frontend-Upgrades-CODE.csv:UpgradeSystem.dispatchOnHitEnemy,SRD-07
+FU-15-1,,"dispatchOnHitEnemy iterates the ledger in order, calling only overriding instances, after CollisionManager has applied the hit (it receives the final damage).",,SRD-07-1;SRD-07-3
+FU-16,UpgradeSystem.dispatchModifyPlayerHurt,,Frontend-Upgrades-CODE.csv:UpgradeSystem.dispatchModifyPlayerHurt,SRD-07
+FU-16-1,,"dispatchModifyPlayerHurt iterates the ledger in order, calling only overriding instances, for incoming player damage; Player passes the source enemy for melee contact and undefined for projectile hits.",,SRD-07-1;SRD-07-4
+FU-17,UpgradeSystem.dispatchOnEnemyKilled,,Frontend-Upgrades-CODE.csv:UpgradeSystem.dispatchOnEnemyKilled,SRD-07
+FU-17-1,,"dispatchOnEnemyKilled iterates the ledger in order, calling only overriding instances, when KillRewards processes an enemy killed by the player.",,SRD-07-1;SRD-07-5
+FU-18,UpgradeSystem.dispatchUpdatePlayer,,Frontend-Upgrades-CODE.csv:UpgradeSystem.dispatchUpdatePlayer,SRD-07
+FU-18-1,,"dispatchUpdatePlayer iterates the ledger in order, calling only overriding instances, each frame MainScene runs outside the intermission (player, FIXED_STEP_MS).",,SRD-07-1;SRD-07-6
+FU-19,UpgradeSystem.dispatchModifyExplosion,,Frontend-Upgrades-CODE.csv:UpgradeSystem.dispatchModifyExplosion,SRD-07
+FU-19-1,,"dispatchModifyExplosion iterates the ledger in order, calling only overriding instances, for every explosion the player creates (Bullet passes its ExplosionSpec before resolution).",,SRD-07-1;SRD-07-7
+FU-20,UpgradeEffectSystem.addEffect,,Frontend-Upgrades-CODE.csv:UpgradeEffectSystem.addEffect,SRD-06
+FU-20-1,,"addEffect accumulates: the effect's value is set to its current value (or 0 if new) plus the added value, so repeated applications and multiple stacks add up.",,SRD-06-1
+FU-21,UpgradeEffectSystem.hasEffect,,Frontend-Upgrades-CODE.csv:UpgradeEffectSystem.hasEffect,SRD-06
+FU-21-1,,hasEffect reports an effect active only when present and its accumulated value is greater than zero; zero or negative counters read as inactive.,,SRD-06-2
+FU-22,UpgradeModifierSystem.addModifier,,Frontend-Upgrades-CODE.csv:UpgradeModifierSystem.addModifier,SRD-05
+FU-22-1,,"addModifier(target, stat, value, isMultiplier, curse) accumulates into two nested maps (target -> stat -> total): the isMultiplier flag picks the multiplicative or additive map, and the value is added to whatever the channel already holds (5% + 5% = 10%, not 10.25%).",,SRD-05-1
+FU-22-2,,"The curse guard runs only on additive flagged-curse additions: when current + value would drop below 0, a channel already at or below 1 ignores the addition entirely and any other channel is clamped to 1; multiplicative additions bypass the guard.",,SRD-05-3
+FU-23,UpgradeModifierSystem.applyModifiers,,Frontend-Upgrades-CODE.csv:UpgradeModifierSystem.applyModifiers,SRD-05
+FU-23-1,,"applyModifiers(target, stat, baseValue) returns (baseValue + additive) x (1 + multiplicative) from the two channels; consumers include Bullet damage and pellet stats, Player stats and dash, CollisionManager knockback, and AbilitySystem.",,SRD-05-2
+FU-24,DashAbility,,Frontend-Upgrades-CODE.csv:DashAbility,SRD-10
+FU-24-1,,"DashAbility.onActivate calls ctx.player?.performDash() and returns its result (false when no player); its def binds the SPACE activation with 1 charge, a 1500 ms cooldown on the DashCooldown stat, and upgradesTo double_dash.",,SRD-10-1
+FU-25,DoubleDash,,Frontend-Upgrades-CODE.csv:DoubleDash,SRD-10
+FU-25-1,,"DoubleDash.onApply runs super (no-op for an Ability def) then ctx.abilities?.setCharges('dash_ability', 2); its def requires dash_ability (minStacks 1) and polygon_upgrade (minStacks 2).",,SRD-10-2
+FU-26,HealAbility,,Frontend-Upgrades-CODE.csv:HealAbility,SRD-10
+FU-26-1,,"HealAbility.onActivate declines (returns false, keeping the charge) at full health; otherwise it heals a fraction of maxHealth scaled through UpgradeModifierSystem.applyModifiers on the HealAmount channel, plays sound and a particle burst, and returns true.",,SRD-10-1;SRD-10-3
+FU-27,ShieldAbility,,Frontend-Upgrades-CODE.csv:ShieldAbility,SRD-10
+FU-27-1,,"ShieldAbility.onActivate calls ctx.player?.activateShield() ?? false; its def is an Effect (value 1, effect 'shield', maxStacks 5) consumed through the effect counter by the player's shield logic rather than a charge or cooldown (activation binding E, slot 0).",,SRD-10-1;SRD-10-4
+FU-28,TripleDash,,Frontend-Upgrades-CODE.csv:TripleDash,SRD-10
+FU-28-1,,"TripleDash.onApply runs super then ctx.abilities?.setCharges('dash_ability', 3); its def requires double_dash and polygon_upgrade (minStacks 4).",,SRD-10-2
+FU-29,Fragility1,,Frontend-Upgrades-CODE.csv:Fragility1,SRD-09;SRD-12
+FU-29-1,,"Fragility1.modifyPlayerHurt multiplies incoming damage by (1 + def.value) - 1.25% per stack, stackable to 3; the empty onApply override skips the def's 'protection' effect routing, and the hook applies to every damage source (no source check, unlike Thorns).",,SRD-09-1;SRD-09-2;SRD-12-1
+FU-30,Fragility2,,Frontend-Upgrades-CODE.csv:Fragility2,SRD-09;SRD-12
+FU-30-1,,"Fragility2.modifyPlayerHurt multiplies incoming damage by (1 + def.value) - 3.5% per stack, stackable to 3; same empty onApply override and all-source application as Fragility1.",,SRD-09-1;SRD-09-2;SRD-12-1
+FU-31,Armor,,Frontend-Upgrades-CODE.csv:Armor,SRD-12
+FU-31-1,,"Armor.modifyPlayerHurt sets damage.amount = Math.max(1, damage.amount * (1 - effectValue)) - 2.5% reduction per stack (max 7), floored at 1 damage; the empty onApply override keeps the 'protection' counter from ever being created.",,SRD-12-1;SRD-12-2
+FU-32,Armor2,,Frontend-Upgrades-CODE.csv:Armor2,SRD-12
+FU-32-1,,"Armor2.modifyPlayerHurt applies the same reduction at 6% per stack (max 4), floored at 1 damage; same empty onApply override and 'protection' effect metadata.",,SRD-12-1;SRD-12-3
+FU-33,ExplosionOnKill,,Frontend-Upgrades-CODE.csv:ExplosionOnKill,SRD-12
+FU-33-1,,"ExplosionOnKill.onEnemyKilled spawns a BulletExplosion at the killed enemy's position via scene.spawnProjectile with damage = def.effectValue (10) and radius 60, restarting the explosion sound if one is playing; requires explosive_bullets, non-stackable.",,SRD-12-1;SRD-12-4
+FU-34,Regeneration,,Frontend-Upgrades-CODE.csv:Regeneration,SRD-12
+FU-34-1,,Regeneration.updatePlayer heals GameManager.heal(def.effectValue * (delta / 1000)) - 1 health per second per stack (max 3).,,SRD-12-1;SRD-12-5
+FU-35,Thorns,,Frontend-Upgrades-CODE.csv:Thorns,SRD-12
+FU-35-1,,"Thorns.modifyPlayerHurt reflects only on direct contact: when a source enemy is present it deals damage.amount * effectValue (10% per stack, max 3) back through source.takeDamage and awards the player the kill if it dies; projectile hits carry no source and are not reflected.",,SRD-12-1;SRD-12-6
+FU-36,Vampirism1,,Frontend-Upgrades-CODE.csv:Vampirism1,SRD-12
+FU-36-1,,Vampirism1.onHitEnemy rolls Math.random() < def.effectValue (5%) and on success heals damageDealt * 0.02; stackable to 5. The def's upgradesTo has a typo ('vamprism_2').,,SRD-12-1;SRD-12-7
+FU-37,Vampirism2,,Frontend-Upgrades-CODE.csv:Vampirism2,SRD-12
+FU-37-1,,"Vampirism2.onHitEnemy rolls the same 5% chance and heals damageDealt * 0.05; non-stackable, max 3.",,SRD-12-1;SRD-12-8
+FU-38,Vampirism3,,Frontend-Upgrades-CODE.csv:Vampirism3,SRD-12
+FU-38-1,,"Vampirism3.onHitEnemy rolls the same 5% chance and heals damageDealt * 0.15; non-stackable, max 2.",,SRD-12-1;SRD-12-9
+FU-39,BulletChoke,,Frontend-Upgrades-CODE.csv:BulletChoke,SRD-12
+FU-39-1,,"BulletChoke.modifyProjectileSpawn adds def.value (-2) to the BuckshotBullet's chokeAngle per instance, tightening the buckshot spread; the def gates on the Bullet attack type and the BuckshotBullets variant (max 5 stacks).",,SRD-12-1;SRD-12-10
+FU-40,DenserShells,,Frontend-Upgrades-CODE.csv:DenserShells,SRD-12
+FU-40-1,,DenserShells.modifyProjectileSpawn adds 1 to the BuckshotBullet's maxPellets per instance; gates on Bullet attack type and the BuckshotBullets variant (max 2 stacks).,,SRD-12-1;SRD-12-11
+FU-41,ExplosionDamage1,,Frontend-Upgrades-CODE.csv:ExplosionDamage1,SRD-12
+FU-41-1,,"ExplosionDamage1.modifyExplosion adds 5 to the explosion's damage per instance; def metadata targets Bullet.ExplosionDamage (UI/backend only), maxStacks 99999, requires explosive_bullets.",,SRD-12-1;SRD-12-12
+FU-42,ExplosionDamage2,,Frontend-Upgrades-CODE.csv:ExplosionDamage2,SRD-12
+FU-42-1,,"ExplosionDamage2.modifyExplosion adds 11 to the explosion's damage per instance; same gating, maxStacks 99999.",,SRD-12-1;SRD-12-13
+FU-43,ExplosionDamage3,,Frontend-Upgrades-CODE.csv:ExplosionDamage3,SRD-12
+FU-43-1,,"ExplosionDamage3.modifyExplosion adds 25 to the explosion's damage per instance; same gating, maxStacks 99999.",,SRD-12-1;SRD-12-14
+FU-44,ExplosionDamagePercent1,,Frontend-Upgrades-CODE.csv:ExplosionDamagePercent1,SRD-12
+FU-44-1,,ExplosionDamagePercent1.modifyExplosion multiplies the explosion's damage by (1 + 0.03) per instance (max 5 stacks); requires explosive_bullets.,,SRD-12-1;SRD-12-15
+FU-45,ExplosionDamagePercent2,,Frontend-Upgrades-CODE.csv:ExplosionDamagePercent2,SRD-12
+FU-45-1,,ExplosionDamagePercent2.modifyExplosion multiplies explosion damage by (1 + 0.07) per instance (max 3 stacks); same gating.,,SRD-12-1;SRD-12-16
+FU-46,ExplosionRadius,,Frontend-Upgrades-CODE.csv:ExplosionRadius,SRD-12
+FU-46-1,,ExplosionRadius.modifyExplosion adds 5 to the explosion radius per instance (max 5 stacks); requires explosive_bullets.,,SRD-12-1;SRD-12-17
+FU-47,HealCharges1,,Frontend-Upgrades-CODE.csv:HealCharges1,SRD-10
+FU-47-1,,"HealCharges1.onApply runs super.onApply - which hits the invalid-stat_modifier error branch because the def carries no targetClass/fieldInTargetClass/value (a source quirk; it logs and returns) - then ctx.abilities?.addCharges('heal_ability', 1): +1 charge per stack, relative not absolute (replay compounds stacks), max 9 stacks, requires heal_ability.",,SRD-10-5
+FU-48,HomingDistance1,,Frontend-Upgrades-CODE.csv:HomingDistance1,SRD-12
+FU-48-1,,HomingDistance1.modifyProjectileSpawn adds 20 to the HomingBullet's trackingDistance per instance (max 6 stacks); requires the HomingBullets variant.,,SRD-12-1;SRD-12-18
+FU-49,HomingDistance2,,Frontend-Upgrades-CODE.csv:HomingDistance2,SRD-12
+FU-49-1,,HomingDistance2.modifyProjectileSpawn adds 20 to trackingDistance per instance (max 4 stacks); same variant gating.,,SRD-12-1;SRD-12-19
+FU-50,LongerShells,,Frontend-Upgrades-CODE.csv:LongerShells,SRD-12
+FU-50-1,,LongerShells.modifyProjectileSpawn adds 1 to the BuckshotBullet's minPellets per instance; gates on Bullet attack type and the BuckshotBullets variant (max 2 stacks).,,SRD-12-1;SRD-12-20
+FU-51,MinimumHomingDamageMultiplier1,,Frontend-Upgrades-CODE.csv:MinimumHomingDamageMultiplier1,SRD-12
+FU-51-1,,MinimumHomingDamageMultiplier1.modifyProjectileSpawn adds 0.01 to the HomingBullet's minimumDamageMultiplier per instance (max 5 stacks); requires the HomingBullets variant.,,SRD-12-1;SRD-12-21
+FU-52,MinimumHomingDamageMultiplier2,,Frontend-Upgrades-CODE.csv:MinimumHomingDamageMultiplier2,SRD-12
+FU-52-1,,MinimumHomingDamageMultiplier2.modifyProjectileSpawn adds 0.01 to minimumDamageMultiplier per instance (max 2 stacks); same variant gating.,,SRD-12-1;SRD-12-22
+FU-53,StrongerPierce1,,Frontend-Upgrades-CODE.csv:StrongerPierce1,SRD-12
+FU-53-1,,"StrongerPierce1.modifyProjectileSpawn adds -0.01 to the HomingBullet's hitEnemyDamageReduction per instance (max 5 stacks), letting homing bullets keep more damage through pierces; requires the HomingBullets variant.",,SRD-12-1;SRD-12-23
+FU-54,StrongerPierce2,,Frontend-Upgrades-CODE.csv:StrongerPierce2,SRD-12
+FU-54-1,,StrongerPierce2.modifyProjectileSpawn adds -0.01 to hitEnemyDamageReduction per instance (max 1 stack); same variant gating.,,SRD-12-1;SRD-12-24
+FU-55,DroppedUpgradeBundle.constructor,,Frontend-Upgrades-CODE.csv:DroppedUpgradeBundle.constructor,SRD-13
+FU-55-1,,"The constructor clamps upgradeValue into the BundleRarity range (Common 0 to Legendary 4), picks RARITY_COLORS[tier] for the bundle color, and builds the visual through _spawn.",,SRD-13-1
+FU-56,DroppedUpgradeBundle._spawn,,Frontend-Upgrades-CODE.csv:DroppedUpgradeBundle._spawn,SRD-13
+FU-56-1,,"_spawn creates a physics container with an immovable circular body of radius size + 4 (size = 9) offset -(size + 4), then builds triangle layers outer to inner: sides = i + 3, radius = size * (1 + 0.3i), fillAlpha = 1 - 0.15i, rotationSpeed = 0.008 + 0.006 * (tier - i) so outer layers are slower; Common prepends a translucent white background triangle (sides 3, radius size * 1.5, alpha 0.5) and Legendary appends a white overlay triangle on top; the container carries a 'bundleInstance' back-reference.",,SRD-13-2
+FU-56-2,,Layer textures come from TextureGenerator.getOrCreatePolygon with rotation never baked into the texture key (applied via sprite.setRotation each frame) and additive blending on the layer sprites.,,SRD-13-2
+FU-57,DroppedUpgradeBundle._update,,Frontend-Upgrades-CODE.csv:DroppedUpgradeBundle._update,SRD-13
+FU-57-1,,"_update(ageing = true) always advances the animation clock but decrements timeLeft (from 30000) only while ageing - MainScene passes !betweenWaves, so bundles keep animating during the intermission without expiring; at timeLeft <= 0 the bundle is destroyed.",,SRD-13-3
+FU-57-2,,"While ageing, the final 180 ticks fade the container alpha to timeLeft / 180; particles fire on a rarity-based cadence (45/30/20/15/10 ticks), spawning Between(1, tier + 3) additive SparkParticles and PolygonParticles (sides = tier + 3) per beat; a pending pickup skips spin, particles and light but keeps ageing and fading.",,SRD-13-3
+FU-57-3,,"_update calls PostDraw every frame, re-adding an immediate-mode LightingSystem light (rarity color, intensity tier + 1) because lights exist only for the frame they are added.",,SRD-13-2
+FU-58,DroppedUpgradeBundle.canRequestPickup,,Frontend-Upgrades-CODE.csv:DroppedUpgradeBundle.canRequestPickup,SRD-13
+FU-58-1,,"canRequestPickup(waveToken) returns false when the bundle is destroyed, a pickup is already pending, or the given wave token matches rejectedToken (already refused under that token).",,SRD-13-4
+FU-59,DroppedUpgradeBundle.beginPickup,,Frontend-Upgrades-CODE.csv:DroppedUpgradeBundle.beginPickup,SRD-13
+FU-59-1,,beginPickup sets pickupPending and hides the container while the online pickup request is in flight.,,SRD-13-4
+FU-60,DroppedUpgradeBundle.rejectPickup,,Frontend-Upgrades-CODE.csv:DroppedUpgradeBundle.rejectPickup,SRD-13
+FU-60-1,,"rejectPickup(waveToken) - ignored if destroyed - clears pickupPending, records rejectedToken = waveToken and shows the container again; the bundle stays in the world but will not retry until a different wave token is in play.",,SRD-13-4

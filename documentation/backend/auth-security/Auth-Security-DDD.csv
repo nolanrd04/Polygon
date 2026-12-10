@@ -1,1 +1,45 @@
-ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC
+ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+AS-01,UserRegisterRequest.validate_password_strength,,Auth-Security-CODE.csv:UserRegisterRequest.validate_password_strength,SRD-01
+AS-01-1,,Enforces the registration password policy: at most 72 bytes of UTF-8 (bcrypt only uses the first 72 bytes) and at least one letter and one digit; a violation raises a ValueError that Pydantic turns into a rejection before any user is written.,,SRD-01-2
+AS-02,register,,Auth-Security-CODE.csv:register,SRD-01;SRD-07
+AS-02-1,,"Delegates to AuthService.register_user and returns the created user as a UserResponse (id, username, timestamps - never the hash) with status 201.",,SRD-01-3
+AS-02-2,,Applies a loose 30-per-hour per-client limiter sized for shared networks; inactive-account cleanup bounds abuse of the endpoint.,,SRD-07-1
+AS-03,login,,Auth-Security-CODE.csv:login,SRD-02;SRD-07
+AS-03-1,,"Normalizes the username (strip, lowercase) for the per-account failed-login key, mirroring the case-insensitive user lookup.",,SRD-02-2
+AS-03-2,,Tests the manual failed-login counters before authenticating - 5 per 5 minutes per IP+account and 30 per 10 minutes per IP - and answers 429 when either is exhausted.,,SRD-07-2
+AS-03-3,,Records a failed login on both counters only when AuthService.authenticate_user raises 401; a successful login never increments them.,,SRD-07-3
+AS-03-4,,"Caps all login attempts at 60 per minute per client with the moving-window limiter, bounding the bcrypt work a flood can force.",,SRD-07-1
+AS-04,check_username_availability,,Auth-Security-CODE.csv:check_username_availability,SRD-01;SRD-07
+AS-04-1,,"Reports whether a username is available for real-time registration-form validation, limited to 60 requests per minute per client.",,SRD-01-4;SRD-07-1
+AS-05,logout,,Auth-Security-CODE.csv:logout,SRD-06
+AS-05-1,,"Decodes the caller's bearer token and blacklists its jti with the token's own exp, so the token cannot be reused after logout before it expires naturally; returns 204.",,SRD-06-1
+AS-06,AuthService.register_user,,Auth-Security-CODE.csv:AuthService.register_user,SRD-01
+AS-06-1,,Rejects an already-taken username (case-insensitive existence check) with 400 'Username already taken' before any write.,,SRD-01-1
+AS-06-2,,"Maps a Pydantic ValidationError from constructing the User model (e.g. username format) to 400 carrying the first error message with the 'Value error, ' prefix stripped.",,SRD-01-5
+AS-06-3,,"Creates the user with the bcrypt-hashed password, then creates an initial PlayerStats document for the new user id.",,SRD-01-3
+AS-07,AuthService.authenticate_user,,Auth-Security-CODE.csv:AuthService.authenticate_user,SRD-02;SRD-04
+AS-07-1,,"Rejects an unknown username and a wrong password with the identical generic 401 'Invalid username or password' plus a WWW-Authenticate: Bearer header, so responses never reveal whether an account exists.",,SRD-02-1
+AS-07-2,,"On success, issues a JWT carrying sub = the user id with expiry from settings.access_token_expire_minutes (1440 minutes = 24 hours) and returns it.",,SRD-02-3;SRD-04-2
+AS-08,AuthService.check_username_availability,,Auth-Security-CODE.csv:AuthService.check_username_availability,SRD-01
+AS-08-1,,Inverts the repository's case-insensitive username_exists check to answer the availability endpoint.,,SRD-01-4
+AS-09,verify_password,,Auth-Security-CODE.csv:verify_password,SRD-03
+AS-09-1,,"Verifies a plaintext password against the stored bcrypt hash through passlib's CryptContext (bcrypt scheme, deprecated=auto).",,SRD-03-2
+AS-10,get_password_hash,,Auth-Security-CODE.csv:get_password_hash,SRD-03
+AS-10-1,,Hashes a plaintext password with bcrypt through the same CryptContext; the plaintext is never stored.,,SRD-03-1
+AS-11,create_access_token,,Auth-Security-CODE.csv:create_access_token,SRD-04
+AS-11-1,,"Copies the claims, adds exp (now plus expires_delta, defaulting to the configured access_token_expire_minutes) and a fresh 16-byte random jti, then signs with the configured algorithm (HS256) and secret key.",,SRD-04-1;SRD-04-2
+AS-12,decode_token,,Auth-Security-CODE.csv:decode_token,SRD-04
+AS-12-1,,"Decodes and signature-verifies a token with the app secret and allowed algorithm, raising JWTError on an invalid, expired, or malformed token.",,SRD-04-2
+AS-13,get_current_user,,Auth-Security-CODE.csv:get_current_user,SRD-05;SRD-06
+AS-13-1,,"Decodes the bearer token and requires both sub and jti claims; a missing claim, a JWTError, or a blacklisted jti all raise the same 401 'Could not validate credentials' with WWW-Authenticate: Bearer.",,SRD-05-1;SRD-06-2
+AS-13-2,,Loads the user by the token's sub and rejects the request with the same 401 when the user no longer exists.,,SRD-05-1
+AS-14,_group_ipv6,,Auth-Security-CODE.csv:_group_ipv6,SRD-07
+AS-14-1,,"Treats a whole IPv6 /64 as one client because a home or device can rotate addresses inside its prefix, unwraps IPv4-mapped addresses to their IPv4 form, and passes unparseable values through unchanged.",,SRD-07-4
+AS-15,client_ip,,Auth-Security-CODE.csv:client_ip,SRD-07
+AS-15-1,,"Prefers Render's edge-set True-Client-IP header (which the edge overwrites, so it cannot be spoofed like X-Forwarded-For), falls back to the direct connection address or 'unknown', and groups the result through _group_ipv6.",,SRD-07-4
+AS-16,TokenBlacklistRepository.revoke,,Auth-Security-CODE.csv:TokenBlacklistRepository.revoke,SRD-06
+AS-16-1,,"Upserts the jti with its expires_at into the revoked_tokens collection, so revoking the same token repeatedly is idempotent.",,SRD-06-1
+AS-17,TokenBlacklistRepository.is_revoked,,Auth-Security-CODE.csv:TokenBlacklistRepository.is_revoked,SRD-06
+AS-17-1,,Answers whether a jti is blacklisted with a limit-1 count over revoked_tokens.,,SRD-06-2
+AS-18,TokenBlacklistRepository.create_indexes,,Auth-Security-CODE.csv:TokenBlacklistRepository.create_indexes,SRD-06
+AS-18-1,,Creates a unique index on jti and a TTL index on expires_at so MongoDB deletes entries automatically once expired and the blacklist never grows unbounded.,,SRD-06-3

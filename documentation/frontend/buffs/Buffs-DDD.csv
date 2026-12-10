@@ -1,1 +1,93 @@
-ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC
+ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+BF-01,BuffContainer.add,,Buffs-CODE.csv:BuffContainer.add,SRD-01;SRD-02
+BF-01-1,,"add() refuses an application when the id is not in the registry (logged), when the def's appliesTo excludes the host kind, when the id is on the host's buffImmune list, or when the duration rounds to zero ticks; in every case it returns false and the container is untouched.",,SRD-01-1;SRD-01-2;SRD-01-3;SRD-01-4
+BF-01-2,,"A fresh application creates a new instance with its remaining time capped at maxDuration, stores the call's stat overrides, and runs onApply; reapplying an active buff first offers onReapply, otherwise adds the new duration onto what remains (stacking) or keeps the longer (non-stacking), re-caps at maxDuration, and merges the overrides.",,SRD-01-5;SRD-02-1;SRD-02-2;SRD-02-3
+BF-02,BuffContainer.remove,,Buffs-CODE.csv:BuffContainer.remove,SRD-04
+BF-02-1,,remove() splices the buff out of the active list and runs its onRemove hook; an id that is not active returns false and changes nothing.,,SRD-04-1
+BF-03,BuffContainer.clear,,Buffs-CODE.csv:BuffContainer.clear,SRD-04
+BF-03-1,,"clear() empties the container, running onRemove on every removed buff - the path wave end and death use.",,SRD-04-2
+BF-04,BuffContainer.tint,,Buffs-CODE.csv:BuffContainer.tint,SRD-06
+BF-04-1,,"tint() blends a base color toward each active buff that declares a tint color, weighted by that buff's tintStrength; display only, it never changes gameplay stats.",,SRD-06-2
+BF-05,BuffContainer.update,,Buffs-CODE.csv:BuffContainer.update,SRD-03
+BF-05-1,,"One logic tick: the host's stat layer is reset, then the container iterates a snapshot of the active list - writing each buff's stats, running updatePlayer or updateEnemy by host kind, then decrementing the remaining time - so a hook may add or remove buffs, including the one being ticked, without corrupting the pass.",,SRD-03-1;SRD-03-2;SRD-03-4
+BF-05-2,,"After the tick pass, buffs whose remaining time has run down are spliced out in reverse order and each runs onRemove.",,SRD-03-3
+BF-06,BuffContainer.snapshot,,Buffs-CODE.csv:BuffContainer.snapshot,SRD-06
+BF-06-1,,"snapshot() builds the HUD's view: hidden buffs are skipped and each visible buff reports its remaining milliseconds and its stats' effective values, overrides included.",,SRD-06-1
+BF-07,msToTicks,,Buffs-CODE.csv:msToTicks,SRD-03
+BF-07-1,,"msToTicks() converts milliseconds to whole fixed-step ticks, rounding and clamping at zero; because durations are stored as tick counts, pausing freezes buffs and lag slows them with the game.",,SRD-03-1
+BF-08,Buff.statValue,,Buffs-CODE.csv:Buff.statValue,SRD-05
+BF-08-1,,"statValue(stat) resolves one stat for this application: the per-application override if present, else the def's value, else zero.",,SRD-05-5
+BF-09,Buff.mergeStats,,Buffs-CODE.csv:Buff.mergeStats,SRD-02
+BF-09-1,,"mergeStats() replaces a stat only when the incoming value's absolute value is larger than the current one's, and only for stats the def declares, so reapplication can strengthen but never weaken an application.",,SRD-02-4
+BF-10,Buff.applyStats,,Buffs-CODE.csv:Buff.applyStats,SRD-05
+BF-10-1,,"applyStats() writes the def's stat effects - or the per-application overrides when any exist - into the host's stat layer every tick, so a pure stat buff needs no class body.",,SRD-05-4
+BF-11,BuffStats.add,,Buffs-CODE.csv:BuffStats.add,SRD-05
+BF-11-1,,add() routes each effect into the additive or multiplicative bucket chosen by its multiplier flag and accumulates into that bucket.,,SRD-05-1
+BF-12,BuffStats.apply,,Buffs-CODE.csv:BuffStats.apply,SRD-05
+BF-12-1,,"apply(stat, base) returns (base + additive) x (1 + multiplicative), the same formula the upgrade modifier system uses.",,SRD-05-2
+BF-13,BuffStats.reset,,Buffs-CODE.csv:BuffStats.reset,SRD-05
+BF-13-1,,"reset() empties both buckets; the container calls it at the start of every tick, so buffs never write entity fields and an ended buff simply stops contributing.",,SRD-05-3
+BF-14,BUNDLE_BUFF_DROPS,,Buffs-CODE.csv:BUNDLE_BUFF_DROPS,SRD-08
+BF-14-1,,The whitelist names 49 droppable buffs - 22 positive and 27 debuff - and a buff missing from it never drops from a bundle whatever its def says; the higher On Fire and Poison tiers carry wider per-entry duration ranges.,,SRD-08-1
+BF-15,rollDropDuration,,Buffs-CODE.csv:rollDropDuration,SRD-08
+BF-15-1,,"rollDropDuration() rolls uniformly within [minDuration, maxDuration] - defaults 5000-10000 ms - rounded to whole milliseconds with the maximum clamped to at least the minimum.",,SRD-08-2
+BF-16,rollDrop,,Buffs-CODE.csv:rollDrop,SRD-08
+BF-16-1,,"rollDrop() runs the entry's custom roll when it defines one - the context carries only wave, difficulty id, and owned upgrade ids, all of which the server also knows - otherwise falls back to the default duration roll; offline only, since online the server rolls.",,SRD-08-3
+BF-17,BUFF_REGISTRY,,Buffs-CODE.csv:BUFF_REGISTRY,SRD-07
+BF-17-1,,Every module under the positive and debuffs folders is eagerly globbed at load and registered only when it exports exactly one BuffDef object and one Buff subclass; a module missing either is rejected with a console error.,,SRD-07-1
+BF-17-2,,A second module claiming an already-registered buff id is rejected at load time.,,SRD-07-2
+BF-17-3,,"Each registry entry keeps the def, the class (instantiated per application), and one shared host-less instance used by hooks that run without a host.",,SRD-07-3
+BF-18,dispatchProjectileHit,,Buffs-CODE.csv:dispatchProjectileHit,SRD-07
+BF-18-1,,"dispatchProjectileHit() runs onProjectileHit on each stamped id's shared instance, so a damage-over-time applied by a projectile still lands even if the shooter lost the buff between firing and the hit.",,SRD-07-4
+BF-19,BurningBullets1,,Buffs-CODE.csv:BurningBullets1,SRD-09
+BF-19-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired On Fire tier as a non-stacking refresh that tops the burn back up instead of piling on; the burn tick is the greater of that debuff's base HP/s and 5% of the projectile's damage, and the applied duration is the def's dotOnHit value (5000 ms for this tier).",,SRD-09-1
+BF-20,BurningBullets2,,Buffs-CODE.csv:BurningBullets2,SRD-09
+BF-20-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired On Fire tier as a non-stacking refresh that tops the burn back up instead of piling on; the burn tick is the greater of that debuff's base HP/s and 5% of the projectile's damage, and the applied duration is the def's dotOnHit value (6000 ms for this tier).",,SRD-09-1
+BF-21,BurningBullets3,,Buffs-CODE.csv:BurningBullets3,SRD-09
+BF-21-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired On Fire tier as a non-stacking refresh that tops the burn back up instead of piling on; the burn tick is the greater of that debuff's base HP/s and 5% of the projectile's damage, and the applied duration is the def's dotOnHit value (7000 ms for this tier).",,SRD-09-1
+BF-22,BurningBullets4,,Buffs-CODE.csv:BurningBullets4,SRD-09
+BF-22-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired On Fire tier as a non-stacking refresh that tops the burn back up instead of piling on; the burn tick is the greater of that debuff's base HP/s and 5% of the projectile's damage, and the applied duration is the def's dotOnHit value (8000 ms for this tier).",,SRD-09-1
+BF-23,BurningBullets5,,Buffs-CODE.csv:BurningBullets5,SRD-09
+BF-23-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired On Fire tier as a non-stacking refresh that tops the burn back up instead of piling on; the burn tick is the greater of that debuff's base HP/s and 5% of the projectile's damage, and the applied duration is the def's dotOnHit value (9000 ms for this tier).",,SRD-09-1
+BF-24,PoisonTippedRounds1,,Buffs-CODE.csv:PoisonTippedRounds1,SRD-09
+BF-24-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired Poison tier as a non-stacking refresh that tops the poison back up instead of piling on; the poison tick is the greater of that debuff's base HP/s and 3% of the projectile's damage, and the applied duration is the def's dotOnHit value (5000 ms for this tier).",,SRD-09-2
+BF-25,PoisonTippedRounds2,,Buffs-CODE.csv:PoisonTippedRounds2,SRD-09
+BF-25-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired Poison tier as a non-stacking refresh that tops the poison back up instead of piling on; the poison tick is the greater of that debuff's base HP/s and 3% of the projectile's damage, and the applied duration is the def's dotOnHit value (6000 ms for this tier).",,SRD-09-2
+BF-26,PoisonTippedRounds3,,Buffs-CODE.csv:PoisonTippedRounds3,SRD-09
+BF-26-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired Poison tier as a non-stacking refresh that tops the poison back up instead of piling on; the poison tick is the greater of that debuff's base HP/s and 3% of the projectile's damage, and the applied duration is the def's dotOnHit value (7000 ms for this tier).",,SRD-09-2
+BF-27,PoisonTippedRounds4,,Buffs-CODE.csv:PoisonTippedRounds4,SRD-09
+BF-27-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired Poison tier as a non-stacking refresh that tops the poison back up instead of piling on; the poison tick is the greater of that debuff's base HP/s and 3% of the projectile's damage, and the applied duration is the def's dotOnHit value (8000 ms for this tier).",,SRD-09-2
+BF-28,PoisonTippedRounds5,,Buffs-CODE.csv:PoisonTippedRounds5,SRD-09
+BF-28-1,,"Stamps its id onto every projectile it spawns and, on hit, applies the paired Poison tier as a non-stacking refresh that tops the poison back up instead of piling on; the poison tick is the greater of that debuff's base HP/s and 3% of the projectile's damage, and the applied duration is the def's dotOnHit value (9000 ms for this tier).",,SRD-09-2
+BF-29,Mending,,Buffs-CODE.csv:Mending,SRD-09
+BF-29-1,,"Adds a flat LifeRegen equal to 1% of the host's max HP every tick - the player's max health from game state, an enemy's from itself - because LifeRegen has no base value for a multiplier to scale; the def therefore carries no stats entry.",,SRD-09-3
+BF-30,Chilled1,,Buffs-CODE.csv:Chilled1,SRD-09
+BF-30-1,,"Emits spark particles around the host every 15 logic ticks on both players and enemies; every stat effect (move speed, fire rate, and damage taken multipliers, steepening per tier) comes from the declarative def through the base stat write.",,SRD-09-4
+BF-31,Chilled2,,Buffs-CODE.csv:Chilled2,SRD-09
+BF-31-1,,"Emits spark particles around the host every 13 logic ticks on both players and enemies; every stat effect (move speed, fire rate, and damage taken multipliers, steepening per tier) comes from the declarative def through the base stat write.",,SRD-09-4
+BF-32,Chilled3,,Buffs-CODE.csv:Chilled3,SRD-09
+BF-32-1,,"Emits spark particles around the host every 12 logic ticks on both players and enemies; every stat effect (move speed, fire rate, and damage taken multipliers, steepening per tier) comes from the declarative def through the base stat write.",,SRD-09-4
+BF-33,Chilled4,,Buffs-CODE.csv:Chilled4,SRD-09
+BF-33-1,,"Emits spark particles around the host every 12 logic ticks on both players and enemies; every stat effect (move speed, fire rate, and damage taken multipliers, steepening per tier) comes from the declarative def through the base stat write.",,SRD-09-4
+BF-34,Chilled5,,Buffs-CODE.csv:Chilled5,SRD-09
+BF-34-1,,"Emits spark particles around the host every 12 logic ticks on both players and enemies; every stat effect (move speed, fire rate, and damage taken multipliers, steepening per tier) comes from the declarative def through the base stat write.",,SRD-09-4
+BF-35,OnFire,,Buffs-CODE.csv:OnFire,SRD-09
+BF-35-1,,"Emits ember particles around the host every 6 logic ticks; the burn itself is pure def data (additive LifeRegen of -1 HP/s for this tier) and is rescaled per hit by whichever buff applies it, never in this class.",,SRD-09-5
+BF-36,OnFire2,,Buffs-CODE.csv:OnFire2,SRD-09
+BF-36-1,,"Emits ember particles around the host every 6 logic ticks; the burn itself is pure def data (additive LifeRegen of -2 HP/s for this tier) and is rescaled per hit by whichever buff applies it, never in this class.",,SRD-09-5
+BF-37,OnFire3,,Buffs-CODE.csv:OnFire3,SRD-09
+BF-37-1,,"Emits ember particles around the host every 6 logic ticks; the burn itself is pure def data (additive LifeRegen of -5 HP/s for this tier) and is rescaled per hit by whichever buff applies it, never in this class.",,SRD-09-5
+BF-38,OnFire4,,Buffs-CODE.csv:OnFire4,SRD-09
+BF-38-1,,"Emits ember particles around the host every 6 logic ticks; the burn itself is pure def data (additive LifeRegen of -8 HP/s for this tier) and is rescaled per hit by whichever buff applies it, never in this class.",,SRD-09-5
+BF-39,OnFire5,,Buffs-CODE.csv:OnFire5,SRD-09
+BF-39-1,,"Emits ember particles around the host every 6 logic ticks; the burn itself is pure def data (additive LifeRegen of -10 HP/s for this tier) and is rescaled per hit by whichever buff applies it, never in this class.",,SRD-09-5
+BF-40,Poison1,,Buffs-CODE.csv:Poison1,SRD-09
+BF-40-1,,Emits particles around the host every 6 logic ticks; its stat effects (a move speed multiplier of -10% and additive LifeRegen of -1 HP/s for this tier) live entirely in the def.,,SRD-09-6
+BF-41,Poison2,,Buffs-CODE.csv:Poison2,SRD-09
+BF-41-1,,Emits particles around the host every 6 logic ticks; its stat effects (a move speed multiplier of -12.5% and additive LifeRegen of -2 HP/s for this tier) live entirely in the def.,,SRD-09-6
+BF-42,Poison3,,Buffs-CODE.csv:Poison3,SRD-09
+BF-42-1,,Emits particles around the host every 6 logic ticks; its stat effects (a move speed multiplier of -15% and additive LifeRegen of -3 HP/s for this tier) live entirely in the def.,,SRD-09-6
+BF-43,Poison4,,Buffs-CODE.csv:Poison4,SRD-09
+BF-43-1,,Emits particles around the host every 6 logic ticks; its stat effects (a move speed multiplier of -17.5% and additive LifeRegen of -4 HP/s for this tier) live entirely in the def.,,SRD-09-6
+BF-44,Poison5,,Buffs-CODE.csv:Poison5,SRD-09
+BF-44-1,,Emits particles around the host every 6 logic ticks; its stat effects (a move speed multiplier of -20% and additive LifeRegen of -5 HP/s for this tier) live entirely in the def.,,SRD-09-6

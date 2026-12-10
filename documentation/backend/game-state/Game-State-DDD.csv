@@ -1,1 +1,93 @@
-ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC
+ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
+GS-01,delete_save,,Game-State-CODE.csv:delete_save,SRD-02;SRD-07
+GS-01-1,,Deletes the authenticated user's save document; responds 404 when the user has no save and 500 when the delete reports that nothing was removed.,,SRD-02-1
+GS-01-2,,"After the delete succeeds, increments the account's games_played lifetime stat when a stats document exists, counting the new game the delete starts.",,SRD-07-3
+GS-01-3,,Takes no user or save identifier from the client: the target save is resolved from the authenticated session user (get_current_user dependency).,,SRD-02-6
+GS-02,validate_load_save,,Game-State-CODE.csv:validate_load_save,SRD-02;SRD-05
+GS-02-1,,Answers a missing save with can_load and can_continue false and the reason 'No save found' instead of an error.,,SRD-02-2
+GS-02-2,,"Reports a save unloadable when death_state is set or the legacy game_over flag is true, returning the reached wave; a live save reports can_load and can_continue true with its current_wave.",,SRD-02-2;SRD-05-2
+GS-02-3,,Takes no user or save identifier from the client; the save is resolved from the authenticated session user.,,SRD-02-6
+GS-03,load_full_game,,Game-State-CODE.csv:load_full_game,SRD-01;SRD-02
+GS-03-1,,"Responds 404 when the user has no save; otherwise assembles the modular FullGameSaveResponse: game stats, fragments from the save's wallet property, the purchase history, player state, death state, can_continue, and last_saved_at.",,SRD-02-3
+GS-03-2,,"Falls back to the legacy current_upgrades list when no purchase history exists, synthesizing UpgradeEntry items with purchased_at 0 and wave_number 1.",,SRD-01-4;SRD-02-4
+GS-03-3,,"Derives last_saved_at in epoch milliseconds from updated_at, falling back to the legacy last_saved_at field when updated_at is absent.",,SRD-02-3
+GS-03-4,,Takes no user or save identifier from the client; the save is resolved from the authenticated session user.,,SRD-02-6
+GS-04,BaseRepository.create,,Game-State-CODE.csv:BaseRepository.create,SRD-08
+GS-04-1,,Inserts the model serialized by to_dict with None fields excluded and returns it reloaded with the database-assigned _id.,,SRD-08-1
+GS-05,BaseRepository.find_by_id,,Game-State-CODE.csv:BaseRepository.find_by_id,SRD-08
+GS-05-1,,"Coerces a string id to ObjectId and returns the matching document as its model, or None when absent.",,SRD-08-3
+GS-06,BaseRepository.find_one,,Game-State-CODE.csv:BaseRepository.find_one,SRD-08
+GS-06-1,,"Returns the first document matching an arbitrary filter as its model, or None when absent.",,SRD-08-3
+GS-07,BaseRepository.find_many,,Game-State-CODE.csv:BaseRepository.find_many,SRD-08
+GS-07-1,,"Queries an arbitrary filter with skip 0, a default limit of 100, and an optional sort, returning the matching documents as models.",,SRD-08-3
+GS-08,BaseRepository.update_by_id,,Game-State-CODE.csv:BaseRepository.update_by_id,SRD-08
+GS-08-1,,"Stamps updated_at with the current time, applies the update with $set in a find-one-and-update, and returns the post-update document or None when nothing matched.",,SRD-08-4
+GS-09,BaseRepository.delete_by_id,,Game-State-CODE.csv:BaseRepository.delete_by_id,SRD-08
+GS-09-1,,Deletes one document by id and reports whether anything was deleted.,,SRD-08-4
+GS-10,BaseRepository.count,,Game-State-CODE.csv:BaseRepository.count,SRD-08
+GS-10-1,,"Counts the documents matching a filter, defaulting to every document in the collection.",,SRD-08-4
+GS-11,BaseRepository.exists,,Game-State-CODE.csv:BaseRepository.exists,SRD-08
+GS-11-1,,Reports existence with a limit-1 count so the check never scans a larger match set.,,SRD-08-4
+GS-12,GameSaveRepository.find_by_user_id,,Game-State-CODE.csv:GameSaveRepository.find_by_user_id,SRD-01;SRD-08
+GS-12-1,,Looks the save up by user_id with string-to-ObjectId coercion; the collection holds at most one save per user.,,SRD-01-1;SRD-08-5
+GS-13,GameSaveRepository.update_if_wallet_unchanged,,Game-State-CODE.csv:GameSaveRepository.update_if_wallet_unchanged,SRD-03
+GS-13-1,,"Applies the update in one find-one-and-update only if every expected wallet tier still equals the stored per-tier fragment count, optionally plus extra filter fields; returns None when the wallet changed in between, so two concurrent spends cannot both pay from the same fragments.",,SRD-03-4
+GS-14,GameSaveRepository.delete_by_user_id,,Game-State-CODE.csv:GameSaveRepository.delete_by_user_id,SRD-02;SRD-08
+GS-14-1,,Deletes the save document matching user_id and reports whether it existed.,,SRD-02-1;SRD-08-5
+GS-15,GameSaveRepository.create_indexes,,Game-State-CODE.csv:GameSaveRepository.create_indexes,SRD-01;SRD-08
+GS-15-1,,Drops the legacy slot-era indexes user_id_1_slot_1 and user_id_1 before rebuilding.,,SRD-08-6
+GS-15-2,,Collapses duplicate saves left by the old slot system with an aggregation that keeps only each user's most recently updated save.,,SRD-08-6
+GS-15-3,,Creates a unique index on user_id and a created_at index when they do not already exist.,,SRD-01-1;SRD-08-6
+GS-16,GameRunRepository.find_active_by_user_id,,Game-State-CODE.csv:GameRunRepository.find_active_by_user_id,SRD-06
+GS-16-1,,"Finds the user's active run newest-first by started_at, so a stale active run left over from a crash still routes snapshots to the run actually being played; returns None when no active run exists.",,SRD-06-3
+GS-17,GameRunRepository.abandon_active_runs,,Game-State-CODE.csv:GameRunRepository.abandon_active_runs,SRD-06
+GS-17-1,,Marks every still-active run of the user abandoned with ended_at set and returns the number modified; called when a new run starts so a save deleted mid-run cannot leave a run active forever and steal the new run's pushes.,,SRD-06-2
+GS-18,GameRunRepository.append_wave_snapshot,,Game-State-CODE.csv:GameRunRepository.append_wave_snapshot,SRD-06
+GS-18-1,,Pushes one WaveSnapshot onto the run's wave_snapshots and stamps updated_at; the only write path that grows a run.,,SRD-06-1
+GS-19,GameRunRepository.finalize,,Game-State-CODE.csv:GameRunRepository.finalize,SRD-06
+GS-19-1,,"Seals a run on death in one update: status dead, ended_at, final_wave, and the denormalized totals merged into the document.",,SRD-06-4
+GS-20,GameRunRepository.create_indexes,,Game-State-CODE.csv:GameRunRepository.create_indexes,SRD-06
+GS-20-1,,"Creates a compound (user_id, status) index for active-run lookup and a wave_snapshots.wave_number index for cross-run per-wave aggregation.",,SRD-06-10
+GS-21,PlayerStatsRepository.find_by_user_id,,Game-State-CODE.csv:PlayerStatsRepository.find_by_user_id,SRD-07
+GS-21-1,,Looks the stats document up by user_id with string-to-ObjectId coercion; the collection holds at most one stats document per user.,,SRD-07-2
+GS-22,PlayerStatsRepository.get_leaderboard,,Game-State-CODE.csv:PlayerStatsRepository.get_leaderboard,SRD-07
+GS-22-1,,"Returns the top players sorted by the highest_wave and level fields descending, with a default limit of 10.",,SRD-07-4
+GS-23,PlayerStatsRepository.create_indexes,,Game-State-CODE.csv:PlayerStatsRepository.create_indexes,SRD-07
+GS-23-1,,Creates a unique index on user_id and descending indexes on the highest_wave and level fields used for the leaderboard sort.,,SRD-07-2;SRD-07-4
+GS-24,OfferedUpgrade (model),,Game-State-CODE.csv:OfferedUpgrade (model),SRD-03
+GS-24-1,,One offered upgrade carrying a purchased flag and a discounted flag recording whether the roll carried the discount; the offered set lives on the save with its purchase state so offers cannot be rerolled or rebought by reloading.,,SRD-03-2
+GS-25,UpgradeEntry (model),,Game-State-CODE.csv:UpgradeEntry (model),SRD-03
+GS-25-1,,"One ordered purchase in the history: upgrade id, purchase timestamp in milliseconds, wave number, the post-discount price as a tiered FragmentPriceRecord (a plain integer for legacy points prices, None on free grants), and the auto-convert steps the purchase made.",,SRD-03-3
+GS-26,WavePlan (model),,Game-State-CODE.csv:WavePlan (model),SRD-04
+GS-26-1,,"The server's up-front wave roll: wave number, planned spawns and bosses (each an enemy type with its per-tier fragment payout), and the wave bonus; a planned enemy's index is its position in spawns followed by bosses.",,SRD-04-1
+GS-26-2,,"Stored on the save as the current wave's plan and reused on reload, so refreshing cannot reroll what spawns or pays.",,SRD-04-2
+GS-27,DeathFrozenState (model),,Game-State-CODE.csv:DeathFrozenState (model),SRD-05
+GS-27-1,,"The snapshot frozen at the moment of death: death timestamp, waves completed, enemies killed, seconds survived, legacy points at death, and the wallet at death; immutable once set.",,SRD-05-1
+GS-28,GameSave (model),,Game-State-CODE.csv:GameSave (model),SRD-01;SRD-02;SRD-04
+GS-28-1,,"The one-per-user run document with five modular categories of different lifetimes: game stats (wave, kills, seed, time survived, difficulty) frozen on death, the fragment wallet and the ordered upgrade history persisting after death, the death state frozen at death, and the player state (health, speed, polygon sides, unlocked attacks) restored on load; the document is deleted when a new game starts.",,SRD-01-2
+GS-28-2,,"Carries the current wave's server-rolled plan plus the between-waves bundle state: the unspent bundle-grant carryover the last completed wave left, the count of intermission bundles granted, and the pending rolled buff pickups written at pickup time; wave start copies them onto the new token and wave completion or death clears the bundle state.",,SRD-01-3;SRD-04-2
+GS-28-3,,"Fragments, upgrades, game stats, and death state are never accepted as direct client writes: the old client-writable /points, /upgrades, /game-stats, and /death-state endpoints were removed in favor of server-side writes from the validated wave paths.",,SRD-02-5
+GS-28-4,,"Carries legacy fields for migration: current_points, read only to convert into fragments at wave start, current_upgrades kept for backward compatibility, and game_over alongside death_state.",,SRD-01-4
+GS-29,GameSave.wallet,,Game-State-CODE.csv:GameSave.wallet,SRD-03
+GS-29-1,,"Returns the fragment wallet: when fragments is None (a save from before fragments) it converts the legacy current_points via points_to_fragments, otherwise it normalizes the stored per-tier counts.",,SRD-03-1
+GS-30,GameSave.convert_offered_upgrades,,Game-State-CODE.csv:GameSave.convert_offered_upgrades,SRD-01
+GS-30-1,,"A before-validator that migrates offered_upgrades: an empty value becomes an empty list, a list of legacy strings becomes unpurchased OfferedUpgrade objects, and dict items are constructed as OfferedUpgrade instances.",,SRD-01-4
+GS-31,GameSave.can_continue,,Game-State-CODE.csv:GameSave.can_continue,SRD-05
+GS-31-1,,True only when no death state is set and the legacy game_over flag is false; the /validate-load and /full endpoints report the same rule.,,SRD-05-2
+GS-32,OfferRoll (model),,Game-State-CODE.csv:OfferRoll (model),SRD-06
+GS-32-1,,"One shop offer as recorded into a snapshot: the offered upgrade ids, the wallet when the roll appeared (None for pre-fragment offers), and the slots the wallet could not cover even with auto-convert at the recorded discounted price, so pick-rate analysis can exclude them and a later rebalance cannot rewrite old runs.",,SRD-06-8
+GS-33,WaveSnapshot (model),,Game-State-CODE.csv:WaveSnapshot (model),SRD-06
+GS-33-1,,"Records the wave's number and duration plus the game version stamped at write time, independent of the run's own version, so a run straddling a deploy logs each wave under the version actually live when it was played.",,SRD-06-5
+GS-33-2,,"Captures combat output (damage dealt and taken with the DoT part, kills, shots fired, primary and explosion hits), the player's end-of-wave build from the server's own derived stats (health start/end, max health, speed, sides, attack type, theoretical projectile and explosion damage), and enemy pressure (total spawned health and the per-unit health multiplier) computed once at write time from the run's active difficulty curve so old runs stay historically correct.",,SRD-06-6
+GS-33-3,,"Captures the per-tier economy (earned including the bonus, spent after auto-convert, auto-converted amounts, reroll counts, legacy points), the build trajectory (every shop offer shown in roll order, shop purchases, and free bundle/milestone grants kept out of pick rates), and the anti-cheat context (flag count and highest severity) recorded rather than filtered so the exclusion threshold stays a query-time decision.",,SRD-06-7;SRD-06-8;SRD-06-9
+GS-34,GameRun (model),,Game-State-CODE.csv:GameRun (model),SRD-06
+GS-34-1,,"One playthrough from wave 1 until death or abandonment: user, seed, difficulty, game version, and a status of active while played, dead once finalized by a death submission, or abandoned when a new run starts while it was still active; created at wave 1, grown by $push per validated wave, and never deleted.",,SRD-06-1;SRD-06-2
+GS-34-2,,"Carries denormalized finalize-time totals (kills, damage dealt and taken, fragment value earned in commons, legacy points, wall-clock time) for cheap listing while authoritative values stay derivable from the snapshots; the death_cause field exists but is not populated until a proper death system ships.",,SRD-06-4
+GS-35,PlayerStats (model),,Game-State-CODE.csv:PlayerStats (model),SRD-07
+GS-35-1,,"Permanent account-level statistics that are never reset: level and experience, highest wave ever, lifetime kills and damage dealt, games played and won, total playtime seconds, and a flexible custom_data dict.",,SRD-07-1
+GS-36,PyObjectId.validate,,Game-State-CODE.csv:PyObjectId.validate,SRD-08
+GS-36-1,,"Rejects any value that is not a valid ObjectId with 'Invalid ObjectId', so document ids and user references are always real ObjectIds.",,SRD-08-2
+GS-37,BaseMongoModel.to_dict,,Game-State-CODE.csv:BaseMongoModel.to_dict,SRD-08
+GS-37-1,,"Serializes the model for MongoDB insertion with field aliases and optionally excluding None fields, dropping a null _id so the database assigns one.",,SRD-08-1
+GS-38,BaseMongoModel.from_mongo,,Game-State-CODE.csv:BaseMongoModel.from_mongo,SRD-08
+GS-38-1,,"Reconstructs the model from a raw MongoDB document and returns None for an empty document, so callers can branch on absence.",,SRD-08-1
