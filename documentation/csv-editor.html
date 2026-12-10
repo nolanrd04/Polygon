@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Polygon CSV Editor — documentation</title>
+<style>
+:root{
+  --bg:#0e1116; --panel:#151a23; --panel2:#1a2130; --line:#252d3d;
+  --text:#e7eaf0; --muted:#8c95a9; --accent:#4f8cff; --accent2:#7aa7ff;
+  --green:#3fb96c; --orange:#e8a33d; --red:#e5534b;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;
+  border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:15px;margin:0;font-weight:650;white-space:nowrap}
+header .sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#3a4763;background:#202939}
+.btn.primary{background:#274a86;border-color:#3563b0}
+.btn.primary:hover{background:#2d569c}
+#layout{flex:1;display:flex;min-height:0}
+aside{width:292px;min-width:230px;border-right:1px solid var(--line);
+  background:var(--panel);display:flex;flex-direction:column}
+#search{margin:10px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--bg);color:var(--text);outline:none;width:calc(100% - 20px);font:inherit;font-size:13px}
+#search:focus{border-color:var(--accent)}
+#tree{flex:1;overflow:auto;padding:2px 8px 16px}
+details{margin:1px 0}
+summary{cursor:pointer;padding:5px 8px;border-radius:6px;color:var(--muted);
+  font-weight:600;font-size:12.5px;user-select:none;text-transform:capitalize}
+summary:hover{background:var(--panel2);color:var(--text)}
+summary.sub{font-weight:500;font-size:12px;padding-left:14px}
+.file{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;
+  border:0;color:var(--text);padding:5px 8px 5px 28px;border-radius:6px;cursor:pointer;
+  font-size:13px;font-family:inherit}
+.file:hover{background:var(--panel2)}
+.file.active{background:#1d2c4d;color:#cfe0ff}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.snapshot{border:1.5px solid var(--muted)}
+.dot.disk{background:var(--green)}
+.file.dirty .name::after{content:" ●";color:var(--orange)}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#toolbar{display:flex;align-items:center;gap:10px;padding:8px 14px;
+  border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+#filepath{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--accent2);
+  max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);
+  color:var(--muted);white-space:nowrap}
+.chip.live{color:var(--green);border-color:#2c5a3d}
+.chip.dirty{color:var(--orange);border-color:#6b5327}
+#dims{color:var(--muted);font-size:12px;white-space:nowrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel2);color:var(--muted);padding:6px 12px;
+  cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:#24345c;color:#dce7ff}
+#gridWrap{flex:1;overflow:auto;min-height:0}
+#gridWrap.off{display:none}
+#cardsWrap{flex:1;overflow:auto;min-height:0;display:none}
+#cardsWrap.on{display:block}
+#hint{padding:6px 14px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;background:var(--panel)}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  vertical-align:top;background:var(--panel);padding:0}
+thead th{position:sticky;top:0;z-index:4;background:#1b2334}
+.gutter{position:sticky;left:0;z-index:3;background:#141926;width:56px;min-width:56px;
+  text-align:center;color:var(--muted);font-size:11px}
+thead .gutter{z-index:6}
+.row:hover td{background:#171d2b}
+.row:hover .gutter{background:#171d2b}
+.cellwrap{position:relative}
+td textarea,th textarea{display:block;width:100%;border:0;background:transparent;color:var(--text);
+  font:inherit;font-size:13px;padding:8px 10px;resize:none;outline:none;overflow:hidden;min-height:37px}
+th textarea{font-weight:600;color:#a8c4ff}
+td textarea:focus,th textarea:focus{background:#182741;box-shadow:inset 0 0 0 2px var(--accent)}
+.tools{position:absolute;top:3px;right:3px;display:none;gap:2px;z-index:7}
+th:hover .tools{display:flex}
+.gwrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:37px;height:100%}
+.gtools{position:absolute;left:1px;top:50%;transform:translateY(-50%);display:none;gap:1px;z-index:7}
+.row:hover .gtools{display:flex}
+.row:hover .rn{visibility:hidden}
+.tbtn{width:20px;height:20px;line-height:1;font-size:11px;padding:0;
+  border:1px solid var(--line);border-radius:4px;background:#232b3d;color:#aeb6c8;cursor:pointer}
+.tbtn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.addfirst button{width:100%;padding:14px;background:none;border:0;color:var(--muted);
+  cursor:pointer;font:inherit;font-size:13px}
+.addfirst button:hover{color:var(--accent2);background:var(--panel)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card>header{display:flex;align-items:center;gap:8px;padding:9px 12px;
+  background:var(--panel2);border-bottom:1px solid var(--line)}
+.card .cid{font-size:11px;color:var(--muted)}
+.card .ctitle{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field{display:flex;gap:10px;padding:6px 12px}
+.field label{flex:0 0 112px;color:var(--muted);font-size:12px;padding-top:7px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field textarea{flex:1;border:1px solid transparent;background:var(--bg);border-radius:6px;
+  color:var(--text);font:inherit;font-size:13px;padding:6px 8px;resize:none;outline:none;
+  overflow:hidden;min-height:32px}
+.field textarea:focus{border-color:var(--accent)}
+.empty{color:var(--muted);padding:48px 20px;text-align:center}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:#20293a;border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 6px 20px #0008;max-width:400px}
+.toast.ok{border-left-color:var(--green)}
+.toast.err{border-left-color:var(--red)}
+.toast.warn{border-left-color:var(--orange)}
+.toast.out{opacity:0;transform:translateY(6px);transition:.3s}
+</style>
+</head>
+<body>
+<header>
+  <h1>Polygon · Documentation CSV Editor</h1>
+  <span class="sub">select a CSV, edit components, add rows &amp; columns</span>
+  <span class="spacer"></span>
+  <button class="btn" id="loadInputBtn" title="Pick CSV files with the browser file picker (works in every browser; saving downloads edited copies)">Load files…</button>
+  <button class="btn primary" id="openFsBtn" title="Open the documentation folder once — then Save writes straight back to disk (Chrome / Edge)">Open folder — live save</button>
+</header>
+<div id="layout">
+  <aside>
+    <input id="search" type="search" placeholder="Filter files… (e.g. combat, SRD)" autocomplete="off">
+    <nav id="tree"></nav>
+  </aside>
+  <main>
+    <div id="toolbar">
+      <span id="filepath">—</span>
+      <span id="chip" class="chip"></span>
+      <span id="dims"></span>
+      <span class="spacer"></span>
+      <div class="seg">
+        <button id="btnTable" class="on" title="Spreadsheet view">Table</button>
+        <button id="btnCards" title="One card per component">Cards</button>
+      </div>
+      <button class="btn" id="btnRow" title="Append an empty row">＋ Row</button>
+      <button class="btn" id="btnCol" title="Append an empty column">＋ Column</button>
+      <button class="btn" id="reloadBtn" title="Re-read loaded files from disk">Reload</button>
+      <button class="btn" id="dlBtn" title="Download the edited file as CSV">Download</button>
+      <button class="btn primary" id="saveBtn" title="Ctrl+S — writes back to disk when a folder was opened, otherwise downloads">Save</button>
+    </div>
+    <div id="gridWrap"></div>
+    <div id="cardsWrap"></div>
+    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk</div>
+  </main>
+</div>
+<div id="toasts"></div>
+<input type="file" id="dirInput" webkitdirectory directory multiple hidden>
+<script>
+'use strict';
+const EMBEDDED = {"generated": "2026-12-09", "files": [{"path": "backend/anticheat/Anticheat-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/anticheat/Anticheat-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/anticheat/Anticheat-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/anticheat/Anticheat-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/anticheat/Anticheat-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/auth-security/Auth-Security-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/auth-security/Auth-Security-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/auth-security/Auth-Security-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/auth-security/Auth-Security-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/auth-security/Auth-Security-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/fragment-economy/Fragment-Economy-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/fragment-economy/Fragment-Economy-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/fragment-economy/Fragment-Economy-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/fragment-economy/Fragment-Economy-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/fragment-economy/Fragment-Economy-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/game-state/Game-State-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/game-state/Game-State-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/game-state/Game-State-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/game-state/Game-State-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/game-state/Game-State-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/upgrades/Backend-Upgrades-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/upgrades/Backend-Upgrades-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/upgrades/Backend-Upgrades-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/upgrades/Backend-Upgrades-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/upgrades/Backend-Upgrades-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "backend/user-management/User-Management-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "backend/user-management/User-Management-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "backend/user-management/User-Management-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "backend/user-management/User-Management-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "backend/user-management/User-Management-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/buffs/Buffs-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/buffs/Buffs-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/buffs/Buffs-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/buffs/Buffs-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/buffs/Buffs-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/combat/Combat-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/combat/Combat-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/combat/Combat-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/combat/Combat-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/combat/Combat-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/core-loop/Core-Loop-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/core-loop/Core-Loop-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/core-loop/Core-Loop-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/core-loop/Core-Loop-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/core-loop/Core-Loop-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/rendering/Rendering-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/rendering/Rendering-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/rendering/Rendering-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/rendering/Rendering-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/rendering/Rendering-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/ui/UI-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/ui/UI-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/ui/UI-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/ui/UI-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/ui/UI-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/upgrades/Frontend-Upgrades-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}, {"path": "frontend/waves/Waves-CODE.csv", "content": "FunctionName,FilePath,LineNumber,Purpose,LinkedDDD\n"}, {"path": "frontend/waves/Waves-DDD.csv", "content": "ComponentID,ComponentName,Description,SourceFile,LinkedSRD,LinkedSVTC\n"}, {"path": "frontend/waves/Waves-SRD.csv", "content": "RequirementID,Title,Description,LinkedDDD,LinkedSVTC\n"}, {"path": "frontend/waves/Waves-SVTC.csv", "content": "TestComponentID,TestObjective,Approach,LinkedDDD,LinkedSVTP\n"}, {"path": "frontend/waves/Waves-SVTP.csv", "content": "TestID,TestCase,Preconditions,Steps,ExpectedResult,LinkedSVTC\n"}]};
+
+const $ = s => document.querySelector(s);
+const gridWrap = $('#gridWrap'), cardsWrap = $('#cardsWrap'), treeEl = $('#tree'),
+      filepathEl = $('#filepath'), chipEl = $('#chip'), dimsEl = $('#dims'),
+      searchEl = $('#search'), dirInput = $('#dirInput'), toastsEl = $('#toasts');
+
+const S = { entries:new Map(), cur:null, grid:[['']], view:'table', undo:[], redo:[], dirMode:null };
+
+/* ---------- CSV core ---------- */
+function detectEol(t){ return t.includes('\r\n') ? '\r\n' : '\n'; }
+function parseCSV(text){
+  text = text.replace(/\r\n?/g, '\n');
+  if (text === '' || text === '\n') return [['']];
+  const rows = []; let row = [], cur = '', inQ = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (inQ){
+      if (ch === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ','){ row.push(cur); cur = ''; }
+      else if (ch === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+  }
+  if (cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows.length ? rows : [['']];
+}
+function serialize(rows, eol){
+  return rows.map(r => r.map(f => {
+    f = (f == null) ? '' : String(f);
+    return /[",\n\r]/.test(f) ? '"' + f.replace(/"/g, '""') + '"' : f;
+  }).join(',')).join(eol) + eol;
+}
+function norm(){
+  if (!S.grid.length) S.grid = [['']];
+  const w = Math.max(1, ...S.grid.map(r => r.length));
+  for (const r of S.grid) while (r.length < w) r.push('');
+  if (!S.grid[0].length) S.grid[0] = [''];
+}
+function colCount(){ return Math.max(1, ...S.grid.map(r => r.length)); }
+const base = p => p.split('/').pop();
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- File tree ---------- */
+function groupOf(path){
+  const p = path.split('/');
+  if (p.length >= 3) return { top:p[0], sub:p[1] };
+  if (p.length === 2) return { top:p[0], sub:'' };
+  return { top:'(files)', sub:'' };
+}
+function renderTree(){
+  const q = (searchEl.value || '').trim().toLowerCase();
+  const groups = new Map();
+  for (const path of S.entries.keys()){
+    if (q && !path.toLowerCase().includes(q)) continue;
+    const { top, sub } = groupOf(path);
+    if (!groups.has(top)) groups.set(top, new Map());
+    const gm = groups.get(top);
+    if (!gm.has(sub)) gm.set(sub, []);
+    gm.get(sub).push(path);
+  }
+  let html = '';
+  for (const [top, subs] of [...groups.entries()].sort()){
+    html += '<details open><summary>' + esc(top) + '</summary>';
+    for (const [sub, files] of [...subs.entries()].sort()){
+      if (sub) html += '<details open><summary class="sub">' + esc(sub) + '</summary>';
+      for (const f of files.slice().sort()){
+        const e = S.entries.get(f);
+        const cls = 'file' + (f === S.cur ? ' active' : '') + (e.dirty ? ' dirty' : '');
+        html += '<button class="' + cls + '" data-path="' + esc(f) + '" title="' + esc(f) + '">' +
+                '<span class="dot ' + e.mode + '"></span><span class="name">' + esc(base(f)) + '</span></button>';
+      }
+      if (sub) html += '</details>';
+    }
+    html += '</details>';
+  }
+  treeEl.innerHTML = html || '<div class="empty" style="padding:20px">No matches</div>';
+}
+treeEl.addEventListener('click', e => {
+  const b = e.target.closest('.file');
+  if (b) selectFile(b.dataset.path);
+});
+searchEl.addEventListener('input', renderTree);
+
+/* ---------- Editor state ---------- */
+function selectFile(path, force){
+  if (S.cur === path && !force) return;
+  if (!force && isDirty()){
+    if (!confirm('You have unsaved changes in ' + base(S.cur) + '.\nSwitch files and lose them?')) return;
+  }
+  S.cur = path;
+  const e = S.entries.get(path);
+  S.grid = parseCSV(e.content); norm();
+  S.undo = []; S.redo = [];
+  renderTree(); renderEditor();
+}
+function isDirty(){ const e = S.entries.get(S.cur); return !!(e && e.dirty); }
+function markDirty(){
+  const e = S.entries.get(S.cur); if (!e) return;
+  e.dirty = true;
+  const b = treeEl.querySelector('.file.active'); if (b) b.classList.add('dirty');
+  updateChip();
+}
+function updateChip(){
+  const e = S.entries.get(S.cur);
+  if (!e){ chipEl.textContent = ''; dimsEl.textContent = ''; return; }
+  let t = e.mode === 'disk' ? 'live from disk' : 'embedded snapshot';
+  if (e.dirty) t += ' · unsaved';
+  chipEl.textContent = t;
+  chipEl.className = 'chip' + (e.mode === 'disk' ? ' live' : '') + (e.dirty ? ' dirty' : '');
+  document.title = (e.dirty ? '● ' : '') + 'csv-editor — Polygon documentation';
+  dimsEl.textContent = S.grid.length + ' rows × ' + colCount() + ' cols' +
+    (S.grid.length > 1 ? ' · ' + (S.grid.length - 1) + ' components' : '');
+}
+
+/* ---------- Rendering ---------- */
+function renderEditor(){
+  filepathEl.textContent = S.cur || '—';
+  $('#btnTable').classList.toggle('on', S.view === 'table');
+  $('#btnCards').classList.toggle('on', S.view === 'cards');
+  if (S.view === 'table'){
+    gridWrap.classList.remove('off'); cardsWrap.classList.remove('on');
+    renderTable();
+  } else {
+    gridWrap.classList.add('off'); cardsWrap.classList.add('on');
+    renderCards();
+  }
+  updateChip();
+}
+function grow(t){ t.style.height = 'auto'; t.style.height = Math.max(37, Math.min(t.scrollHeight + 2, 260)) + 'px'; }
+
+function renderTable(){
+  norm();
+  const cols = colCount();
+  let h = '<table><colgroup><col style="width:56px">';
+  for (let c = 0; c < cols; c++) h += '<col style="width:190px">';
+  h += '</colgroup><thead><tr><th class="gutter">#</th>';
+  for (let c = 0; c < cols; c++){
+    h += '<th><div class="cellwrap">' +
+      '<textarea data-r="0" data-c="' + c + '" rows="1" spellcheck="false" title="Column name — click to edit">' + esc(S.grid[0][c] || '') + '</textarea>' +
+      '<div class="tools">' +
+      '<button class="tbtn" data-act="colL" data-c="' + c + '" title="Insert column to the left">+‹</button>' +
+      '<button class="tbtn" data-act="colR" data-c="' + c + '" title="Insert column to the right">+›</button>' +
+      '<button class="tbtn" data-act="colX" data-c="' + c + '" title="Delete column">✕</button>' +
+      '</div></div></th>';
+  }
+  h += '</tr></thead><tbody>';
+  for (let r = 1; r < S.grid.length; r++){
+    h += '<tr class="row"><td class="gutter"><div class="gwrap"><span class="rn">' + r + '</span>' +
+      '<div class="gtools">' +
+      '<button class="tbtn" data-act="rowU" data-r="' + r + '" title="Move up">↑</button>' +
+      '<button class="tbtn" data-act="rowD" data-r="' + r + '" title="Move down">↓</button>' +
+      '<button class="tbtn" data-act="rowAdd" data-r="' + r + '" title="Insert row below">＋</button>' +
+      '<button class="tbtn" data-act="rowX" data-r="' + r + '" title="Delete row">✕</button>' +
+      '</div></div></td>';
+    for (let c = 0; c < cols; c++){
+      h += '<td><div class="cellwrap"><textarea data-r="' + r + '" data-c="' + c + '" rows="1" spellcheck="false">' + esc(S.grid[r][c] || '') + '</textarea></div></td>';
+    }
+    h += '</tr>';
+  }
+  if (S.grid.length <= 1){
+    h += '<tr class="addfirst"><td colspan="' + (cols + 1) + '"><button data-act="rowAddEnd">＋ Add first component row</button></td></tr>';
+  }
+  h += '</tbody></table>';
+  gridWrap.innerHTML = h;
+  gridWrap.querySelectorAll('textarea').forEach(grow);
+}
+
+function renderCards(){
+  norm();
+  if (S.grid.length <= 1){
+    cardsWrap.innerHTML = '<div class="empty">No components yet.<br><br>' +
+      '<button class="btn primary" id="cardAdd">＋ Add first component</button></div>';
+    $('#cardAdd').onclick = addCard;
+    return;
+  }
+  const hdr = S.grid[0];
+  let h = '<div class="cards">';
+  for (let r = 1; r < S.grid.length; r++){
+    const title = (S.grid[r][0] || '').trim() || ('Row ' + r);
+    h += '<div class="card"><header><span class="cid">#' + r + '</span>' +
+      '<span class="ctitle" title="' + esc(title) + '">' + esc(title) + '</span>' +
+      '<button class="tbtn" data-act="cardX" data-r="' + r + '" title="Delete component">✕</button></header><div class="fields">';
+    for (let c = 0; c < hdr.length; c++){
+      const label = (hdr[c] || '').trim() || ('Column ' + (c + 1));
+      h += '<div class="field"><label title="' + esc(label) + '">' + esc(label) + '</label>' +
+        '<textarea data-r="' + r + '" data-c="' + c + '" rows="1" spellcheck="false">' + esc(S.grid[r][c] || '') + '</textarea></div>';
+    }
+    h += '</div></div>';
+  }
+  h += '</div><div style="padding:0 16px 16px"><button class="btn" id="cardAdd">＋ Add component</button></div>';
+  cardsWrap.innerHTML = h;
+  $('#cardAdd').onclick = addCard;
+  cardsWrap.querySelectorAll('textarea').forEach(grow);
+}
+function addCard(){ pushHistory(); S.grid.push(new Array(colCount()).fill('')); markDirty(); renderEditor(); }
+
+/* ---------- Editing ---------- */
+function cellInput(e){
+  const t = e.target;
+  if (!t || t.tagName !== 'TEXTAREA') return;
+  const r = +t.dataset.r, c = +t.dataset.c;
+  if (S.grid[r]) S.grid[r][c] = t.value;
+  grow(t); markDirty();
+}
+gridWrap.addEventListener('input', cellInput);
+cardsWrap.addEventListener('input', cellInput);
+
+gridWrap.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  const r = b.dataset.r !== undefined ? +b.dataset.r : NaN;
+  const c = b.dataset.c !== undefined ? +b.dataset.c : NaN;
+  switch (act){
+    case 'colL': pushHistory(); norm(); S.grid.forEach(row => row.splice(c, 0, '')); afterStruct(); break;
+    case 'colR': pushHistory(); norm(); S.grid.forEach(row => row.splice(c + 1, 0, '')); afterStruct(); break;
+    case 'colX':
+      if (colCount() <= 1){ toast('Cannot delete the last column', 'warn'); break; }
+      pushHistory(); S.grid.forEach(row => row.splice(c, 1)); afterStruct(); break;
+    case 'rowAdd': pushHistory(); S.grid.splice(r + 1, 0, new Array(colCount()).fill('')); afterStruct(); break;
+    case 'rowAddEnd': pushHistory(); S.grid.push(new Array(colCount()).fill('')); afterStruct(); break;
+    case 'rowX': pushHistory(); S.grid.splice(r, 1); afterStruct(); break;
+    case 'rowU': if (r <= 1) break; pushHistory(); var t1 = S.grid[r-1]; S.grid[r-1] = S.grid[r]; S.grid[r] = t1; afterStruct(); break;
+    case 'rowD': if (r >= S.grid.length - 1) break; pushHistory(); var t2 = S.grid[r+1]; S.grid[r+1] = S.grid[r]; S.grid[r] = t2; afterStruct(); break;
+  }
+});
+cardsWrap.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act="cardX"]');
+  if (!b) return;
+  pushHistory(); S.grid.splice(+b.dataset.r, 1); markDirty(); renderEditor();
+});
+function afterStruct(){ markDirty(); renderEditor(); }
+
+gridWrap.addEventListener('keydown', e => {
+  if (!e.altKey) return;
+  const t = e.target;
+  if (!t || t.tagName !== 'TEXTAREA') return;
+  let r = +t.dataset.r, c = +t.dataset.c;
+  if (e.key === 'ArrowDown') r++;
+  else if (e.key === 'ArrowUp') r--;
+  else if (e.key === 'ArrowRight') c++;
+  else if (e.key === 'ArrowLeft') c--;
+  else return;
+  if (r < 0 || r >= S.grid.length || c < 0 || c >= colCount()) return;
+  e.preventDefault();
+  const nt = gridWrap.querySelector('textarea[data-r="' + r + '"][data-c="' + c + '"]');
+  if (nt){ nt.focus(); const L = nt.value.length; nt.setSelectionRange(L, L); }
+});
+
+/* ---------- Undo / redo ---------- */
+function pushHistory(){
+  S.undo.push(JSON.stringify(S.grid));
+  if (S.undo.length > 100) S.undo.shift();
+  S.redo = [];
+}
+function undo(){
+  if (!S.undo.length){ toast('Nothing to undo'); return; }
+  S.redo.push(JSON.stringify(S.grid));
+  S.grid = JSON.parse(S.undo.pop());
+  markDirty(); renderEditor();
+}
+function redo(){
+  if (!S.redo.length){ toast('Nothing to redo'); return; }
+  S.undo.push(JSON.stringify(S.grid));
+  S.grid = JSON.parse(S.redo.pop());
+  markDirty(); renderEditor();
+}
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); saveCurrent(); return; }
+  const tag = document.activeElement ? document.activeElement.tagName : '';
+  const typing = tag === 'TEXTAREA' || tag === 'INPUT';
+  if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey && !typing){ e.preventDefault(); undo(); }
+  else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) && !typing){ e.preventDefault(); redo(); }
+});
+
+/* ---------- Save / load ---------- */
+async function saveCurrent(){
+  if (!S.cur) return;
+  const e = S.entries.get(S.cur);
+  const text = serialize(S.grid, e.eol);
+  if (e.handle){
+    try{
+      const w = await e.handle.createWritable();
+      await w.write(text);
+      await w.close();
+      e.content = text; e.dirty = false;
+      renderTree(); updateChip();
+      toast('Saved ' + base(e.path) + ' to disk', 'ok');
+    }catch(err){
+      toast('Save failed: ' + ((err && err.message) || err), 'err');
+    }
+  } else {
+    download(base(e.path), text);
+    e.content = text; e.dirty = false;
+    renderTree(); updateChip();
+    toast('Downloaded an edited copy — this page cannot write to disk directly. Replace the original file with it to persist changes.', 'warn');
+  }
+}
+function download(name, text){
+  const b = new Blob([text], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function reloadDisk(){
+  let n = 0;
+  for (const e of S.entries.values()){
+    try{
+      if (e.handle){ e.content = await (await e.handle.getFile()).text(); e.dirty = false; n++; }
+      else if (e.fileObj){ e.content = await e.fileObj.text(); e.dirty = false; n++; }
+    }catch(err){ /* ignore */ }
+  }
+  if (!n){ toast('No live files loaded yet — use "Open folder" or "Load files…"', 'warn'); return; }
+  const keep = S.entries.has(S.cur) ? S.cur : [...S.entries.keys()][0];
+  S.cur = null;
+  selectFile(keep, true);
+  toast('Reloaded ' + n + ' file' + (n > 1 ? 's' : '') + ' from disk', 'ok');
+}
+
+async function openFolderFs(){
+  if (!window.showDirectoryPicker){
+    toast('This browser has no direct folder access — using the file picker instead.', 'warn');
+    dirInput.click();
+    return;
+  }
+  let dir;
+  try{
+    dir = await showDirectoryPicker({ id:'polygon-documentation', mode:'readwrite' });
+  }catch(err){
+    if (err && err.name === 'AbortError') return;
+    toast('Folder access failed: ' + ((err && err.message) || err), 'err');
+    return;
+  }
+  const found = new Map();
+  try{ await walkDir(dir, '', found); }
+  catch(err){ toast('Could not read folder: ' + ((err && err.message) || err), 'err'); return; }
+  const keys = [...found.keys()];
+  if (keys.length && keys.every(k => k.startsWith('documentation/'))){
+    const remapped = new Map();
+    for (const [k, v] of found) remapped.set(k.slice('documentation/'.length), v);
+    found.clear();
+    for (const [k, v] of remapped) found.set(k, v);
+  }
+  let n = 0;
+  for (const [rel, h] of found){
+    try{
+      const fh = await h.getFile();
+      const text = await fh.text();
+      S.entries.set(rel, { path:rel, name:base(rel), content:text, mode:'disk',
+        handle:h, fileObj:null, dirty:false, eol:detectEol(text) });
+      n++;
+    }catch(err){ /* skip unreadable file */ }
+  }
+  S.dirMode = 'fs';
+  if (!n){ toast('No CSV files found in that folder', 'warn'); return; }
+  const keep = S.entries.has(S.cur) ? S.cur : [...S.entries.keys()][0];
+  S.cur = null;
+  selectFile(keep, true);
+  toast('Loaded ' + n + ' CSV files — Save now writes straight back to disk.', 'ok');
+}
+async function walkDir(handle, prefix, out){
+  for await (const [name, h] of handle.entries()){
+    if (h.kind === 'file'){
+      if (name.toLowerCase().endsWith('.csv')) out.set(prefix + name, h);
+    } else if (h.kind === 'directory'){
+      await walkDir(h, prefix + name + '/', out);
+    }
+  }
+}
+
+dirInput.addEventListener('change', async e => {
+  const files = [...e.target.files].filter(f => f.name.toLowerCase().endsWith('.csv'));
+  dirInput.value = '';
+  if (!files.length) return;
+  let n = 0;
+  for (const f of files){
+    let rel = f.webkitRelativePath || f.name;
+    const parts = rel.split('/');
+    if (parts.length > 1) parts.shift();
+    rel = parts.join('/');
+    try{
+      const text = await f.text();
+      S.entries.set(rel, { path:rel, name:f.name, content:text, mode:'disk',
+        handle:null, fileObj:f, dirty:false, eol:detectEol(text) });
+      n++;
+    }catch(err){ /* skip unreadable file */ }
+  }
+  S.dirMode = 'input';
+  const keep = S.entries.has(S.cur) ? S.cur : [...S.entries.keys()][0];
+  S.cur = null;
+  selectFile(keep, true);
+  toast('Loaded ' + n + ' CSV files. Saving downloads edited copies (no direct disk write in this mode).', 'ok');
+});
+
+/* ---------- Toolbar wiring ---------- */
+$('#btnRow').onclick = () => { pushHistory(); S.grid.push(new Array(colCount()).fill('')); markDirty(); renderEditor(); };
+$('#btnCol').onclick = () => { pushHistory(); norm(); S.grid.forEach(r => r.push('')); markDirty(); renderEditor(); };
+$('#btnTable').onclick = () => { S.view = 'table'; renderEditor(); };
+$('#btnCards').onclick = () => { S.view = 'cards'; renderEditor(); };
+$('#saveBtn').onclick = saveCurrent;
+$('#dlBtn').onclick = () => {
+  const e = S.entries.get(S.cur);
+  if (e) download(base(e.path), serialize(S.grid, e.eol));
+};
+$('#reloadBtn').onclick = reloadDisk;
+$('#openFsBtn').onclick = openFolderFs;
+$('#loadInputBtn').onclick = () => dirInput.click();
+
+window.addEventListener('beforeunload', e => {
+  for (const x of S.entries.values()){
+    if (x.dirty){ e.preventDefault(); e.returnValue = ''; return; }
+  }
+});
+
+/* ---------- Toasts ---------- */
+function toast(msg, type){
+  const d = document.createElement('div');
+  d.className = 'toast' + (type ? ' ' + type : '');
+  d.textContent = msg;
+  toastsEl.appendChild(d);
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 350); }, 4200);
+}
+
+/* ---------- Init ---------- */
+(function init(){
+  for (const f of (EMBEDDED && EMBEDDED.files) || []){
+    S.entries.set(f.path, { path:f.path, name:base(f.path), content:f.content,
+      mode:'snapshot', handle:null, fileObj:null, dirty:false, eol:detectEol(f.content) });
+  }
+  renderTree();
+  const first = [...S.entries.keys()][0];
+  if (first){ S.cur = null; selectFile(first, true); }
+})();
+</script>
+</body>
+</html>
