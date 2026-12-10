@@ -10,8 +10,16 @@ interface UpdateNote {
 // Add new updates at the top of this array
 const UPDATE_NOTES: UpdateNote[] = [
   {
+    version: 'v0.3.2',
+    date: '',
+    title: '',
+    changes: [
+      'Fixed analytics for free upgrades.',
+    ]
+  },
+  {
     version: 'v0.3.1',
-    date: '2026-10-xx',
+    date: '2026-11-30',
     title: 'Quality of Life and Progression Improvements',
     changes: [
       'Added an intermission phase in between waves',
