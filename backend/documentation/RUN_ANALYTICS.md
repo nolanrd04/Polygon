@@ -40,7 +40,8 @@ POST /api/waves/reroll
           $push {offers_rolled: {upgrades, wallet_at_roll, prices}}
 
 POST /api/waves/bundle-pickup            // pre-existing; relevant because grants land in
-  → token.bundle_upgrades                // upgrades_obtained_free, never in pick rates
+  → mid-wave: token.bundle_upgrades      // upgrades_obtained_free, never in pick rates
+  → between waves: save.upgrade_history (no cost_paid)   // same field, same rule
 
 POST /api/waves/complete
   → WaveService.complete_wave()          // full anti-cheat validation, unchanged
@@ -114,8 +115,8 @@ Abandoned runs keep their snapshots and **count in analysis by default** (restar
 | `enemy_total_health_spawned` | `calculate_expected_health_spawned()` at write time — see below |
 | `enemy_health_multiplier` | `Difficulty.get_health_multiplier(wave_number - 1)` at write time — the per-unit enemy health curve (`exp(wave/8)` on Normal) alone, independent of enemy count/composition. `enemy_total_health_spawned` conflates the curve with how many enemies spawn and which (bigger) types unlock at higher waves, which dominates its growth — compare player damage output against this instead to isolate "is my damage stat outscaling the official per-enemy curve" from "is it outscaling total wave pressure" |
 | `fragments_earned`, `fragments_bonus` | Server-credited per tier: the planned kills reported and validated, plus the plan's wave bonus. A death submission pays its planned kills but never the bonus, so `fragments_bonus` is 0 on a death wave |
-| `fragments_spent`, `fragments_auto_converted`, `upgrades_purchased` | `existing_save.upgrade_history` filtered by `wave_number == this wave` — exact because the save is read *before* this completion appends anything (this wave's shop buys are already there from `select_upgrade`; this wave's free grants are not yet; prior waves' entries carry prior wave numbers) |
-| `upgrades_obtained_free` | The `newly_recorded` bundle + milestone list `_save_game_state` already builds |
+| `fragments_spent`, `fragments_auto_converted`, `upgrades_purchased` | `existing_save.upgrade_history` filtered by `wave_number == this wave` **and** `cost_paid` set. The save is read *before* this completion appends anything, so this wave's entries are only shop buys (from `select_upgrade`) and between-waves pickups; prior waves' entries carry prior wave numbers |
+| `upgrades_obtained_free` | This wave's history entries with no `cost_paid` (between-waves bundle pickups, saved at pickup) plus the `newly_recorded` mid-wave bundle + milestone list `_save_game_state` builds. Starting upgrades are never in the history, so they're in neither list |
 | `rerolls`, `reroll_commons_spent`, `upgrade_offers` | Copied off the wave's own token (`offers_rolled`), affordability resolved during the copy |
 | `flag_count`, `highest_flag_severity` | This submission's anti-cheat flags (same severity ordering as `_flag_wave`) |
 | `game_version` | The `GAME_VERSION` constant live at write time |
@@ -139,7 +140,7 @@ Shop timing note: "wave N's" offers/purchases are the shop shown *after completi
 
 ## Version Awareness
 
-`GAME_VERSION` (module constant in `app/models/game_run.py`) must be **bumped manually** whenever a balance-relevant change ships (difficulty curves, enemy stats, upgrade values/costs, economy). It's a code constant, not env config — it changes atomically with the balance data it tracks, in version control.
+`GAME_VERSION` (`app/models/game_run.py`) comes from `settings.game_version`, which reads `backend/version.json`. That file must be **bumped manually** whenever a balance-relevant change ships (difficulty curves, enemy stats, upgrade values/costs, economy), so it changes in version control along with the balance data it tracks. A `GAME_VERSION` env var overrides it for one-off builds.
 
 It's stamped at **two levels**: once on the `GameRun` at creation, and independently on **every `WaveSnapshot`** at write time. They differ only when a run straddles a deploy that bumped the version mid-run — then each wave carries the version actually live when it was played. Snapshot-based reports (`metric`, `pick-rate`) filter `--game-version` against the snapshot's own stamp (falling back to the run's for pre-stamp data); the run-based `survival` report filters at the run level, since alive-at-wave-X is a whole-run property.
 
@@ -220,9 +221,9 @@ Matches the `upgrade_history` append-only pattern, and playtesting volume doesn'
 ## Known Issues / Follow-up Work
 
 - **`death_cause` is always `None`.** Nothing records what killed the player (a death is just `is_death=True`). The field exists so no migration is needed once a proper death system ships (frontend death submission would gain a `killed_by`). `ended_at`/`final_wave` are not blocked — they mirror `DeathFrozenState`.
-- **`GAME_VERSION` bump is a manual obligation.** Forgetting it on a balance patch blends incompatible runs under one version tag. Per-wave stamping means even a mid-run bump lands each wave correctly; the bump itself is the only thing that can't be automated away.
+- **The `version.json` bump is a manual obligation.** Forgetting it on a balance patch blends incompatible runs under one version tag. Per-wave stamping means even a mid-run bump lands each wave correctly; the bump itself is the only thing that can't be automated away.
 - **Pre-fragment runs have points, not fragments.** Their `points_*` fields are filled and the `fragments_*` ones are empty (0 in the metrics). Economy trends don't compare across that change; filter by `game_version`.
-- **`upgrades_obtained_free` undercounts intermission pickups.** It reads the token's `bundle_upgrades`, and between-waves pickups are saved to the save instead (see `collect_upgrade_bundle`). The build and upgrade history are right; only the "Free upgrades" metric is low.
+- **Before 0.3.2, between-waves bundle pickups are counted as purchases.** Those snapshots list them in `upgrades_purchased` and not in `upgrades_obtained_free`, so "Free upgrades" reads low and "Shop upgrades bought" and pick rates read high. The snapshots can't be repaired; filter by `game_version`. A wave bought under a server without `cost_paid` and completed on 0.3.2 would show those buys as free.
 - **Pre-history dev data is partial.** Runs recorded during the feature's own rollout (2026-08-11, all `0.1.0`) have final-offer-only or points-unknown offer history; their pick rates overcount. The `pick-rate` orphan-buys note flags this, and `--game-version` filtering ages it out naturally.
 - **Old wave tokens accumulate.** `wave_validation_tokens` has no TTL; unused tokens pile up harmlessly. A TTL index on `expires_at` would clean them (mirror the `revoked_tokens` pattern).
 - **Per-wave-per-upgrade pick-rate slices are thin** until run count grows — trust the overall view first.

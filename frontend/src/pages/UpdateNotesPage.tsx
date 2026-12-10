@@ -12,9 +12,10 @@ const UPDATE_NOTES: UpdateNote[] = [
   {
     version: 'v0.3.2',
     date: '',
-    title: '',
+    title: 'QoL and bug fixes',
     changes: [
       'Fixed analytics for free upgrades.',
+      'Added an auto-fire setting.',
     ]
   },
   {
@@ -29,7 +30,6 @@ const UPDATE_NOTES: UpdateNote[] = [
       'Performance boosts for mobile devices.',
       'More obscurity in account creation.',
       'Fonts handled locally rather than from Google API.',
-      'Added an auto-fire setting.',
     ]
   },
   {
