@@ -29,6 +29,7 @@ const UPDATE_NOTES: UpdateNote[] = [
       'Performance boosts for mobile devices.',
       'More obscurity in account creation.',
       'Fonts handled locally rather than from Google API.',
+      'Added an auto-fire setting.',
     ]
   },
   {
