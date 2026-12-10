@@ -14,6 +14,7 @@ import { Projectile } from '../entities/projectiles/Projectile'
 import { Particle } from '../entities/particles/Particle'
 import { UpgradeSystem } from '../systems/upgrades'
 import { TextureGenerator } from '../utils/TextureGenerator'
+import { bindRenderResolution, getRenderScale, screenSize } from '../core/RenderResolution'
 import { waveValidation } from '../services/WaveValidation'
 import { SaveManager } from '../services/SaveManager'
 import { getDefaultVolume, pauseBackgroundMusic, resumeBackgroundMusic, preloadAllAudio } from '../core/AudioRegistry'
@@ -141,6 +142,13 @@ export class MainScene extends Phaser.Scene {
     // Desktop stays at exactly 1.0; mobile pulls back so a phone sees a useful
     // slice of the world instead of the ~390px-wide keyhole a portrait viewport
     // gives at zoom 1. See resolveCameraZoom() for the policy and its ceiling.
+    // Render at the screen's pixel density (before the other resize listeners)
+    const resolution = bindRenderResolution(this.scale)
+    EventBus.on('render-quality-changed', resolution.apply)
+    this.events.once('shutdown', () => {
+      EventBus.off('render-quality-changed', resolution.apply)
+      resolution.unbind()
+    })
     this.applyCameraZoom()
     this.scale.on('resize', this.applyCameraZoom, this)
 
@@ -423,14 +431,14 @@ export class MainScene extends Phaser.Scene {
       this.pendingBundleBuffs = []
 
       // Display death message, 20px in from the real bottom-left of the viewport.
-      // `this.scale.height`, not GAME_HEIGHT: under Scale.RESIZE the canvas is the
-      // device viewport, so the old 720 constant floated the text mid-screen on
-      // any phone taller than that.
+      // The viewport height, not GAME_HEIGHT: the canvas follows the device, so
+      // the old 720 constant floated the text mid-screen on taller phones.
       const deathText = this.add.text(
         20,
-        this.scale.height - 20,
+        screenSize(this.scale).height - 20,
         'YOU DIED\nHealth reached 0',
         {
+          resolution: getRenderScale(),
           fontSize: '24px',
           color: '#ffffff',
           align: 'left',
@@ -706,7 +714,8 @@ export class MainScene extends Phaser.Scene {
   }
 
   private applyCameraZoom(): void {
-    this.cameras.main.setZoom(resolveCameraZoom(this.scale.width, this.scale.height))
+    const { width, height } = screenSize(this.scale)
+    this.cameras.main.setZoom(resolveCameraZoom(width, height) * getRenderScale())
 
     this.screenUI?.sync()
     this.touchControls?.syncToCamera()
@@ -1005,6 +1014,7 @@ export class MainScene extends Phaser.Scene {
       if (curse) color = '#ff0000'
 
       const text = this.add.text(x, y, upgradeName, {
+        resolution: getRenderScale(),
         fontFamily: 'Orbitron',
         fontSize: '17px',
         color,

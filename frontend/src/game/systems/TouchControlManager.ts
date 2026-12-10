@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import { EventBus } from '../core/EventBus'
 import { IS_MOBILE } from '../core/Device'
+import { screenSize } from '../core/RenderResolution'
 import { TOUCH_LAYOUT } from '../core/TouchLayout'
 import { ScreenSpaceLayer } from '../utils/ScreenSpaceLayer'
 
@@ -88,8 +89,8 @@ export class TouchControlManager {
     this.scene.scale.on('resize', this.resizeCallback)
   }
 
-  private get W(): number { return this.scene.scale.width }
-  private get H(): number { return this.scene.scale.height }
+  private get W(): number { return screenSize(this.scene.scale).width }
+  private get H(): number { return screenSize(this.scene.scale).height }
 
   private joystickPositions() {
     const tall = this.H > 500
@@ -444,7 +445,7 @@ class VirtualJoystick {
     this.canvas.addEventListener('touchcancel', this.onTouchEnd, { passive: true })
   }
 
-  // Convert a DOM clientX/Y to screen-pixel game coordinates.
+  // Convert a DOM clientX/Y to screen-pixel (CSS) coordinates.
   // Uses canvas.getBoundingClientRect() directly, so it survives CSS scaling and
   // DPR differences. It carries no camera terms, which is exactly why the circles
   // have to live on a ScreenSpaceLayer: that layer is what guarantees a control
@@ -452,8 +453,9 @@ class VirtualJoystick {
   // camera zooms out, keeping this coordinate space and the visuals in agreement.
   private clientToGame(clientX: number, clientY: number): { x: number; y: number } {
     const rect = this.canvas.getBoundingClientRect()
-    const scaleX = this.scene.scale.width / rect.width
-    const scaleY = this.scene.scale.height / rect.height
+    const screen = screenSize(this.scene.scale)
+    const scaleX = screen.width / rect.width
+    const scaleY = screen.height / rect.height
     return {
       x: (clientX - rect.left) * scaleX,
       y: (clientY - rect.top) * scaleY,

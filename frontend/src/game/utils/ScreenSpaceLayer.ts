@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { getRenderScale } from '../core/RenderResolution'
 
 /**
  * A container whose children are laid out in SCREEN pixels, immune to camera zoom.
@@ -24,8 +25,9 @@ import Phaser from 'phaser'
  *
  *     screen = c + zoom * (pos + s * l - c)
  *
- * Choosing `s = 1/zoom` and `pos = c * (1 - 1/zoom)` collapses that to
- * `screen = l`. Phaser walks the same parent-matrix chain when hit-testing
+ * Choosing `s = r/zoom` and `pos = c * (1 - 1/zoom)` collapses that to
+ * `screen = r * l`, where r is the canvas pixels per screen (CSS) pixel - so `l`
+ * is a position in screen pixels at any render quality. Phaser walks the same parent-matrix chain when hit-testing
  * interactive children, so pointer input follows the pixels for free.
  *
  * ORDERING
@@ -65,7 +67,7 @@ export class ScreenSpaceLayer {
     if (!camera || !camera.zoom) return
 
     const inverse = 1 / camera.zoom
-    this.container.setScale(inverse)
+    this.container.setScale(getRenderScale() * inverse)
     this.container.setPosition(
       (camera.width / 2) * (1 - inverse),
       (camera.height / 2) * (1 - inverse)

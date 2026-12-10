@@ -49,6 +49,7 @@ export interface GameEvents {
   'request-buff-state': void  // HUD polls; MainScene answers with the player's active buffs
   'buff-state-update': BuffSlotState[]
   'keybinds-changed': void  // Keybinds.ts wrote new bindings; MainScene rebinds keys
+  'render-quality-changed': void  // SettingsPanel; MainScene resizes the canvas
 }
 
 type EventCallback<T = void> = T extends void ? () => void : (data: T) => void

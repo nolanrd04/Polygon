@@ -6,6 +6,7 @@ import type { Player } from '../Player'
 import { BuffContainer } from '../../buffs/BuffContainer'
 import { BuffStats } from '../../buffs/BuffStats'
 import { TextureGenerator } from '../../utils/TextureGenerator'
+import { getRenderScale } from '../../core/RenderResolution'
 import { EventBus } from '../../core/EventBus'
 import { getDefaultVolume } from '../../core/AudioRegistry'
 import { Particle } from '../particles/Particle'
@@ -671,6 +672,7 @@ export abstract class Enemy implements BuffHost {
       const healthText = `${formatCompactNumber(this.health)}/${formatCompactNumber(this.maxHealth)}`
 
       this.healthText = scene.add.text(this.x - 20, this.y + this.radius + 10, healthText, {
+        resolution: getRenderScale(),
         fontSize: '12px',
         color: '#ffffff',
         align: 'center'
