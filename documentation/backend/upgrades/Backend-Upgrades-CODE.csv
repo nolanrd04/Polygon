@@ -1,1 +1,7 @@
-FunctionName,FilePath,LineNumber,Purpose,LinkedDDD
+FunctionName,FilePath,LineNumber,LinkedDDD
+get_upgrade,backend/app/core/upgrade_data.py,39,Backend-Upgrades-DDD.csv:BU-01
+get_roll_price,backend/app/core/upgrade_data.py,44,Backend-Upgrades-DDD.csv:BU-02
+roll_offer_discounts,backend/app/core/upgrade_data.py,55,Backend-Upgrades-DDD.csv:BU-03
+get_upgrades_by_rarity,backend/app/core/upgrade_data.py,68,Backend-Upgrades-DDD.csv:BU-04
+can_apply_upgrade,backend/app/core/upgrade_data.py,73,Backend-Upgrades-DDD.csv:BU-05
+validate_upgrade_list,backend/app/core/upgrade_data.py,148,Backend-Upgrades-DDD.csv:BU-06

@@ -1,1 +1,13 @@
-FunctionName,FilePath,LineNumber,Purpose,LinkedDDD
+FunctionName,FilePath,LineNumber,LinkedDDD
+get_current_user_profile,backend/app/api/users.py,9,User-Management-DDD.csv:UM-01
+UserService.get_user_by_id,backend/app/services/user_service.py,18,User-Management-DDD.csv:UM-02
+UserService.get_user_by_username,backend/app/services/user_service.py,28,User-Management-DDD.csv:UM-03
+UserService.update_player_stats,backend/app/services/user_service.py,42,User-Management-DDD.csv:UM-04
+delete_inactive_accounts,backend/app/services/account_cleanup_service.py,16,User-Management-DDD.csv:UM-05
+run_cleanup_forever,backend/app/services/account_cleanup_service.py,41,User-Management-DDD.csv:UM-06
+UserRepository.find_by_username,backend/app/repositories/user_repository.py,13,User-Management-DDD.csv:UM-07
+UserRepository.username_exists,backend/app/repositories/user_repository.py,17,User-Management-DDD.csv:UM-08
+UserRepository.create_indexes,backend/app/repositories/user_repository.py,21,User-Management-DDD.csv:UM-09
+User (model),backend/app/models/user.py,6,User-Management-DDD.csv:UM-10
+User.validate_username,backend/app/models/user.py,14,User-Management-DDD.csv:UM-11
+UserResponse (model),backend/app/models/user.py,29,User-Management-DDD.csv:UM-12

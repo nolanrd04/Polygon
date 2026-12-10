@@ -1,1 +1,39 @@
-FunctionName,FilePath,LineNumber,Purpose,LinkedDDD
+FunctionName,FilePath,LineNumber,LinkedDDD
+delete_save,backend/app/api/saves.py,31,Game-State-DDD.csv:GS-01
+validate_load_save,backend/app/api/saves.py,66,Game-State-DDD.csv:GS-02
+load_full_game,backend/app/api/saves.py,85,Game-State-DDD.csv:GS-03
+BaseRepository.create,backend/app/repositories/base.py,18,Game-State-DDD.csv:GS-04
+BaseRepository.find_by_id,backend/app/repositories/base.py,25,Game-State-DDD.csv:GS-05
+BaseRepository.find_one,backend/app/repositories/base.py,32,Game-State-DDD.csv:GS-06
+BaseRepository.find_many,backend/app/repositories/base.py,37,Game-State-DDD.csv:GS-07
+BaseRepository.update_by_id,backend/app/repositories/base.py,52,Game-State-DDD.csv:GS-08
+BaseRepository.delete_by_id,backend/app/repositories/base.py,67,Game-State-DDD.csv:GS-09
+BaseRepository.count,backend/app/repositories/base.py,74,Game-State-DDD.csv:GS-10
+BaseRepository.exists,backend/app/repositories/base.py,79,Game-State-DDD.csv:GS-11
+GameSaveRepository.find_by_user_id,backend/app/repositories/game_save_repository.py,16,Game-State-DDD.csv:GS-12
+GameSaveRepository.update_if_wallet_unchanged,backend/app/repositories/game_save_repository.py,22,Game-State-DDD.csv:GS-13
+GameSaveRepository.delete_by_user_id,backend/app/repositories/game_save_repository.py,46,Game-State-DDD.csv:GS-14
+GameSaveRepository.create_indexes,backend/app/repositories/game_save_repository.py,53,Game-State-DDD.csv:GS-15
+GameRunRepository.find_active_by_user_id,backend/app/repositories/game_run_repository.py,15,Game-State-DDD.csv:GS-16
+GameRunRepository.abandon_active_runs,backend/app/repositories/game_run_repository.py,31,Game-State-DDD.csv:GS-17
+GameRunRepository.append_wave_snapshot,backend/app/repositories/game_run_repository.py,46,Game-State-DDD.csv:GS-18
+GameRunRepository.finalize,backend/app/repositories/game_run_repository.py,55,Game-State-DDD.csv:GS-19
+GameRunRepository.create_indexes,backend/app/repositories/game_run_repository.py,74,Game-State-DDD.csv:GS-20
+PlayerStatsRepository.find_by_user_id,backend/app/repositories/player_stats_repository.py,14,Game-State-DDD.csv:GS-21
+PlayerStatsRepository.get_leaderboard,backend/app/repositories/player_stats_repository.py,20,Game-State-DDD.csv:GS-22
+PlayerStatsRepository.create_indexes,backend/app/repositories/player_stats_repository.py,28,Game-State-DDD.csv:GS-23
+OfferedUpgrade (model),backend/app/models/game_save.py,7,Game-State-DDD.csv:GS-24
+UpgradeEntry (model),backend/app/models/game_save.py,32,Game-State-DDD.csv:GS-25
+WavePlan (model),backend/app/models/game_save.py,47,Game-State-DDD.csv:GS-26
+DeathFrozenState (model),backend/app/models/game_save.py,61,Game-State-DDD.csv:GS-27
+GameSave (model),backend/app/models/game_save.py,71,Game-State-DDD.csv:GS-28
+GameSave.wallet,backend/app/models/game_save.py,108,Game-State-DDD.csv:GS-29
+GameSave.convert_offered_upgrades,backend/app/models/game_save.py,140,Game-State-DDD.csv:GS-30
+GameSave.can_continue,backend/app/models/game_save.py,180,Game-State-DDD.csv:GS-31
+OfferRoll (model),backend/app/models/game_run.py,32,Game-State-DDD.csv:GS-32
+WaveSnapshot (model),backend/app/models/game_run.py,48,Game-State-DDD.csv:GS-33
+GameRun (model),backend/app/models/game_run.py,146,Game-State-DDD.csv:GS-34
+PlayerStats (model),backend/app/models/player_stats.py,6,Game-State-DDD.csv:GS-35
+PyObjectId.validate,backend/app/models/base.py,14,Game-State-DDD.csv:GS-36
+BaseMongoModel.to_dict,backend/app/models/base.py,36,Game-State-DDD.csv:GS-37
+BaseMongoModel.from_mongo,backend/app/models/base.py,44,Game-State-DDD.csv:GS-38
