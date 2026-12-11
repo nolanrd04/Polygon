@@ -33,9 +33,9 @@ rollWaveBudget,frontend/src/game/systems/FragmentBudget.ts,218,Waves-DDD.csv:WV-
 distributeFragments,frontend/src/game/systems/FragmentBudget.ts,236,Waves-DDD.csv:WV-32
 rollStartingFragments,frontend/src/game/systems/FragmentBudget.ts,263,Waves-DDD.csv:WV-33
 awardPlayerKill,frontend/src/game/systems/KillRewards.ts,12,Waves-DDD.csv:WV-34
-FragmentPopups.constructor,frontend/src/game/systems/FragmentPopups.ts,39,Waves-DDD.csv:WV-35
-FragmentPopups.show,frontend/src/game/systems/FragmentPopups.ts,66,Waves-DDD.csv:WV-36
-FragmentPopups.destroy,frontend/src/game/systems/FragmentPopups.ts,106,Waves-DDD.csv:WV-37
+FragmentPopups.constructor,frontend/src/game/systems/FragmentPopups.ts,40,Waves-DDD.csv:WV-35
+FragmentPopups.show,frontend/src/game/systems/FragmentPopups.ts,67,Waves-DDD.csv:WV-36
+FragmentPopups.destroy,frontend/src/game/systems/FragmentPopups.ts,109,Waves-DDD.csv:WV-37
 NormalDifficulty.getEnemyCount,frontend/src/game/systems/difficulty/Normal.ts,313,Waves-DDD.csv:WV-38
 NormalDifficulty.getSpawnWeights,frontend/src/game/systems/difficulty/Normal.ts,322,Waves-DDD.csv:WV-39
 NormalDifficulty.getSpawnDelay,frontend/src/game/systems/difficulty/Normal.ts,326,Waves-DDD.csv:WV-40

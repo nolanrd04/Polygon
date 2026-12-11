@@ -26,9 +26,9 @@ TextureGenerator.getPolygonTextureKey,frontend/src/game/utils/TextureGenerator.t
 TextureGenerator.generateCommonTextures,frontend/src/game/utils/TextureGenerator.ts,490,Rendering-DDD.csv:RN-25
 TrailRenderer.renderTrail,frontend/src/game/utils/TrailRenderer.ts,39,Rendering-DDD.csv:RN-26
 TrailRenderer.addTrailSprite,frontend/src/game/utils/TrailRenderer.ts,130,Rendering-DDD.csv:RN-27
-ScreenSpaceLayer.constructor,frontend/src/game/utils/ScreenSpaceLayer.ts,47,Rendering-DDD.csv:RN-28
-ScreenSpaceLayer.sync,frontend/src/game/utils/ScreenSpaceLayer.ts,63,Rendering-DDD.csv:RN-29
-ScreenSpaceLayer.destroy,frontend/src/game/utils/ScreenSpaceLayer.ts,80,Rendering-DDD.csv:RN-30
+ScreenSpaceLayer.constructor,frontend/src/game/utils/ScreenSpaceLayer.ts,49,Rendering-DDD.csv:RN-28
+ScreenSpaceLayer.sync,frontend/src/game/utils/ScreenSpaceLayer.ts,65,Rendering-DDD.csv:RN-29
+ScreenSpaceLayer.destroy,frontend/src/game/utils/ScreenSpaceLayer.ts,82,Rendering-DDD.csv:RN-30
 Particle.Draw,frontend/src/game/entities/particles/Particle.ts,249,Rendering-DDD.csv:RN-31
 Particle.SetStreak,frontend/src/game/entities/particles/Particle.ts,309,Rendering-DDD.csv:RN-32
 Particle._fadeFactor,frontend/src/game/entities/particles/Particle.ts,323,Rendering-DDD.csv:RN-33
@@ -47,3 +47,6 @@ SparkParticle,frontend/src/game/entities/particles/BasicParticles.ts,25,Renderin
 SmokeParticle,frontend/src/game/entities/particles/BasicParticles.ts,51,Rendering-DDD.csv:RN-46
 ShardParticle,frontend/src/game/entities/particles/BasicParticles.ts,74,Rendering-DDD.csv:RN-47
 StreakParticle,frontend/src/game/entities/particles/BasicParticles.ts,102,Rendering-DDD.csv:RN-48
+getRenderScale,frontend/src/game/core/RenderResolution.ts,17,Rendering-DDD.csv:RN-49
+screenSize,frontend/src/game/core/RenderResolution.ts,22,Rendering-DDD.csv:RN-50
+bindRenderResolution,frontend/src/game/core/RenderResolution.ts,40,Rendering-DDD.csv:RN-51

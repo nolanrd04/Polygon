@@ -99,7 +99,7 @@ RN-26-4,,Applies rotations[i] to a sprite when a rotations array is supplied and
 RN-27-1,,"Spawns a single self-destroying sprite at (x, y) with defaults alpha 0.3, scale 1.0 * getDisplayScale(), and duration 200 ms, applies no scale decay, and returns the sprite for callers that want a handle.",,SRD-02-5
 RN-28-1,,"Creates the container at (0, 0), pins it with scrollFactor 0 so it ignores camera scroll, and sets the depth the whole layer group sits at.",,SRD-03-3
 RN-28-2,,"Registers a stored resize callback on scene.scale so the layer re-syncs whenever the viewport resizes, and performs the first sync immediately.",,SRD-03-2
-RN-29-1,,"Cancels the camera's zoom transform exactly: the container scale becomes 1 / zoom and its position becomes (camera.width / 2) * (1 - 1 / zoom), (camera.height / 2) * (1 - 1 / zoom), collapsing the camera matrix so a child at local offset l lands on screen pixel l at its authored size.",,SRD-03-1
+RN-29-1,,"Cancels the camera's zoom transform: the container scale becomes the render scale divided by zoom and its position becomes (camera.width / 2) * (1 - 1 / zoom), (camera.height / 2) * (1 - 1 / zoom), collapsing the camera matrix so a child at local offset l lands on screen pixel l at its authored size, at any graphics quality.",,SRD-03-1
 RN-29-2,,"Returns without changes when the main camera is missing or camera.zoom is zero, so the layer stays inert until a real zoom exists.",,SRD-03-4
 RN-30-1,,"Removes the stored resize listener from scene.scale and destroys the container, which takes its children with it.",,SRD-03-5
 RN-31-1,,"Pushes particle state onto its sprite every frame: position, rotation, and alpha multiplied by the fade factor; the tint is re-set only when the color actually changed, cached in _previousColor.",,SRD-11-3
@@ -136,3 +136,10 @@ RN-47-1,,"Defaults to a dart-shaped irregular triangle - angles [130, 100, 130],
 RN-47-2,,"OnSpawn randomizes rotation and spin ([-8, 8]) so shards tumble as debris.",,SRD-12-4
 RN-48-1,,"Defaults to an additive squashed ellipse (sides 2, ellipseRatio 0.25, radius 7) living 250 ms with a full fade-out, friction 0.2, and fast shrink at scaleVelocity -1.5.",,SRD-12-5
 RN-48-2,,"Overrides AI() to rotate the long axis to atan2(velocityY, velocityX) whenever the particle is moving, keeping the streak aligned with travel as drag bends the path.",,SRD-12-5
+RN-49,getRenderScale,,Rendering-CODE.csv:getRenderScale,SRD-13
+RN-49-1,,"Returns the current render scale - canvas pixels per screen (CSS) pixel. It starts at 1, bindRenderResolution sets it from the graphics-quality setting, and world-space text objects read it for their resolution style.",,SRD-13-4
+RN-50,screenSize,,Rendering-CODE.csv:screenSize,SRD-13
+RN-50-1,,"Returns the viewport size in CSS pixels by dividing the scale manager's canvas width and height by the render scale - the coordinate space touch-control geometry and camera-zoom resolution are authored in, so they are identical at every quality.",,SRD-13-3
+RN-51,bindRenderResolution,,Rendering-CODE.csv:bindRenderResolution,SRD-13
+RN-51-1,,"Replaces Phaser's RESIZE mode, which can only render at CSS pixel size: switches the scale manager to NONE mode, sizes the canvas to the CSS size times the resolved render scale, compensates with zoom, and keeps the CSS size in sync. Returns apply and unbind handles; apply re-reads the setting so a render-quality-changed event re-sizes a running game immediately, and unbind removes the resize listener.",,SRD-13-2
+RN-51-2,,"Resolves the render scale from the graphics-quality setting: auto means medium on mobile and high on desktop, and each level caps canvas pixels per screen pixel - low 1, medium 1.5, high 2 - at the device pixel ratio, never below 1.",,SRD-13-1

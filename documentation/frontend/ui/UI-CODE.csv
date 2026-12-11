@@ -7,7 +7,7 @@ LoginPage,frontend/src/pages/LoginPage.tsx,6,UI-DDD.csv:UI-05
 RegisterPage,frontend/src/pages/RegisterPage.tsx,6,UI-DDD.csv:UI-06
 AttackSelectPage,frontend/src/pages/AttackSelectPage.tsx,45,UI-DDD.csv:UI-07
 GamePage,frontend/src/pages/GamePage.tsx,23,UI-DDD.csv:UI-08
-UpdateNotesPage,frontend/src/pages/UpdateNotesPage.tsx,276,UI-DDD.csv:UI-09
+UpdateNotesPage,frontend/src/pages/UpdateNotesPage.tsx,285,UI-DDD.csv:UI-09
 AbilityCard,frontend/src/components/AbilityDisplay.tsx,59,UI-DDD.csv:UI-10
 AbilityPad,frontend/src/components/AbilityDisplay.tsx,118,UI-DDD.csv:UI-11
 abilityCeiling,frontend/src/components/AbilityDisplay.tsx,198,UI-DDD.csv:UI-12
@@ -38,7 +38,7 @@ resolveMode,frontend/src/components/PerfOverlay.tsx,95,UI-DDD.csv:UI-36
 perfOverlayBottom,frontend/src/components/PerfOverlay.tsx,122,UI-DDD.csv:UI-37
 PerfOverlay,frontend/src/components/PerfOverlay.tsx,133,UI-DDD.csv:UI-38
 SaveGameModal,frontend/src/components/SaveGameModal.tsx,8,UI-DDD.csv:UI-39
-SettingsPanel,frontend/src/components/SettingsPanel.tsx,35,UI-DDD.csv:UI-40
+SettingsPanel,frontend/src/components/SettingsPanel.tsx,40,UI-DDD.csv:UI-40
 TierPicker,frontend/src/components/UpgradeModal.tsx,89,UI-DDD.csv:UI-41
 ConvertPanel,frontend/src/components/UpgradeModal.tsx,119,UI-DDD.csv:UI-42
 UpgradeModal,frontend/src/components/UpgradeModal.tsx,219,UI-DDD.csv:UI-43
