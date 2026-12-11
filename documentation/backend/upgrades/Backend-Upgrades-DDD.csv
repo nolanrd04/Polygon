@@ -1,18 +1,18 @@
 ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
-BU-01,get_upgrade,,Backend-Upgrades-CODE.csv:get_upgrade,SRD-01
-BU-01-1,,Looks up a single upgrade definition by id in the loaded catalog and returns None for an id the catalog does not contain.,,SRD-01-1
-BU-02,get_roll_price,,Backend-Upgrades-CODE.csv:get_roll_price,SRD-02
-BU-02-1,,Prices an offered upgrade at the definition's own cost field (0 when absent) and returns it as its rarity tier plus a fragment amount; the purchase and reroll paths charge this server-derived price.,,SRD-02-1
-BU-02-2,,"When the offer is discounted, reduces the cost by the active difficulty roll_discount_percent and rounds up to whole fragments with math.ceil.",,SRD-02-2
-BU-03,roll_offer_discounts,,Backend-Upgrades-CODE.csv:roll_offer_discounts,SRD-02
-BU-03-1,,"Rolls one discount outcome per offered id: the first roll for an id (random.random() < difficulty.roll_discount_chance) is what the shared rolls dict stores, so a stackable offered twice in the same roll has both cards share one price.",,SRD-02-3
-BU-03-2,,"Returns copies of the offered definitions carrying the discounted flag, so the shared UPGRADES catalog entries are never mutated by rolling.",,SRD-02-4
-BU-04,get_upgrades_by_rarity,,Backend-Upgrades-CODE.csv:get_upgrades_by_rarity,SRD-01
-BU-04-1,,Returns every catalog entry whose rarity equals the given rarity string; an unknown rarity yields an empty list.,,SRD-01-2
-BU-05,can_apply_upgrade,,Backend-Upgrades-CODE.csv:can_apply_upgrade,SRD-03
-BU-05-1,,"Rejects ids the catalog does not contain, and upgrades whose attackType restriction does not match the player's current attack type (the parameter defaults to 'bullet' when the caller omits it).",,SRD-03-1;SRD-03-2
-BU-05-2,,"Rejects a non-stackable upgrade that is already owned, and a stackable one whose owned count has reached maxStacks.",,SRD-03-3;SRD-03-4
-BU-05-3,,"Evaluates dependentOn as AND across groups: within a group at least count of the ids must be owned (default 1), where an {id, minStacks} entry counts owned stacks instead of plain ownership.",,SRD-03-5
-BU-05-4,,"Rejects an upgrade that replaces an owned upgrade (replaces given as a single string or a list), or that lists an owned upgrade in incompatibleWith.",,SRD-03-6;SRD-03-7
-BU-06,validate_upgrade_list,,Backend-Upgrades-CODE.csv:validate_upgrade_list,SRD-04
-BU-06-1,,Declares a list of upgrade ids valid only when every id resolves in the catalog; a single unknown id invalidates the whole list.,,SRD-04-1
+BU-01,get_upgrade,,Backend-Upgrades-CODE.csv:get_upgrade,BU-SRD-01
+BU-01-1,,Looks up a single upgrade definition by id in the loaded catalog and returns None for an id the catalog does not contain.,,BU-SRD-01-1
+BU-02,get_roll_price,,Backend-Upgrades-CODE.csv:get_roll_price,BU-SRD-02
+BU-02-1,,Prices an offered upgrade at the definition's own cost field (0 when absent) and returns it as its rarity tier plus a fragment amount; the purchase and reroll paths charge this server-derived price.,,BU-SRD-02-1
+BU-02-2,,"When the offer is discounted, reduces the cost by the active difficulty roll_discount_percent and rounds up to whole fragments with math.ceil.",,BU-SRD-02-2
+BU-03,roll_offer_discounts,,Backend-Upgrades-CODE.csv:roll_offer_discounts,BU-SRD-02
+BU-03-1,,"Rolls one discount outcome per offered id: the first roll for an id (random.random() < difficulty.roll_discount_chance) is what the shared rolls dict stores, so a stackable offered twice in the same roll has both cards share one price.",,BU-SRD-02-3
+BU-03-2,,"Returns copies of the offered definitions carrying the discounted flag, so the shared UPGRADES catalog entries are never mutated by rolling.",,BU-SRD-02-4
+BU-04,get_upgrades_by_rarity,,Backend-Upgrades-CODE.csv:get_upgrades_by_rarity,BU-SRD-01
+BU-04-1,,Returns every catalog entry whose rarity equals the given rarity string; an unknown rarity yields an empty list.,,BU-SRD-01-2
+BU-05,can_apply_upgrade,,Backend-Upgrades-CODE.csv:can_apply_upgrade,BU-SRD-03
+BU-05-1,,"Rejects ids the catalog does not contain, and upgrades whose attackType restriction does not match the player's current attack type (the parameter defaults to 'bullet' when the caller omits it).",,BU-SRD-03-1;BU-SRD-03-2
+BU-05-2,,"Rejects a non-stackable upgrade that is already owned, and a stackable one whose owned count has reached maxStacks.",,BU-SRD-03-3;BU-SRD-03-4
+BU-05-3,,"Evaluates dependentOn as AND across groups: within a group at least count of the ids must be owned (default 1), where an {id, minStacks} entry counts owned stacks instead of plain ownership.",,BU-SRD-03-5
+BU-05-4,,"Rejects an upgrade that replaces an owned upgrade (replaces given as a single string or a list), or that lists an owned upgrade in incompatibleWith.",,BU-SRD-03-6;BU-SRD-03-7
+BU-06,validate_upgrade_list,,Backend-Upgrades-CODE.csv:validate_upgrade_list,BU-SRD-04
+BU-06-1,,Declares a list of upgrade ids valid only when every id resolves in the catalog; a single unknown id invalidates the whole list.,,BU-SRD-04-1

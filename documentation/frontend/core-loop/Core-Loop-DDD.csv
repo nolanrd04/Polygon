@@ -1,200 +1,200 @@
 ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
-CL-01,preloadAllAudio,,Core-Loop-CODE.csv:preloadAllAudio,SRD-01;SRD-06
-CL-01-1,,Walks AUDIO_REGISTRY and queues scene.load.audio for every entry - the 18 sound effects plus the looping background_music soundtrack - so one call at boot queues every sound the game plays.,,SRD-01-2;SRD-06-1
-CL-02,getDefaultVolume,,Core-Loop-CODE.csv:getDefaultVolume,SRD-06
-CL-02-1,,"Looks up the registry default volume for the key (fallback 1) and multiplies it by the user scale - SETTINGS.musicVolume for background_music, SETTINGS.sfxVolume for everything else - so a volume-setting change applies at the next play and no caller hard-codes a volume.",,SRD-06-2
-CL-03,playBackgroundMusic,,Core-Loop-CODE.csv:playBackgroundMusic,SRD-06
-CL-03-1,,"Plays the background_music sound object at the given volume or at getDefaultVolume('background_music') when none is given, and is a silent no-op when the sound is not loaded.",,SRD-06-3
-CL-04,pauseBackgroundMusic,,Core-Loop-CODE.csv:pauseBackgroundMusic,SRD-06
-CL-04-1,,"Calls pause() on the background_music sound object when it exists; the game-pause handler uses it, so pausing the game silences the soundtrack.",,SRD-06-3
-CL-05,stopBackgroundMusic,,Core-Loop-CODE.csv:stopBackgroundMusic,SRD-06
-CL-05-1,,Calls stop() on the background_music sound object when it exists.,,SRD-06-3
-CL-06,resumeBackgroundMusic,,Core-Loop-CODE.csv:resumeBackgroundMusic,SRD-06
-CL-06-1,,"Calls resume() on the background_music sound object when it exists, continuing from where it paused; the game-resume handler uses it.",,SRD-06-3
-CL-07,toggleBackgroundMusic,,Core-Loop-CODE.csv:toggleBackgroundMusic,SRD-06
-CL-07-1,,Stops the background music when it is playing and otherwise starts it via playBackgroundMusic; does nothing when the sound is not loaded.,,SRD-06-3
-CL-08,mobileOverride,,Core-Loop-CODE.csv:mobileOverride,SRD-08
-CL-08-1,,"Reads the URL's ?mobile parameter: '0' or 'false' forces the desktop layout, any other present value forces mobile, and an absent parameter returns null so user-agent detection applies. A development affordance only - it does not simulate touch events.",,SRD-08-1
-CL-09,IS_MOBILE,,Core-Loop-CODE.csv:IS_MOBILE,SRD-08
-CL-09-1,,"Computed once at module load: the ?mobile override wins, otherwise a user-agent regex (Android, webOS, iPhone, iPad, iPod, BlackBerry, IEMobile, Opera Mini, case-insensitive) decides. Because it is fixed at import time, switching DevTools device emulation needs a page reload.",,SRD-08-1
-CL-10,EventBus.on,,Core-Loop-CODE.csv:EventBus.on,SRD-02
-CL-10-1,,"Appends the callback to the event's list, creating the list on first subscribe; there is no de-duplication, so the same function subscribed twice fires twice per emit.",,SRD-02-3
-CL-10-2,,"Subscriptions are typed by the GameEvents interface, so the event name and payload type are checked at compile time and subscribing to an undeclared event fails to compile.",,SRD-02-1
-CL-11,EventBus.off,,Core-Loop-CODE.csv:EventBus.off,SRD-02
-CL-11-1,,Removes exactly one matching callback instance via indexOf and splice; removing a callback that was never registered is a silent no-op.,,SRD-02-4
-CL-11-2,,"TouchControlManager.destroy uses it to drop its three bus subscriptions, so teardown code must hold stable function references - the manager keeps showPlay and hidePlay as readonly fields.",,SRD-02-4
-CL-12,EventBus.emit,,Core-Loop-CODE.csv:EventBus.emit,SRD-02
-CL-12-1,,"Calls every registered callback for the event synchronously with the payload; void events are emitted with no argument, enforced at compile time by a conditional tuple type.",,SRD-02-2
-CL-13,EventBus.removeAllListeners,,Core-Loop-CODE.csv:EventBus.removeAllListeners,SRD-02
-CL-13-1,,"Clears the entire subscription map, dropping every event's callback list in one call.",,SRD-02-5
-CL-14,resolveCameraZoom,,Core-Loop-CODE.csv:resolveCameraZoom,SRD-08
-CL-14-1,,Returns exactly 1.0 for non-mobile viewports - desktop zoom never changes.,,SRD-08-2
-CL-14-2,,"On mobile returns MOBILE_CAMERA_ZOOM (0.6) raised per axis as needed so the viewport never shows more than MAX_WORLD_VIEW_FRACTION (0.92) of WORLD_WIDTH or WORLD_HEIGHT, because past that the camera bounds clamp hard and follow stops working; the result is capped at 1.0.",,SRD-08-2
-CL-14-3,,"The clamp depends on the viewport, so the function must be re-run on every resize or orientation change - a value computed once would be wrong after a rotate, where the binding axis swaps.",,SRD-08-2
-CL-15,GameManager.updatePlayerStats,,Core-Loop-CODE.csv:GameManager.updatePlayerStats,SRD-03
-CL-15-1,,"Shallow-merges the partial update into state.playerStats and emits player-stats-update with the new stats, which is how the HUD re-renders.",,SRD-03-1
-CL-15-2,,"The same merge also carries the backend's authoritative fragment counts after a validated purchase, replacing the locally rolled wallet.",,SRD-03-1
-CL-16,GameManager.addFragments,,Core-Loop-CODE.csv:GameManager.addFragments,SRD-03
-CL-16-1,,"Adds per-tier fragment counts via addFragmentCounts and emits player-stats-update; unlike addKill there is no death guard, so the wallet keeps accepting fragments after death.",,SRD-03-4
-CL-17,GameManager.takeDamage,,Core-Loop-CODE.csv:GameManager.takeDamage,SRD-03
-CL-17-1,,"Reduces health by the amount, clamps at zero, and emits player-stats-update.",,SRD-03-2
-CL-17-2,,"On the tick where health first reaches zero and the session has not died yet: calls SaveManager.freezeDeathState() FIRST so the exact moment of death is captured, then sets the session death flag, captures the frozen death wave and kills, sets the persistent isDead stat, and emits player-death exactly once.",,SRD-03-2
-CL-17-3,,"The isDead flag lives inside playerStats, so it persists through save and load - a loaded save cannot continue playing, and healing does not clear it.",,SRD-03-2
-CL-18,GameManager.heal,,Core-Loop-CODE.csv:GameManager.heal,SRD-03
-CL-18-1,,Adds health capped at maxHealth and emits player-stats-update; it does not clear the persistent death flag.,,SRD-03-3
-CL-19,GameManager.startWave,,Core-Loop-CODE.csv:GameManager.startWave,SRD-03
-CL-19-1,,Marks the wave active in state and emits wave-start with the current wave number; MainScene listens for wave-start to apply pending bundle buffs.,,SRD-03-6
-CL-20,GameManager.removeLastAppliedUpgrade,,Core-Loop-CODE.csv:GameManager.removeLastAppliedUpgrade,SRD-03
-CL-20-1,,Removes the most recent ledger entry for the given upgrade id via lastIndexOf and splice - the dev-removal and variant-replacement paths - and is a no-op when the id is not in the ledger.,,SRD-03-7
-CL-21,GameManager.resetStatsToBase,,Core-Loop-CODE.csv:GameManager.resetStatsToBase,SRD-03
-CL-21-1,,"Restores maxHealth, speed, and polygonSides to the BASE_PLAYER_STATS values and emits player-stats-update, leaving health, fragments, and kills untouched - UpgradeSystem.replay calls it before re-applying the ledger, so a replay starts from a known base.",,SRD-03-9
-CL-22,GameManager.completeWave,,Core-Loop-CODE.csv:GameManager.completeWave,SRD-03
-CL-22-1,,"Marks the wave inactive and credits the fragment bonus locally only when offline (no 'token' in localStorage); online the backend already credited it server-side during WaveManager's earlier waveValidation.completeWave call, so adding it here too would double-count.",,SRD-03-6
-CL-22-2,,"Pre-loads the next wave's validation token before announcing completion: requests wave+1 with a fresh random seed from WaveValidation.startWave, so the next wave's upgrade choices are ready when the player reaches the shop.",,SRD-03-6
-CL-22-3,,Emits wave-complete with the wave number and bonus; TouchControlManager listens for it to show the mobile Start Wave button.,,SRD-03-6
-CL-23,GameManager.applyUpgrade,,Core-Loop-CODE.csv:GameManager.applyUpgrade,SRD-03
-CL-23-1,,"Pushes the upgrade id onto the appliedUpgrades ledger, then applies a simple numeric stat effect - when effects.stat names a numeric player stat, effects.value is added to it.",,SRD-03-7;SRD-03-8
-CL-23-2,,"Emits player-stats-update after applying; most upgrade effects live in UpgradeEffectSystem, so this method only handles direct stat boosts.",,SRD-03-8
-CL-24,GameManager.pause,,Core-Loop-CODE.csv:GameManager.pause,SRD-03
-CL-24-1,,"Sets isPaused and emits game-pause; MainScene listens to pause the scene and the soundtrack, and update() drops the logic accumulator while paused.",,SRD-03-10
-CL-25,GameManager.resume,,Core-Loop-CODE.csv:GameManager.resume,SRD-03
-CL-25-1,,Clears isPaused and emits game-resume; MainScene resumes the scene and the soundtrack.,,SRD-03-10
-CL-26,GameManager.reset,,Core-Loop-CODE.csv:GameManager.reset,SRD-03
-CL-26-1,,"Rebuilds the full initial state: wave 1, base player stats, an empty fragment wallet, zero kills, 'bullet' as the only unlocked attack, a fresh Date.now() seed, and an empty upgrade ledger.",,SRD-03-11
-CL-26-2,,"Also clears the projectile registry and id counter, clears the session death flag and frozen death state, and calls SaveManager.initialize() for the new session.",,SRD-03-11
-CL-27,GameManager.getDeathState,,Core-Loop-CODE.csv:GameManager.getDeathState,SRD-03
-CL-27-1,,"Returns the frozen wave and kills captured at the moment of death, or null when the player has not died - the UI shows live values while backend saves use the frozen ones.",,SRD-03-12
-CL-28,GameManager.addKill,,Core-Loop-CODE.csv:GameManager.addKill,SRD-03
-CL-28-1,,"Increments the kill counter and emits player-stats-update, but is silently blocked while the persistent isDead flag is set, so kills landing after death cannot inflate the death save.",,SRD-03-5
-CL-29,getKeybindActions,,Core-Loop-CODE.csv:getKeybindActions,SRD-05
-CL-29-1,,"Builds the rebindable action list once and caches it: the six static actions (W/S/A/D movement with arrow secondaries, Start Wave on ENTER, Toggle Shop on TAB), then one row per UPGRADE_REGISTRY definition that declares an activation, sorted by activation slot, with the ability's key as primary.",,SRD-05-2
-CL-30,readOverrides,,Core-Loop-CODE.csv:readOverrides,SRD-05
-CL-30-1,,"Parses the 'keybinds' localStorage blob into an action-id-to-key-pair map and returns an empty map when the blob is missing or malformed JSON, so a corrupted save degrades to defaults instead of breaking resolution.",,SRD-05-3
-CL-31,writeOverrides,,Core-Loop-CODE.csv:writeOverrides,SRD-05
-CL-31-1,,"Writes the override map to 'keybinds' and emits keybinds-changed, so MainScene rebuilds its Phaser movement keys and AbilitySystem rebinds ability keys mid-run.",,SRD-05-8
-CL-32,getBinding,,Core-Loop-CODE.csv:getBinding,SRD-05
-CL-32-1,,"Returns the saved override pair for the action when present, otherwise the action's factory-default pair, otherwise [null, null] - the single resolution point every consumer goes through.",,SRD-05-5
-CL-33,getBoundKeys,,Core-Loop-CODE.csv:getBoundKeys,SRD-05
-CL-33-1,,Returns the action's effective pair with null slots dropped - the key names that actually trigger the action; bindMoveKeys uses it to build the Phaser key objects.,,SRD-05-5
-CL-34,getAllBindings,,Core-Loop-CODE.csv:getAllBindings,SRD-05
-CL-34-1,,"Returns a full map of every registered action's effective bindings with defaults filled in, for the settings UI to render.",,SRD-05-5
-CL-35,getDefaultBindings,,Core-Loop-CODE.csv:getDefaultBindings,SRD-05
-CL-35-1,,Returns a map of every action's factory-default pairs; saveBindings diffs a draft against these defaults to decide which pairs to persist.,,SRD-05-5
-CL-36,assignKey,,Core-Loop-CODE.csv:assignKey,SRD-05
-CL-36-1,,"Pure: returns a copy of the binding map with the key placed in the action's slot, so the settings UI can edit a draft and commit only on Apply. Refuses reserved keys (ESC is never bindable, so a bad binding cannot lock the player out of pause) and unknown actions, returning the map unchanged.",,SRD-05-4
-CL-36-2,,"When the key is already bound elsewhere - another action or the other slot of the same action - it swaps with whatever this slot held, so two actions never share a key; passing null clears the slot.",,SRD-05-4
-CL-37,bindingsEqual,,Core-Loop-CODE.csv:bindingsEqual,SRD-05
-CL-37-1,,Returns true when both slots of every registered action match across the two maps - the change detector between a settings draft and the saved state.,,SRD-05-4
-CL-38,saveBindings,,Core-Loop-CODE.csv:saveBindings,SRD-05
-CL-38-1,,"Persists only the pairs that differ from the action's defaults, so actions added in a later build pick up their new defaults with no migration and the stored blob stays minimal.",,SRD-05-3
-CL-39,matchesKey,,Core-Loop-CODE.csv:matchesKey,SRD-05
-CL-39-1,,True when a DOM keydown's keyCode equals either of the action's bound Phaser KeyCodes - the DOM-side matcher for whether a key press triggers an action.,,SRD-05-6
-CL-40,keyNameFromEvent,,Core-Loop-CODE.csv:keyNameFromEvent,SRD-05
-CL-40-1,,"Lazily builds a keyCode-to-name map from Phaser's KeyCodes table (first name wins on duplicate codes) and returns the name for a keydown's keyCode, or null when Phaser has no name for it.",,SRD-05-7
-CL-41,formatKeyLabel,,Core-Loop-CODE.csv:formatKeyLabel,SRD-05
-CL-41-1,,"Compact display name for HUD chips and settings buttons: SHORT_LABELS abbreviations (SPC, ENT, SHFT, BKSP, DEL, arrow glyphs), underscores replaced with spaces, and a dash placeholder for an unbound slot.",,SRD-05-7
-CL-42,recordPeaks,,Core-Loop-CODE.csv:recordPeaks,SRD-07
-CL-42-1,,"Folds the frame's samples into PerfPeaks as running maxima - raw frame delta plus updateMs, lightingMs, and lightGroups - so a spike lasting three frames stays visible on a HUD polled at a few Hz.",,SRD-07-2
-CL-42-2,,"The frameMs peak uses the raw frame delta, because PerfStats.frameMs is Phaser's smoothed value and hides spikes.",,SRD-07-2
-CL-43,resetPeaks,,Core-Loop-CODE.csv:resetPeaks,SRD-07
-CL-43-1,,Zeros all four peak trackers; the perf overlay calls it when tapped.,,SRD-07-2
-CL-44,initPerfFlag,,Core-Loop-CODE.csv:initPerfFlag,SRD-07
-CL-44-1,,"Resolves ?perf=1 into the persisted 'polygon.perf' flag and ?perf=0 into its removal. It must run at app start rather than inside the overlay, because MainMenu navigates without a query string, so the URL hint is gone by the time the overlay mounts.",,SRD-07-3
-CL-44-2,,Swallows storage exceptions (private browsing can throw); isPerfEnabled falls back to the URL in that case.,,SRD-07-3
-CL-45,clearPerfFlag,,Core-Loop-CODE.csv:clearPerfFlag,SRD-07
-CL-45-1,,"Removes the persisted perf flag when the Settings toggles are touched - without it the flag outlives the session that set it and silently beats the toggles, showing full diagnostics no matter what Show FPS says.",,SRD-07-4
-CL-46,isPerfEnabled,,Core-Loop-CODE.csv:isPerfEnabled,SRD-07
-CL-46-1,,"True when the persisted flag is '1', otherwise falls back to ?perf=1 in the current URL; a storage read failure falls through to the URL check instead of throwing.",,SRD-07-3
-CL-47,getSettingsFromStorage,,Core-Loop-CODE.csv:getSettingsFromStorage,SRD-05
-CL-47-1,,"Reads and JSON-parses the 'gameSettings' blob written by SettingsPage, returning null when absent or malformed so every SETTINGS getter can fall back to SETTINGS_DEFAULTS.",,SRD-05-1
-CL-48,SETTINGS,,Core-Loop-CODE.csv:SETTINGS,SRD-05
-CL-48-1,,"An object literal of live getters that re-read storage on every access and fall back to SETTINGS_DEFAULTS, so gameplay code always sees the current setting without being told about changes.",,SRD-05-1
-CL-48-2,,"Volumes and brightness are stored as 0-100 percentages and normalized on read: musicVolume and sfxVolume return 0-1 scale factors, and brightness returns the target ambient (default 10 percent, matching MainScene's authored BASE_AMBIENT of 0.10), which MainScene divides by BASE_AMBIENT to get the multiplier that scales ambient and all lights together.",,SRD-05-1
-CL-49,buffBarBounds,,Core-Loop-CODE.csv:buffBarBounds,SRD-09
-CL-49-1,,"Tall viewports (height above tallScreenMinHeight, 500) span the buff bar full width with a buffBarSidePad (16px) gutter, because the joysticks sit high enough that the bar fits underneath them.",,SRD-09-3
-CL-49-2,,"Short screens inset each side to min(width/2, joystickPadX + joystickRadius + 20 + buffBarJoystickGap), placing the bar between the joysticks clear of their touch areas, so a tap on the bar never misses a stick.",,SRD-09-3
-CL-50,tallStackLayout,,Core-Loop-CODE.csv:tallStackLayout,SRD-09
-CL-50-1,,Anchors the ability-pad stack to the joysticks and grows it upward - pair 0's anchor sits abilityStackOffset (250px) above the stick tops - because anchoring to the HUD instead would float the pads halfway up an iPad.,,SRD-09-2
-CL-50-2,,"Fits the stack in three cheapest-first stages: compress the gap between pairs down to abilityStackMinGap (2px), slide the whole stack down until its top edge clears the caller-supplied ceiling, then clamp so the slide never pushes pair 0 within abilityStackMinOffset (60px) of the joysticks.",,SRD-09-2
-CL-50-3,,"On a screen too short to satisfy both constraints the joysticks win and the HUD is allowed to overlap - a pad hidden under the FPS readout is still tappable, one under the movement stick is not - and one step is shared by both columns so pairs stay level.",,SRD-09-2
-CL-51,abilityPadPosition,,Core-Loop-CODE.csv:abilityPadPosition,SRD-09
-CL-51-1,,"Pads alternate sides - even index left, odd right - and each further pair (rank = index / 2) steps inward from the edge by one pad size plus the gap.",,SRD-09-1
-CL-51-2,,"Tall screens stack pairs upward from above the joysticks via tallStackLayout; short landscape screens instead spread pairs outward from beside the top-center pause button, at the pause button's vertical center.",,SRD-09-1
-CL-51-3,,"Both index and padCount count every registered binding, not just the owned ones, so a given ability keeps the same slot for the whole run and the stack's extent - and therefore how much it must compress - never changes as abilities are acquired.",,SRD-09-1
-CL-52,BootScene.preload,,Core-Loop-CODE.csv:BootScene.preload,SRD-01;SRD-06
-CL-52-1,,"Draws a centered progress box, fill bar, and 'Loading...' label, redraws the fill on each load progress event, and destroys the whole loading UI on the complete event.",,SRD-01-2
-CL-52-2,,Queues every sound in AUDIO_REGISTRY via preloadAllAudio. No file textures are loaded here - entity textures are generated at runtime by TextureGenerator inside MainScene.,,SRD-01-2;SRD-06-1
-CL-53,BootScene.create,,Core-Loop-CODE.csv:BootScene.create,SRD-01
-CL-53-1,,"Starts MainScene immediately - BootScene's only job is asset preloading, and no gameplay logic runs in it.",,SRD-01-1
-CL-54,MainScene.create,,Core-Loop-CODE.csv:MainScene.create,SRD-01;SRD-05
-CL-54-1,,"Initializes in a fixed order: preloadAllAudio, then generateCommonTextures before any entity exists, Particle.Initialize after textures, world and camera bounds of 2560x1440, then LightingSystem.Initialize - which must precede generateMap because map generation bakes occluders and self-illumination into the light map. Brightness is passed as SETTINGS.brightness divided by BASE_AMBIENT (0.10).",,SRD-01-3
-CL-54-2,,"Spawns the player at world center with the attack selected in sessionStorage ('bullet' fallback), binds every ability key before the upgrade ledger is replayed so charge upgrades have queues to retune, hands the upgrade system its engine context, starts a lerped (0.5) pixel-rounded camera follow, applies the resolved camera zoom, and re-applies it on every resize.",,SRD-01-4
-CL-54-3,,"Creates the screen-space HUD layer at depth 10000, disables the right-click context menu, and creates EnemyManager, WaveManager, FragmentPopups, and CollisionManager - the last receives the map's obstacle group for collision - then adds three extra pointers for multi-touch.",,SRD-01-3
-CL-54-4,,"Binds movement keys from the current keybinds and rebinds them on keybinds-changed together with AbilitySystem.rebindKeys, then subscribes to the bus for pause and resume, wave transitions, bundle drops, validation tracking (damage-dealt, enemy-killed), ability-state polling, HUD polling, and render-quality-changed (re-applies the canvas render resolution).",,SRD-01-4;SRD-05-8
-CL-54-5,,"On shutdown destroys the touch controls and the screen-space layers, removes the resize listener, unbinds ability keys, unsubscribes render-quality-changed, and unbinds the render resolution.",,SRD-01-6
-CL-54-6,,"After a 500ms delay decides new versus loaded: a game counts as loaded when the wallet is non-empty, any upgrade is applied, or the wave is above 1. New games reset GameManager and UpgradeSystem and grant the rolled starting fragments; loaded games restore SaveManager state and replay the saved upgrade ledger against base stats. Both branches grant the permanent starting upgrades (recorded in SaveManager), pre-load the wave token with the saved-or-fresh seed, pick up pending bundle buffs, start the soundtrack, and emit intermission-start so the session opens with Start Wave available.",,SRD-01-5
-CL-55,MainScene.bindMoveKeys,,Core-Loop-CODE.csv:MainScene.bindMoveKeys,SRD-05
-CL-55-1,,"Removes every Phaser key previously registered for movement, then adds one key object per bound key name per movement action from getBoundKeys - the movement keys always mirror the saved bindings.",,SRD-05-8
-CL-55-2,,"Re-runs on keybinds-changed, so a rebind made in the pause menu takes effect mid-run.",,SRD-05-8
-CL-56,MainScene.applyCameraZoom,,Core-Loop-CODE.csv:MainScene.applyCameraZoom,SRD-08
-CL-56-1,,"Sets the camera zoom from resolveCameraZoom for the CSS-pixel viewport from screenSize(), multiplied by the current render scale so the world view is unchanged at any graphics quality, then re-pins the screen-space HUD layer and the touch controls - both syncs run after setZoom, and doing them here instead of in each layer's own resize listener removes any dependence on Phaser's listener firing order.",,SRD-08-3
-CL-56-2,,"Runs on create and on every resize or orientation change, because the zoom clamp depends on which axis binds.",,SRD-08-3
-CL-57,MainScene.update,,Core-Loop-CODE.csv:MainScene.update,SRD-04;SRD-07
-CL-57-1,,"While the game is paused, drops the logic accumulator and returns, so unpausing cannot fire a burst of catch-up ticks.",,SRD-04-2
-CL-57-2,,"Adds the frame delta to the accumulator, clamped to FIXED_STEP_MS * MAX_CATCHUP_STEPS (three ticks), and runs stepLogic once per whole owed tick - the display refresh rate decides only how often to render, never how fast the simulation runs.",,SRD-04-1
-CL-57-3,,"After the ticks, samples the frame's measurements into PerfStats - wall-clock updateMs via performance.now(), Phaser's smoothed fps and frame delta, the light-map counters, and live enemy and projectile counts - and folds the raw frame delta into the peak tracker.",,SRD-07-1
-CL-58,MainScene.stepLogic,,Core-Loop-CODE.csv:MainScene.stepLogic,SRD-04;SRD-11
-CL-58-1,,"Runs in a fixed order every 1/60s tick: touch-control update, the wave-validation frame counter with a player-position sample every 30 ticks, the intermission freeze, buff ticks, upgrade hooks, movement and aim/fire, player, bundle, and particle updates, the enemy manager update, the wave-completion check, and finally the lighting flood - lights are immediate-mode, so every AddLight of the tick must land before propagation.",,SRD-04-3
-CL-58-2,,"Between waves player time is frozen: AbilitySystem.setFrozen stops cooldowns and no regen, buff ticks, or upgrade hooks run, while roaming, shooting, and bundle collection stay live.",,SRD-04-4
-CL-58-3,,When the wave is complete the player's buffs are cleared - buffs never outlive their wave - and WaveManager.completeWave runs in the same tick.,,SRD-04-5
-CL-58-4,,"Keyboard movement is skipped while the left joystick is active, and mouse aim and fire run only on desktop and are suppressed while a pointer is touching a joystick.",,SRD-11-4
-CL-58-5,,"stepLogic computes autoFiring as the autoFire setting AND a wave being active, passes it to the touch controls every tick, and lets the desktop pointer path fire on auto-firing alone - manual shooting is never gated on the wave, so the player can shoot during intermission.",,SRD-04-6
-CL-59,MapManager.generateMap,,Core-Loop-CODE.csv:MapManager.generateMap,SRD-10
-CL-59-1,,"Clears any previous map, then places the biome's obstacle count with a seeded RNG: each candidate position is drawn inside a 50px margin of the 2560x1440 world and rejected when it falls in the 150px safe radius around the world-center spawn or overlaps an existing obstacle (sum of radii plus a 20px margin), giving up after 50 attempts.",,SRD-10-2
-CL-59-2,,"Accepted obstacles get 3-6 sides and a radius between half and full biome obstacle size; each is drawn and given a physics body, and the same geometry is handed to the light map - obstacles occlude and emit at OBSTACLE_EMISSION (1), grid lines emit at GRID_EMISSION (0.50).",,SRD-10-2
-CL-59-3,,Generation is fully deterministic: the same seed always produces the same obstacle sequence.,,SRD-10-1
-CL-60,MapManager.getBiomeConfig,,Core-Loop-CODE.csv:MapManager.getBiomeConfig,SRD-10
-CL-60-1,,"Returns the config of one of three biomes - default (60 obstacles, size 40), void (20, 35), neon (12, 45) - each with obstacle, background, and grid colors; an unknown biome name falls back to default.",,SRD-10-3
-CL-60-2,,Colors are albedo values - what a surface shows when fully lit - and double as both the color the surface is drawn with and the color of the light it emits; the background is kept dark so at the authored ambient (0.10) it reads as lighting rather than uniform haze.,,SRD-10-3
-CL-61,MapManager.createObstacle,,Core-Loop-CODE.csv:MapManager.createObstacle,SRD-10
-CL-61-1,,"Draws the obstacle as a filled polygon stroked in 0x6a6a88 at depth -9 - below the light overlay (-5) so the light map lights it, above the background grid (-10).",,SRD-10-4
-CL-61-2,,"Adds an invisible static circle physics body with radius equal to the obstacle radius times hitboxSize, so projectiles and the player collide with a circle tighter than the drawn silhouette for low-sided shapes.",,SRD-10-4
-CL-62,MapManager.drawBackground,,Core-Loop-CODE.csv:MapManager.drawBackground,SRD-10
-CL-62-1,,"Fills the whole world with the biome background color and draws grid lines every GRID_SIZE (50px) at 0.3 alpha, all at depth -10 under everything else.",,SRD-10-5
-CL-63,MapManager.seededRandom,,Core-Loop-CODE.csv:MapManager.seededRandom,SRD-10
-CL-63-1,,Returns a closure that repeatedly computes s = sin(s) * 10000 and returns its fractional part - a deterministic PRNG that makes the same seed reproduce the same map.,,SRD-10-1
-CL-64,MapManager.calculateHitboxSize,,Core-Loop-CODE.csv:MapManager.calculateHitboxSize,SRD-10
-CL-64-1,,"Linearly interpolates the hitbox factor from 0.65 at 3 sides to 1.0 at 8 sides, with sides clamped to that range - triangle collision circles are markedly tighter than their drawn polygon.",,SRD-10-4
-CL-65,TouchControlManager.initializeTouchControls,,Core-Loop-CODE.csv:TouchControlManager.initializeTouchControls,SRD-11
-CL-65-1,,"Runs only on mobile (IS_MOBILE): creates a ScreenSpaceLayer at depth 500 - above the playfield and well above the light overlay at -5, so controls are never darkened - then builds the joysticks, pause button, and play button, and registers a resize callback that repositions everything.",,SRD-11-1
-CL-65-2,,"The layer's screen-pixel space is what keeps touch and visuals in agreement: the joystick circles are authored in screen pixels, and the DOM touch mapping produces the same space regardless of camera zoom.",,SRD-11-1
-CL-66,TouchControlManager.joystickPositions,,Core-Loop-CODE.csv:TouchControlManager.joystickPositions,SRD-11
-CL-66-1,,"Tall viewports (height above 500) use a 70px side pad and lift the sticks 140px off the bottom; short screens use 100px and 77px. The left stick sits at padX, the right at width - padX, both at height - padY.",,SRD-11-1
-CL-67,TouchControlManager.createPlayButton,,Core-Loop-CODE.csv:TouchControlManager.createPlayButton,SRD-11
-CL-67-1,,"A green rectangle with a white triangle, mirrored left of the top-center pause button - the old fullscreen slot that abilityPadPosition keeps clear on short screens. Tapping emits request-start-wave; the decision whether to start (token loaded, not already started) belongs to GamePage, not the button.",,SRD-11-5
-CL-67-2,,"Hidden until the next wave is ready: shown on intermission-start and wave-complete, hidden on start-next-wave, and all three listeners are removed on destroy.",,SRD-11-5
-CL-68,TouchControlManager.createPauseButton,,Core-Loop-CODE.csv:TouchControlManager.createPauseButton,SRD-11
-CL-68-1,,"A dark-blue rectangle with three white bars, slightly right of top-center; tapping emits game-pause.",,SRD-11-5
-CL-68-2,,"ESC is deliberately not handled here: a scene keyboard handler does not fire while the scene is paused, so Escape is handled at the DOM level in GamePage.",,SRD-11-5
-CL-69,TouchControlManager.repositionControls,,Core-Loop-CODE.csv:TouchControlManager.repositionControls,SRD-11
-CL-69-1,,On every resize or orientation change recomputes the joystick positions and the pause and play button positions from the current viewport and moves every control object and symbol to match.,,SRD-11-1
-CL-70,TouchControlManager.updateJoystickInput,,Core-Loop-CODE.csv:TouchControlManager.updateJoystickInput,SRD-11
-CL-70-1,,"Drives the player directly from the left stick's force vector; while the left stick is active, stepLogic skips keyboard movement entirely.",,SRD-11-4
-CL-70-2,,Rotates the player toward a point 100px along the right stick's angle and fires when auto-fire is on or the stick's magnitude exceeds 0.5 - a smaller deflection without auto-fire only aims.,,SRD-11-4
-CL-70-3,,"On mobile, stepLogic disables direct touch aim and fire entirely, so the joysticks are the only way the player moves and shoots.",,SRD-11-4
-CL-71,TouchControlManager.destroy,,Core-Loop-CODE.csv:TouchControlManager.destroy,SRD-11
-CL-71-1,,"Destroys both joysticks, the pause button and its bars, the play button and symbol, and the screen-pixel layer; removes the three EventBus subscriptions (intermission-start and wave-complete show the play button, start-next-wave hides it) and the resize listener.",,SRD-11-6
-CL-72,VirtualJoystick.constructor,,Core-Loop-CODE.csv:VirtualJoystick.constructor,SRD-11
-CL-72-1,,"Builds the outer ring, inner ring, and knob as ellipses at depths 400-402 with scrollFactor 0, and registers passive DOM touchstart, touchmove, touchend, and touchcancel listeners on the game canvas, holding bound references so destroy can remove them.",,SRD-11-2
-CL-72-2,,"touchstart claims the first touch whose mapped position falls within radius + 20 of the stick's center; each stick tracks exactly one touch identifier until touchend or touchcancel, which releases it, zeroes the force, and recenters the knob.",,SRD-11-2;SRD-11-3
-CL-72-3,,Raw DOM events plus the canvas bounding rect keep the touch coordinate space equal to the game's screen-pixel space regardless of CSS scaling or device pixel ratio.,,SRD-11-2
-CL-73,VirtualJoystick.clientToGame,,Core-Loop-CODE.csv:VirtualJoystick.clientToGame,SRD-11
-CL-73-1,,"Maps a DOM client coordinate to game screen pixels by scaling the canvas bounding rect to the scene's scale size; the mapping carries no camera term - which is exactly why the joystick graphics must live on a ScreenSpaceLayer that keeps a control authored at (x, y) drawn at screen pixel (x, y) even after the mobile camera zooms out.",,SRD-11-2
-CL-74,VirtualJoystick.updateFromXY,,Core-Loop-CODE.csv:VirtualJoystick.updateFromXY,SRD-11
-CL-74-1,,Beyond the radius the force is pinned to the rim - a unit vector along the touch angle with the knob clamped to the rim - and inside the radius the force is the offset divided by radius with the knob following the finger; a touch exactly at the center produces zero force.,,SRD-11-3
-CL-75,VirtualJoystick.getForce,,Core-Loop-CODE.csv:VirtualJoystick.getForce,SRD-11
-CL-75-1,,"Returns the current force with magnitude and angle (atan2), so consumers apply dead zones on magnitude and aim on angle.",,SRD-11-3
-CL-76,VirtualJoystick.destroy,,Core-Loop-CODE.csv:VirtualJoystick.destroy,SRD-11
-CL-76-1,,Removes all four DOM touch listeners - possible because the constructor stored bound references - and destroys the three ellipse objects.,,SRD-11-6
-CL-77,TouchControlManager.update,,Core-Loop-CODE.csv:TouchControlManager.update,SRD-11
-CL-77-1,,"Per-frame entry point: advances both joysticks, then forwards canShoot and the auto-fire flag to updateJoystickInput. MainScene passes canShoot as the upgrade menu being closed and autoFiring from the autoFire setting gated on the active wave.",,SRD-11-4
+CL-01,preloadAllAudio,,Core-Loop-CODE.csv:preloadAllAudio,CL-SRD-01;CL-SRD-06
+CL-01-1,,Walks AUDIO_REGISTRY and queues scene.load.audio for every entry - the 18 sound effects plus the looping background_music soundtrack - so one call at boot queues every sound the game plays.,,CL-SRD-01-2;CL-SRD-06-1
+CL-02,getDefaultVolume,,Core-Loop-CODE.csv:getDefaultVolume,CL-SRD-06
+CL-02-1,,"Looks up the registry default volume for the key (fallback 1) and multiplies it by the user scale - SETTINGS.musicVolume for background_music, SETTINGS.sfxVolume for everything else - so a volume-setting change applies at the next play and no caller hard-codes a volume.",,CL-SRD-06-2
+CL-03,playBackgroundMusic,,Core-Loop-CODE.csv:playBackgroundMusic,CL-SRD-06
+CL-03-1,,"Plays the background_music sound object at the given volume or at getDefaultVolume('background_music') when none is given, and is a silent no-op when the sound is not loaded.",,CL-SRD-06-3
+CL-04,pauseBackgroundMusic,,Core-Loop-CODE.csv:pauseBackgroundMusic,CL-SRD-06
+CL-04-1,,"Calls pause() on the background_music sound object when it exists; the game-pause handler uses it, so pausing the game silences the soundtrack.",,CL-SRD-06-3
+CL-05,stopBackgroundMusic,,Core-Loop-CODE.csv:stopBackgroundMusic,CL-SRD-06
+CL-05-1,,Calls stop() on the background_music sound object when it exists.,,CL-SRD-06-3
+CL-06,resumeBackgroundMusic,,Core-Loop-CODE.csv:resumeBackgroundMusic,CL-SRD-06
+CL-06-1,,"Calls resume() on the background_music sound object when it exists, continuing from where it paused; the game-resume handler uses it.",,CL-SRD-06-3
+CL-07,toggleBackgroundMusic,,Core-Loop-CODE.csv:toggleBackgroundMusic,CL-SRD-06
+CL-07-1,,Stops the background music when it is playing and otherwise starts it via playBackgroundMusic; does nothing when the sound is not loaded.,,CL-SRD-06-3
+CL-08,mobileOverride,,Core-Loop-CODE.csv:mobileOverride,CL-SRD-08
+CL-08-1,,"Reads the URL's ?mobile parameter: '0' or 'false' forces the desktop layout, any other present value forces mobile, and an absent parameter returns null so user-agent detection applies. A development affordance only - it does not simulate touch events.",,CL-SRD-08-1
+CL-09,IS_MOBILE,,Core-Loop-CODE.csv:IS_MOBILE,CL-SRD-08
+CL-09-1,,"Computed once at module load: the ?mobile override wins, otherwise a user-agent regex (Android, webOS, iPhone, iPad, iPod, BlackBerry, IEMobile, Opera Mini, case-insensitive) decides. Because it is fixed at import time, switching DevTools device emulation needs a page reload.",,CL-SRD-08-1
+CL-10,EventBus.on,,Core-Loop-CODE.csv:EventBus.on,CL-SRD-02
+CL-10-1,,"Appends the callback to the event's list, creating the list on first subscribe; there is no de-duplication, so the same function subscribed twice fires twice per emit.",,CL-SRD-02-3
+CL-10-2,,"Subscriptions are typed by the GameEvents interface, so the event name and payload type are checked at compile time and subscribing to an undeclared event fails to compile.",,CL-SRD-02-1
+CL-11,EventBus.off,,Core-Loop-CODE.csv:EventBus.off,CL-SRD-02
+CL-11-1,,Removes exactly one matching callback instance via indexOf and splice; removing a callback that was never registered is a silent no-op.,,CL-SRD-02-4
+CL-11-2,,"TouchControlManager.destroy uses it to drop its three bus subscriptions, so teardown code must hold stable function references - the manager keeps showPlay and hidePlay as readonly fields.",,CL-SRD-02-4
+CL-12,EventBus.emit,,Core-Loop-CODE.csv:EventBus.emit,CL-SRD-02
+CL-12-1,,"Calls every registered callback for the event synchronously with the payload; void events are emitted with no argument, enforced at compile time by a conditional tuple type.",,CL-SRD-02-2
+CL-13,EventBus.removeAllListeners,,Core-Loop-CODE.csv:EventBus.removeAllListeners,CL-SRD-02
+CL-13-1,,"Clears the entire subscription map, dropping every event's callback list in one call.",,CL-SRD-02-5
+CL-14,resolveCameraZoom,,Core-Loop-CODE.csv:resolveCameraZoom,CL-SRD-08
+CL-14-1,,Returns exactly 1.0 for non-mobile viewports - desktop zoom never changes.,,CL-SRD-08-2
+CL-14-2,,"On mobile returns MOBILE_CAMERA_ZOOM (0.6) raised per axis as needed so the viewport never shows more than MAX_WORLD_VIEW_FRACTION (0.92) of WORLD_WIDTH or WORLD_HEIGHT, because past that the camera bounds clamp hard and follow stops working; the result is capped at 1.0.",,CL-SRD-08-2
+CL-14-3,,"The clamp depends on the viewport, so the function must be re-run on every resize or orientation change - a value computed once would be wrong after a rotate, where the binding axis swaps.",,CL-SRD-08-2
+CL-15,GameManager.updatePlayerStats,,Core-Loop-CODE.csv:GameManager.updatePlayerStats,CL-SRD-03
+CL-15-1,,"Shallow-merges the partial update into state.playerStats and emits player-stats-update with the new stats, which is how the HUD re-renders.",,CL-SRD-03-1
+CL-15-2,,"The same merge also carries the backend's authoritative fragment counts after a validated purchase, replacing the locally rolled wallet.",,CL-SRD-03-1
+CL-16,GameManager.addFragments,,Core-Loop-CODE.csv:GameManager.addFragments,CL-SRD-03
+CL-16-1,,"Adds per-tier fragment counts via addFragmentCounts and emits player-stats-update; unlike addKill there is no death guard, so the wallet keeps accepting fragments after death.",,CL-SRD-03-4
+CL-17,GameManager.takeDamage,,Core-Loop-CODE.csv:GameManager.takeDamage,CL-SRD-03
+CL-17-1,,"Reduces health by the amount, clamps at zero, and emits player-stats-update.",,CL-SRD-03-2
+CL-17-2,,"On the tick where health first reaches zero and the session has not died yet: calls SaveManager.freezeDeathState() FIRST so the exact moment of death is captured, then sets the session death flag, captures the frozen death wave and kills, sets the persistent isDead stat, and emits player-death exactly once.",,CL-SRD-03-2
+CL-17-3,,"The isDead flag lives inside playerStats, so it persists through save and load - a loaded save cannot continue playing, and healing does not clear it.",,CL-SRD-03-2
+CL-18,GameManager.heal,,Core-Loop-CODE.csv:GameManager.heal,CL-SRD-03
+CL-18-1,,Adds health capped at maxHealth and emits player-stats-update; it does not clear the persistent death flag.,,CL-SRD-03-3
+CL-19,GameManager.startWave,,Core-Loop-CODE.csv:GameManager.startWave,CL-SRD-03
+CL-19-1,,Marks the wave active in state and emits wave-start with the current wave number; MainScene listens for wave-start to apply pending bundle buffs.,,CL-SRD-03-6
+CL-20,GameManager.removeLastAppliedUpgrade,,Core-Loop-CODE.csv:GameManager.removeLastAppliedUpgrade,CL-SRD-03
+CL-20-1,,Removes the most recent ledger entry for the given upgrade id via lastIndexOf and splice - the dev-removal and variant-replacement paths - and is a no-op when the id is not in the ledger.,,CL-SRD-03-7
+CL-21,GameManager.resetStatsToBase,,Core-Loop-CODE.csv:GameManager.resetStatsToBase,CL-SRD-03
+CL-21-1,,"Restores maxHealth, speed, and polygonSides to the BASE_PLAYER_STATS values and emits player-stats-update, leaving health, fragments, and kills untouched - UpgradeSystem.replay calls it before re-applying the ledger, so a replay starts from a known base.",,CL-SRD-03-9
+CL-22,GameManager.completeWave,,Core-Loop-CODE.csv:GameManager.completeWave,CL-SRD-03
+CL-22-1,,"Marks the wave inactive and credits the fragment bonus locally only when offline (no 'token' in localStorage); online the backend already credited it server-side during WaveManager's earlier waveValidation.completeWave call, so adding it here too would double-count.",,CL-SRD-03-6
+CL-22-2,,"Pre-loads the next wave's validation token before announcing completion: requests wave+1 with a fresh random seed from WaveValidation.startWave, so the next wave's upgrade choices are ready when the player reaches the shop.",,CL-SRD-03-6
+CL-22-3,,Emits wave-complete with the wave number and bonus; TouchControlManager listens for it to show the mobile Start Wave button.,,CL-SRD-03-6
+CL-23,GameManager.applyUpgrade,,Core-Loop-CODE.csv:GameManager.applyUpgrade,CL-SRD-03
+CL-23-1,,"Pushes the upgrade id onto the appliedUpgrades ledger, then applies a simple numeric stat effect - when effects.stat names a numeric player stat, effects.value is added to it.",,CL-SRD-03-7;CL-SRD-03-8
+CL-23-2,,"Emits player-stats-update after applying; most upgrade effects live in UpgradeEffectSystem, so this method only handles direct stat boosts.",,CL-SRD-03-8
+CL-24,GameManager.pause,,Core-Loop-CODE.csv:GameManager.pause,CL-SRD-03
+CL-24-1,,"Sets isPaused and emits game-pause; MainScene listens to pause the scene and the soundtrack, and update() drops the logic accumulator while paused.",,CL-SRD-03-10
+CL-25,GameManager.resume,,Core-Loop-CODE.csv:GameManager.resume,CL-SRD-03
+CL-25-1,,Clears isPaused and emits game-resume; MainScene resumes the scene and the soundtrack.,,CL-SRD-03-10
+CL-26,GameManager.reset,,Core-Loop-CODE.csv:GameManager.reset,CL-SRD-03
+CL-26-1,,"Rebuilds the full initial state: wave 1, base player stats, an empty fragment wallet, zero kills, 'bullet' as the only unlocked attack, a fresh Date.now() seed, and an empty upgrade ledger.",,CL-SRD-03-11
+CL-26-2,,"Also clears the projectile registry and id counter, clears the session death flag and frozen death state, and calls SaveManager.initialize() for the new session.",,CL-SRD-03-11
+CL-27,GameManager.getDeathState,,Core-Loop-CODE.csv:GameManager.getDeathState,CL-SRD-03
+CL-27-1,,"Returns the frozen wave and kills captured at the moment of death, or null when the player has not died - the UI shows live values while backend saves use the frozen ones.",,CL-SRD-03-12
+CL-28,GameManager.addKill,,Core-Loop-CODE.csv:GameManager.addKill,CL-SRD-03
+CL-28-1,,"Increments the kill counter and emits player-stats-update, but is silently blocked while the persistent isDead flag is set, so kills landing after death cannot inflate the death save.",,CL-SRD-03-5
+CL-29,getKeybindActions,,Core-Loop-CODE.csv:getKeybindActions,CL-SRD-05
+CL-29-1,,"Builds the rebindable action list once and caches it: the six static actions (W/S/A/D movement with arrow secondaries, Start Wave on ENTER, Toggle Shop on TAB), then one row per UPGRADE_REGISTRY definition that declares an activation, sorted by activation slot, with the ability's key as primary.",,CL-SRD-05-2
+CL-30,readOverrides,,Core-Loop-CODE.csv:readOverrides,CL-SRD-05
+CL-30-1,,"Parses the 'keybinds' localStorage blob into an action-id-to-key-pair map and returns an empty map when the blob is missing or malformed JSON, so a corrupted save degrades to defaults instead of breaking resolution.",,CL-SRD-05-3
+CL-31,writeOverrides,,Core-Loop-CODE.csv:writeOverrides,CL-SRD-05
+CL-31-1,,"Writes the override map to 'keybinds' and emits keybinds-changed, so MainScene rebuilds its Phaser movement keys and AbilitySystem rebinds ability keys mid-run.",,CL-SRD-05-8
+CL-32,getBinding,,Core-Loop-CODE.csv:getBinding,CL-SRD-05
+CL-32-1,,"Returns the saved override pair for the action when present, otherwise the action's factory-default pair, otherwise [null, null] - the single resolution point every consumer goes through.",,CL-SRD-05-5
+CL-33,getBoundKeys,,Core-Loop-CODE.csv:getBoundKeys,CL-SRD-05
+CL-33-1,,Returns the action's effective pair with null slots dropped - the key names that actually trigger the action; bindMoveKeys uses it to build the Phaser key objects.,,CL-SRD-05-5
+CL-34,getAllBindings,,Core-Loop-CODE.csv:getAllBindings,CL-SRD-05
+CL-34-1,,"Returns a full map of every registered action's effective bindings with defaults filled in, for the settings UI to render.",,CL-SRD-05-5
+CL-35,getDefaultBindings,,Core-Loop-CODE.csv:getDefaultBindings,CL-SRD-05
+CL-35-1,,Returns a map of every action's factory-default pairs; saveBindings diffs a draft against these defaults to decide which pairs to persist.,,CL-SRD-05-5
+CL-36,assignKey,,Core-Loop-CODE.csv:assignKey,CL-SRD-05
+CL-36-1,,"Pure: returns a copy of the binding map with the key placed in the action's slot, so the settings UI can edit a draft and commit only on Apply. Refuses reserved keys (ESC is never bindable, so a bad binding cannot lock the player out of pause) and unknown actions, returning the map unchanged.",,CL-SRD-05-4
+CL-36-2,,"When the key is already bound elsewhere - another action or the other slot of the same action - it swaps with whatever this slot held, so two actions never share a key; passing null clears the slot.",,CL-SRD-05-4
+CL-37,bindingsEqual,,Core-Loop-CODE.csv:bindingsEqual,CL-SRD-05
+CL-37-1,,Returns true when both slots of every registered action match across the two maps - the change detector between a settings draft and the saved state.,,CL-SRD-05-4
+CL-38,saveBindings,,Core-Loop-CODE.csv:saveBindings,CL-SRD-05
+CL-38-1,,"Persists only the pairs that differ from the action's defaults, so actions added in a later build pick up their new defaults with no migration and the stored blob stays minimal.",,CL-SRD-05-3
+CL-39,matchesKey,,Core-Loop-CODE.csv:matchesKey,CL-SRD-05
+CL-39-1,,True when a DOM keydown's keyCode equals either of the action's bound Phaser KeyCodes - the DOM-side matcher for whether a key press triggers an action.,,CL-SRD-05-6
+CL-40,keyNameFromEvent,,Core-Loop-CODE.csv:keyNameFromEvent,CL-SRD-05
+CL-40-1,,"Lazily builds a keyCode-to-name map from Phaser's KeyCodes table (first name wins on duplicate codes) and returns the name for a keydown's keyCode, or null when Phaser has no name for it.",,CL-SRD-05-7
+CL-41,formatKeyLabel,,Core-Loop-CODE.csv:formatKeyLabel,CL-SRD-05
+CL-41-1,,"Compact display name for HUD chips and settings buttons: SHORT_LABELS abbreviations (SPC, ENT, SHFT, BKSP, DEL, arrow glyphs), underscores replaced with spaces, and a dash placeholder for an unbound slot.",,CL-SRD-05-7
+CL-42,recordPeaks,,Core-Loop-CODE.csv:recordPeaks,CL-SRD-07
+CL-42-1,,"Folds the frame's samples into PerfPeaks as running maxima - raw frame delta plus updateMs, lightingMs, and lightGroups - so a spike lasting three frames stays visible on a HUD polled at a few Hz.",,CL-SRD-07-2
+CL-42-2,,"The frameMs peak uses the raw frame delta, because PerfStats.frameMs is Phaser's smoothed value and hides spikes.",,CL-SRD-07-2
+CL-43,resetPeaks,,Core-Loop-CODE.csv:resetPeaks,CL-SRD-07
+CL-43-1,,Zeros all four peak trackers; the perf overlay calls it when tapped.,,CL-SRD-07-2
+CL-44,initPerfFlag,,Core-Loop-CODE.csv:initPerfFlag,CL-SRD-07
+CL-44-1,,"Resolves ?perf=1 into the persisted 'polygon.perf' flag and ?perf=0 into its removal. It must run at app start rather than inside the overlay, because MainMenu navigates without a query string, so the URL hint is gone by the time the overlay mounts.",,CL-SRD-07-3
+CL-44-2,,Swallows storage exceptions (private browsing can throw); isPerfEnabled falls back to the URL in that case.,,CL-SRD-07-3
+CL-45,clearPerfFlag,,Core-Loop-CODE.csv:clearPerfFlag,CL-SRD-07
+CL-45-1,,"Removes the persisted perf flag when the Settings toggles are touched - without it the flag outlives the session that set it and silently beats the toggles, showing full diagnostics no matter what Show FPS says.",,CL-SRD-07-4
+CL-46,isPerfEnabled,,Core-Loop-CODE.csv:isPerfEnabled,CL-SRD-07
+CL-46-1,,"True when the persisted flag is '1', otherwise falls back to ?perf=1 in the current URL; a storage read failure falls through to the URL check instead of throwing.",,CL-SRD-07-3
+CL-47,getSettingsFromStorage,,Core-Loop-CODE.csv:getSettingsFromStorage,CL-SRD-05
+CL-47-1,,"Reads and JSON-parses the 'gameSettings' blob written by SettingsPage, returning null when absent or malformed so every SETTINGS getter can fall back to SETTINGS_DEFAULTS.",,CL-SRD-05-1
+CL-48,SETTINGS,,Core-Loop-CODE.csv:SETTINGS,CL-SRD-05
+CL-48-1,,"An object literal of live getters that re-read storage on every access and fall back to SETTINGS_DEFAULTS, so gameplay code always sees the current setting without being told about changes.",,CL-SRD-05-1
+CL-48-2,,"Volumes and brightness are stored as 0-100 percentages and normalized on read: musicVolume and sfxVolume return 0-1 scale factors, and brightness returns the target ambient (default 10 percent, matching MainScene's authored BASE_AMBIENT of 0.10), which MainScene divides by BASE_AMBIENT to get the multiplier that scales ambient and all lights together.",,CL-SRD-05-1
+CL-49,buffBarBounds,,Core-Loop-CODE.csv:buffBarBounds,CL-SRD-09
+CL-49-1,,"Tall viewports (height above tallScreenMinHeight, 500) span the buff bar full width with a buffBarSidePad (16px) gutter, because the joysticks sit high enough that the bar fits underneath them.",,CL-SRD-09-3
+CL-49-2,,"Short screens inset each side to min(width/2, joystickPadX + joystickRadius + 20 + buffBarJoystickGap), placing the bar between the joysticks clear of their touch areas, so a tap on the bar never misses a stick.",,CL-SRD-09-3
+CL-50,tallStackLayout,,Core-Loop-CODE.csv:tallStackLayout,CL-SRD-09
+CL-50-1,,Anchors the ability-pad stack to the joysticks and grows it upward - pair 0's anchor sits abilityStackOffset (250px) above the stick tops - because anchoring to the HUD instead would float the pads halfway up an iPad.,,CL-SRD-09-2
+CL-50-2,,"Fits the stack in three cheapest-first stages: compress the gap between pairs down to abilityStackMinGap (2px), slide the whole stack down until its top edge clears the caller-supplied ceiling, then clamp so the slide never pushes pair 0 within abilityStackMinOffset (60px) of the joysticks.",,CL-SRD-09-2
+CL-50-3,,"On a screen too short to satisfy both constraints the joysticks win and the HUD is allowed to overlap - a pad hidden under the FPS readout is still tappable, one under the movement stick is not - and one step is shared by both columns so pairs stay level.",,CL-SRD-09-2
+CL-51,abilityPadPosition,,Core-Loop-CODE.csv:abilityPadPosition,CL-SRD-09
+CL-51-1,,"Pads alternate sides - even index left, odd right - and each further pair (rank = index / 2) steps inward from the edge by one pad size plus the gap.",,CL-SRD-09-1
+CL-51-2,,"Tall screens stack pairs upward from above the joysticks via tallStackLayout; short landscape screens instead spread pairs outward from beside the top-center pause button, at the pause button's vertical center.",,CL-SRD-09-1
+CL-51-3,,"Both index and padCount count every registered binding, not just the owned ones, so a given ability keeps the same slot for the whole run and the stack's extent - and therefore how much it must compress - never changes as abilities are acquired.",,CL-SRD-09-1
+CL-52,BootScene.preload,,Core-Loop-CODE.csv:BootScene.preload,CL-SRD-01;CL-SRD-06
+CL-52-1,,"Draws a centered progress box, fill bar, and 'Loading...' label, redraws the fill on each load progress event, and destroys the whole loading UI on the complete event.",,CL-SRD-01-2
+CL-52-2,,Queues every sound in AUDIO_REGISTRY via preloadAllAudio. No file textures are loaded here - entity textures are generated at runtime by TextureGenerator inside MainScene.,,CL-SRD-01-2;CL-SRD-06-1
+CL-53,BootScene.create,,Core-Loop-CODE.csv:BootScene.create,CL-SRD-01
+CL-53-1,,"Starts MainScene immediately - BootScene's only job is asset preloading, and no gameplay logic runs in it.",,CL-SRD-01-1
+CL-54,MainScene.create,,Core-Loop-CODE.csv:MainScene.create,CL-SRD-01;CL-SRD-05
+CL-54-1,,"Initializes in a fixed order: preloadAllAudio, then generateCommonTextures before any entity exists, Particle.Initialize after textures, world and camera bounds of 2560x1440, then LightingSystem.Initialize - which must precede generateMap because map generation bakes occluders and self-illumination into the light map. Brightness is passed as SETTINGS.brightness divided by BASE_AMBIENT (0.10).",,CL-SRD-01-3
+CL-54-2,,"Spawns the player at world center with the attack selected in sessionStorage ('bullet' fallback), binds every ability key before the upgrade ledger is replayed so charge upgrades have queues to retune, hands the upgrade system its engine context, starts a lerped (0.5) pixel-rounded camera follow, applies the resolved camera zoom, and re-applies it on every resize.",,CL-SRD-01-4
+CL-54-3,,"Creates the screen-space HUD layer at depth 10000, disables the right-click context menu, and creates EnemyManager, WaveManager, FragmentPopups, and CollisionManager - the last receives the map's obstacle group for collision - then adds three extra pointers for multi-touch.",,CL-SRD-01-3
+CL-54-4,,"Binds movement keys from the current keybinds and rebinds them on keybinds-changed together with AbilitySystem.rebindKeys, then subscribes to the bus for pause and resume, wave transitions, bundle drops, validation tracking (damage-dealt, enemy-killed), ability-state polling, HUD polling, and render-quality-changed (re-applies the canvas render resolution).",,CL-SRD-01-4;CL-SRD-05-8
+CL-54-5,,"On shutdown destroys the touch controls and the screen-space layers, removes the resize listener, unbinds ability keys, unsubscribes render-quality-changed, and unbinds the render resolution.",,CL-SRD-01-6
+CL-54-6,,"After a 500ms delay decides new versus loaded: a game counts as loaded when the wallet is non-empty, any upgrade is applied, or the wave is above 1. New games reset GameManager and UpgradeSystem and grant the rolled starting fragments; loaded games restore SaveManager state and replay the saved upgrade ledger against base stats. Both branches grant the permanent starting upgrades (recorded in SaveManager), pre-load the wave token with the saved-or-fresh seed, pick up pending bundle buffs, start the soundtrack, and emit intermission-start so the session opens with Start Wave available.",,CL-SRD-01-5
+CL-55,MainScene.bindMoveKeys,,Core-Loop-CODE.csv:MainScene.bindMoveKeys,CL-SRD-05
+CL-55-1,,"Removes every Phaser key previously registered for movement, then adds one key object per bound key name per movement action from getBoundKeys - the movement keys always mirror the saved bindings.",,CL-SRD-05-8
+CL-55-2,,"Re-runs on keybinds-changed, so a rebind made in the pause menu takes effect mid-run.",,CL-SRD-05-8
+CL-56,MainScene.applyCameraZoom,,Core-Loop-CODE.csv:MainScene.applyCameraZoom,CL-SRD-08
+CL-56-1,,"Sets the camera zoom from resolveCameraZoom for the CSS-pixel viewport from screenSize(), multiplied by the current render scale so the world view is unchanged at any graphics quality, then re-pins the screen-space HUD layer and the touch controls - both syncs run after setZoom, and doing them here instead of in each layer's own resize listener removes any dependence on Phaser's listener firing order.",,CL-SRD-08-3
+CL-56-2,,"Runs on create and on every resize or orientation change, because the zoom clamp depends on which axis binds.",,CL-SRD-08-3
+CL-57,MainScene.update,,Core-Loop-CODE.csv:MainScene.update,CL-SRD-04;CL-SRD-07
+CL-57-1,,"While the game is paused, drops the logic accumulator and returns, so unpausing cannot fire a burst of catch-up ticks.",,CL-SRD-04-2
+CL-57-2,,"Adds the frame delta to the accumulator, clamped to FIXED_STEP_MS * MAX_CATCHUP_STEPS (three ticks), and runs stepLogic once per whole owed tick - the display refresh rate decides only how often to render, never how fast the simulation runs.",,CL-SRD-04-1
+CL-57-3,,"After the ticks, samples the frame's measurements into PerfStats - wall-clock updateMs via performance.now(), Phaser's smoothed fps and frame delta, the light-map counters, and live enemy and projectile counts - and folds the raw frame delta into the peak tracker.",,CL-SRD-07-1
+CL-58,MainScene.stepLogic,,Core-Loop-CODE.csv:MainScene.stepLogic,CL-SRD-04;CL-SRD-11
+CL-58-1,,"Runs in a fixed order every 1/60s tick: touch-control update, the wave-validation frame counter with a player-position sample every 30 ticks, the intermission freeze, buff ticks, upgrade hooks, movement and aim/fire, player, bundle, and particle updates, the enemy manager update, the wave-completion check, and finally the lighting flood - lights are immediate-mode, so every AddLight of the tick must land before propagation.",,CL-SRD-04-3
+CL-58-2,,"Between waves player time is frozen: AbilitySystem.setFrozen stops cooldowns and no regen, buff ticks, or upgrade hooks run, while roaming, shooting, and bundle collection stay live.",,CL-SRD-04-4
+CL-58-3,,When the wave is complete the player's buffs are cleared - buffs never outlive their wave - and WaveManager.completeWave runs in the same tick.,,CL-SRD-04-5
+CL-58-4,,"Keyboard movement is skipped while the left joystick is active, and mouse aim and fire run only on desktop and are suppressed while a pointer is touching a joystick.",,CL-SRD-11-4
+CL-58-5,,"stepLogic computes autoFiring as the autoFire setting AND a wave being active, passes it to the touch controls every tick, and lets the desktop pointer path fire on auto-firing alone - manual shooting is never gated on the wave, so the player can shoot during intermission.",,CL-SRD-04-6
+CL-59,MapManager.generateMap,,Core-Loop-CODE.csv:MapManager.generateMap,CL-SRD-10
+CL-59-1,,"Clears any previous map, then places the biome's obstacle count with a seeded RNG: each candidate position is drawn inside a 50px margin of the 2560x1440 world and rejected when it falls in the 150px safe radius around the world-center spawn or overlaps an existing obstacle (sum of radii plus a 20px margin), giving up after 50 attempts.",,CL-SRD-10-2
+CL-59-2,,"Accepted obstacles get 3-6 sides and a radius between half and full biome obstacle size; each is drawn and given a physics body, and the same geometry is handed to the light map - obstacles occlude and emit at OBSTACLE_EMISSION (1), grid lines emit at GRID_EMISSION (0.50).",,CL-SRD-10-2
+CL-59-3,,Generation is fully deterministic: the same seed always produces the same obstacle sequence.,,CL-SRD-10-1
+CL-60,MapManager.getBiomeConfig,,Core-Loop-CODE.csv:MapManager.getBiomeConfig,CL-SRD-10
+CL-60-1,,"Returns the config of one of three biomes - default (60 obstacles, size 40), void (20, 35), neon (12, 45) - each with obstacle, background, and grid colors; an unknown biome name falls back to default.",,CL-SRD-10-3
+CL-60-2,,Colors are albedo values - what a surface shows when fully lit - and double as both the color the surface is drawn with and the color of the light it emits; the background is kept dark so at the authored ambient (0.10) it reads as lighting rather than uniform haze.,,CL-SRD-10-3
+CL-61,MapManager.createObstacle,,Core-Loop-CODE.csv:MapManager.createObstacle,CL-SRD-10
+CL-61-1,,"Draws the obstacle as a filled polygon stroked in 0x6a6a88 at depth -9 - below the light overlay (-5) so the light map lights it, above the background grid (-10).",,CL-SRD-10-4
+CL-61-2,,"Adds an invisible static circle physics body with radius equal to the obstacle radius times hitboxSize, so projectiles and the player collide with a circle tighter than the drawn silhouette for low-sided shapes.",,CL-SRD-10-4
+CL-62,MapManager.drawBackground,,Core-Loop-CODE.csv:MapManager.drawBackground,CL-SRD-10
+CL-62-1,,"Fills the whole world with the biome background color and draws grid lines every GRID_SIZE (50px) at 0.3 alpha, all at depth -10 under everything else.",,CL-SRD-10-5
+CL-63,MapManager.seededRandom,,Core-Loop-CODE.csv:MapManager.seededRandom,CL-SRD-10
+CL-63-1,,Returns a closure that repeatedly computes s = sin(s) * 10000 and returns its fractional part - a deterministic PRNG that makes the same seed reproduce the same map.,,CL-SRD-10-1
+CL-64,MapManager.calculateHitboxSize,,Core-Loop-CODE.csv:MapManager.calculateHitboxSize,CL-SRD-10
+CL-64-1,,"Linearly interpolates the hitbox factor from 0.65 at 3 sides to 1.0 at 8 sides, with sides clamped to that range - triangle collision circles are markedly tighter than their drawn polygon.",,CL-SRD-10-4
+CL-65,TouchControlManager.initializeTouchControls,,Core-Loop-CODE.csv:TouchControlManager.initializeTouchControls,CL-SRD-11
+CL-65-1,,"Runs only on mobile (IS_MOBILE): creates a ScreenSpaceLayer at depth 500 - above the playfield and well above the light overlay at -5, so controls are never darkened - then builds the joysticks, pause button, and play button, and registers a resize callback that repositions everything.",,CL-SRD-11-1
+CL-65-2,,"The layer's screen-pixel space is what keeps touch and visuals in agreement: the joystick circles are authored in screen pixels, and the DOM touch mapping produces the same space regardless of camera zoom.",,CL-SRD-11-1
+CL-66,TouchControlManager.joystickPositions,,Core-Loop-CODE.csv:TouchControlManager.joystickPositions,CL-SRD-11
+CL-66-1,,"Tall viewports (height above 500) use a 70px side pad and lift the sticks 140px off the bottom; short screens use 100px and 77px. The left stick sits at padX, the right at width - padX, both at height - padY.",,CL-SRD-11-1
+CL-67,TouchControlManager.createPlayButton,,Core-Loop-CODE.csv:TouchControlManager.createPlayButton,CL-SRD-11
+CL-67-1,,"A green rectangle with a white triangle, mirrored left of the top-center pause button - the old fullscreen slot that abilityPadPosition keeps clear on short screens. Tapping emits request-start-wave; the decision whether to start (token loaded, not already started) belongs to GamePage, not the button.",,CL-SRD-11-5
+CL-67-2,,"Hidden until the next wave is ready: shown on intermission-start and wave-complete, hidden on start-next-wave, and all three listeners are removed on destroy.",,CL-SRD-11-5
+CL-68,TouchControlManager.createPauseButton,,Core-Loop-CODE.csv:TouchControlManager.createPauseButton,CL-SRD-11
+CL-68-1,,"A dark-blue rectangle with three white bars, slightly right of top-center; tapping emits game-pause.",,CL-SRD-11-5
+CL-68-2,,"ESC is deliberately not handled here: a scene keyboard handler does not fire while the scene is paused, so Escape is handled at the DOM level in GamePage.",,CL-SRD-11-5
+CL-69,TouchControlManager.repositionControls,,Core-Loop-CODE.csv:TouchControlManager.repositionControls,CL-SRD-11
+CL-69-1,,On every resize or orientation change recomputes the joystick positions and the pause and play button positions from the current viewport and moves every control object and symbol to match.,,CL-SRD-11-1
+CL-70,TouchControlManager.updateJoystickInput,,Core-Loop-CODE.csv:TouchControlManager.updateJoystickInput,CL-SRD-11
+CL-70-1,,"Drives the player directly from the left stick's force vector; while the left stick is active, stepLogic skips keyboard movement entirely.",,CL-SRD-11-4
+CL-70-2,,Rotates the player toward a point 100px along the right stick's angle and fires when auto-fire is on or the stick's magnitude exceeds 0.5 - a smaller deflection without auto-fire only aims.,,CL-SRD-11-4
+CL-70-3,,"On mobile, stepLogic disables direct touch aim and fire entirely, so the joysticks are the only way the player moves and shoots.",,CL-SRD-11-4
+CL-71,TouchControlManager.destroy,,Core-Loop-CODE.csv:TouchControlManager.destroy,CL-SRD-11
+CL-71-1,,"Destroys both joysticks, the pause button and its bars, the play button and symbol, and the screen-pixel layer; removes the three EventBus subscriptions (intermission-start and wave-complete show the play button, start-next-wave hides it) and the resize listener.",,CL-SRD-11-6
+CL-72,VirtualJoystick.constructor,,Core-Loop-CODE.csv:VirtualJoystick.constructor,CL-SRD-11
+CL-72-1,,"Builds the outer ring, inner ring, and knob as ellipses at depths 400-402 with scrollFactor 0, and registers passive DOM touchstart, touchmove, touchend, and touchcancel listeners on the game canvas, holding bound references so destroy can remove them.",,CL-SRD-11-2
+CL-72-2,,"touchstart claims the first touch whose mapped position falls within radius + 20 of the stick's center; each stick tracks exactly one touch identifier until touchend or touchcancel, which releases it, zeroes the force, and recenters the knob.",,CL-SRD-11-2;CL-SRD-11-3
+CL-72-3,,Raw DOM events plus the canvas bounding rect keep the touch coordinate space equal to the game's screen-pixel space regardless of CSS scaling or device pixel ratio.,,CL-SRD-11-2
+CL-73,VirtualJoystick.clientToGame,,Core-Loop-CODE.csv:VirtualJoystick.clientToGame,CL-SRD-11
+CL-73-1,,"Maps a DOM client coordinate to game screen pixels by scaling the canvas bounding rect to the scene's scale size; the mapping carries no camera term - which is exactly why the joystick graphics must live on a ScreenSpaceLayer that keeps a control authored at (x, y) drawn at screen pixel (x, y) even after the mobile camera zooms out.",,CL-SRD-11-2
+CL-74,VirtualJoystick.updateFromXY,,Core-Loop-CODE.csv:VirtualJoystick.updateFromXY,CL-SRD-11
+CL-74-1,,Beyond the radius the force is pinned to the rim - a unit vector along the touch angle with the knob clamped to the rim - and inside the radius the force is the offset divided by radius with the knob following the finger; a touch exactly at the center produces zero force.,,CL-SRD-11-3
+CL-75,VirtualJoystick.getForce,,Core-Loop-CODE.csv:VirtualJoystick.getForce,CL-SRD-11
+CL-75-1,,"Returns the current force with magnitude and angle (atan2), so consumers apply dead zones on magnitude and aim on angle.",,CL-SRD-11-3
+CL-76,VirtualJoystick.destroy,,Core-Loop-CODE.csv:VirtualJoystick.destroy,CL-SRD-11
+CL-76-1,,Removes all four DOM touch listeners - possible because the constructor stored bound references - and destroys the three ellipse objects.,,CL-SRD-11-6
+CL-77,TouchControlManager.update,,Core-Loop-CODE.csv:TouchControlManager.update,CL-SRD-11
+CL-77-1,,"Per-frame entry point: advances both joysticks, then forwards canShoot and the auto-fire flag to updateJoystickInput. MainScene passes canShoot as the upgrade menu being closed and autoFiring from the autoFire setting gated on the active wave.",,CL-SRD-11-4

@@ -1,228 +1,228 @@
 ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
-CB-01,ChargeQueue.setMax,,Combat-CODE.csv:ChargeQueue.setMax,SRD-01
-CB-01-1,,"Resizing clamps the ceiling to at least one charge, resizes the ready-time and recharge-start arrays, and refills every slot as ready, so a replay from the upgrade ledger restores a full charge pool instead of preserving partial recharges.",,SRD-01-1
-CB-02,ChargeQueue.spend,,Combat-CODE.csv:ChargeQueue.spend,SRD-01
-CB-02-1,,"Spend consumes the first ready charge and starts its recharge at the later of now and the previous charge's ready time, so consecutive spends queue recharges back-to-back instead of overlapping; it returns false and changes nothing when no charge is ready.",,SRD-01-2;SRD-01-3
-CB-03,ChargeQueue.progress,,Combat-CODE.csv:ChargeQueue.progress,SRD-01
-CB-03-1,,"Progress reports the elapsed fraction of cooldown for the earliest-returning recharging slot and saturates at 1 when nothing is recharging, giving the HUD one progress bar per ability.",,SRD-01-4
-CB-04,ChargeQueue.shift,,Combat-CODE.csv:ChargeQueue.shift,SRD-01
-CB-04-1,,"Shift pushes every ready time, recharge start, and last-ready timestamp forward by the given milliseconds, so an intermission freeze pauses recharge timers instead of consuming them.",,SRD-01-5
-CB-05,AbilitySystem.bind,,Combat-CODE.csv:AbilitySystem.bind,SRD-01
-CB-05-1,,"Bind rebuilds the binding list from every UPGRADE_REGISTRY entry that declares an activation block, ordered by activation slot, then resets all charge queues from their defs and re-attaches key handlers.",,SRD-01-6
-CB-05-2,,"Bind calls unbind first, so a scene restart cannot leave the previous scene's key handlers attached and double-fire abilities.",,SRD-01-7
-CB-06,AbilitySystem.rebindKeys,,Combat-CODE.csv:AbilitySystem.rebindKeys,SRD-01
-CB-06-1,,"Removes every key listener and re-attaches one keydown handler per bound key from the keybind store; charges and cooldowns are untouched, so rebinding is safe mid-run.",,SRD-01-8
-CB-07,AbilitySystem.unbind,,Combat-CODE.csv:AbilitySystem.unbind,SRD-01
-CB-07-1,,"Removes all key handlers, clears bindings and charge queues, and drops the frozen state; called on scene shutdown and again at the start of bind to prevent double-firing.",,SRD-01-9
-CB-08,AbilitySystem.setFrozen,,Combat-CODE.csv:AbilitySystem.setFrozen,SRD-01
-CB-08-1,,"Freezing records the freeze start and blocks activations; unfreezing shifts every charge queue by the frozen duration, so recharge progress survives intermissions exactly. Only the transition edges do work.",,SRD-01-10
-CB-09,AbilitySystem.activate,,Combat-CODE.csv:AbilitySystem.activate,SRD-01
-CB-09-1,,"The single entry point for keybinds and mobile buttons: it refuses when there is no scene, when frozen, when the ability is not bound, or when the player does not own it.",,SRD-01-11
-CB-09-2,,"Recharging abilities additionally require a ready charge; the ability's own onActivate decides every other condition, and only then does the queue spend one charge at the stat-modified cooldown.",,SRD-01-12
-CB-10,AbilitySystem.isAvailable,,Combat-CODE.csv:AbilitySystem.isAvailable,SRD-01
-CB-10-1,,"True only when a binding exists, the player owns the upgrade, and either the ability recharges or its consumable effect counter is above zero.",,SRD-01-13
-CB-11,AbilitySystem.getSlots,,Combat-CODE.csv:AbilitySystem.getSlots,SRD-01
-CB-11-1,,"Builds one HUD state per owned ability in slot order: recharging abilities report ready count, ceiling, and progress; consumable abilities report charge pips and are omitted at zero charges.",,SRD-01-14
-CB-11-2,,"Each slot carries its position among ALL registered bindings, not just owned ones, so an ability keeps a fixed on-screen slot for the whole run.",,SRD-01-15
-CB-12,AbilitySystem.resetCharges,,Combat-CODE.csv:AbilitySystem.resetCharges,SRD-01
-CB-12-1,,"Clears every queue and rebuilds one ChargeQueue per recharging binding at its def baseline (activation.charges, default 1); UpgradeSystem.replay calls it before re-applying the ledger so charge upgrades stack from scratch instead of compounding.",,SRD-01-16
-CB-13,AbilitySystem.cooldownFor,,Combat-CODE.csv:AbilitySystem.cooldownFor,SRD-01
-CB-13-1,,"Returns the def's base cooldown, or applies the UpgradeModifierSystem cooldown-stat modifier when the activation declares a cooldownStat.",,SRD-01-17
-CB-14,CollisionManager.setupCollisions,,Combat-CODE.csv:CollisionManager.setupCollisions,SRD-02
-CB-14-1,,"Wires every physics pair: player projectiles vs enemies, enemy projectiles vs player, player vs enemies (overlap for damage plus a solid collider for contact), and, when obstacles exist, projectiles vs obstacles and enemies vs obstacles.",,SRD-02-1
-CB-15,CollisionManager.handleProjectileEnemyCollision,,Combat-CODE.csv:CollisionManager.handleProjectileEnemyCollision,SRD-02
-CB-15-1,,"Reads the projectile and enemy instances from container data and gates on projectile._canHitEnemy(enemy.id), so an enemy still on hit cooldown is skipped entirely.",,SRD-02-2
-CB-15-2,,"Damage is projectile.damage * damageMultiplier, passed through the UpgradeSystem and player-buff modify-hit-enemy hooks, ceiling-rounded, then applied via enemy.takeDamage with the projectile's penetration as armor pen.",,SRD-02-3
-CB-15-3,,"A kill is awarded to the player; otherwise on-hit hooks fire and the projectile survives to pierce again. projectile._recordHit runs after damage, and knockback greater than zero pushes the enemy along the projectile-to-enemy angle with Attack/Knockback modifiers applied.",,SRD-02-4
-CB-16,CollisionManager.handleEnemyProjectilePlayerCollision,,Combat-CODE.csv:CollisionManager.handleEnemyProjectilePlayerCollision,SRD-02
-CB-16-1,,"Applies a per-projectile-id cooldown (hitEnemyCooldown between hits), damages the player with Math.ceil(damage * damageMultiplier), then runs the projectile's OnHitPlayer debuff hook and dispatchProjectileHit.",,SRD-02-5
-CB-16-2,,"The projectile records a hit against the player as enemy id 0, so pierce limits apply, and the player is pushed away from the impact angle at force 150.",,SRD-02-6
-CB-17,CollisionManager.handlePlayerEnemyCollision,,Combat-CODE.csv:CollisionManager.handlePlayerEnemyCollision,SRD-02
-CB-17-1,,"Direct contact damages the player with the ceiling of the enemy's buff-modified Damage stat, gated by a 500 ms per-enemy cooldown (enemy.lastHitPlayerTime), and passes the enemy as hit source so hooks like Thorns can react.",,SRD-02-7
-CB-17-2,,"The enemy's OnHitPlayer hook runs after damage, and the player is pushed away from the contact angle at force 200.",,SRD-02-8
-CB-18,CollisionManager.processProjectileObstacleCollision,,Combat-CODE.csv:CollisionManager.processProjectileObstacleCollision,SRD-02
-CB-18-1,,The process callback decides obstacle interaction: projectiles with canCutTiles pass through; every other projectile is destroyed in the process callback itself.,,SRD-02-9
-CB-19,CollisionManager.processEnemyObstacleCollision,,Combat-CODE.csv:CollisionManager.processEnemyObstacleCollision,SRD-02
-CB-19-1,,"Returns false for enemies flagged isBoss, letting them pass through obstacles; every other enemy collides with obstacles normally.",,SRD-02-10
-CB-20,EnemyManager.spawnEnemy,,Combat-CODE.csv:EnemyManager.spawnEnemy,SRD-03
-CB-20-1,,"Looks the class up in the enemy registry by type id and warns and returns null for unknown ids; an unspecified position spawns at a random world edge, 50 px off-screen.",,SRD-03-1
-CB-20-2,,"After SetDefaults, the current wave's difficulty scales health, damage, and speed (speed respects the enemy's speedCap) and maxHealth is set to the scaled health; spawnEnemy with dropBundle false disables bundle drops for the instance. The diamond waitFrames reduction is a known defect: the >15 and >20 branches are unreachable because the >10 test catches every later wave first.",,SRD-03-2
-CB-20-3,,"The optional configure callback runs last, so spawners can override anything including wave scaling; the enemy is then _spawn'd with the next sequential id and registered in the enemy group.",,SRD-03-3
-CB-21,EnemyManager.update,,Combat-CODE.csv:EnemyManager.update,SRD-03
-CB-21-1,,"Iterates enemies backwards, splicing out destroyed ones and calling _update on the rest, then iterates enemy projectiles backwards, destroying and removing destroyed or out-of-bounds projectiles and calling _update on the survivors.",,SRD-03-4
-CB-22,EnemyManager.clear,,Combat-CODE.csv:EnemyManager.clear,SRD-03
-CB-22-1,,"_destroys every enemy and enemy projectile, empties both tracking arrays, and clears both physics groups - the silent teardown path used at wave end and scene shutdown.",,SRD-03-5
-CB-23,ProjectileManager.fireLaser,,Combat-CODE.csv:ProjectileManager.fireLaser,SRD-04
-CB-23-1,,"Draws a placeholder 1000 px raycast line along the aim angle; the class header marks it deprecated because Player.ts now handles projectile firing directly, and no live code path calls it.",,SRD-04-1
-CB-24,ProjectileManager.fireZapper,,Combat-CODE.csv:ProjectileManager.fireZapper,SRD-04
-CB-24-1,,"Placeholder chain-lightning graphics only; the comment claims chaining lives in CollisionManager, but no chain logic exists there and nothing calls this method.",,SRD-04-2
-CB-25,ProjectileManager.activateFlamer,,Combat-CODE.csv:ProjectileManager.activateFlamer,SRD-04
-CB-25-1,,Legacy flamer placeholder kept for compatibility; the live flamer attack reuses the player's single activeFlame instance instead.,,SRD-04-3
-CB-26,ProjectileManager.activateSpinner,,Combat-CODE.csv:ProjectileManager.activateSpinner,SRD-04
-CB-26-1,,"Legacy spinner placeholder with a 16 ms timer; the live spinner is the player's activeSpinner instance, re-centered by Player.update.",,SRD-04-4
-CB-27,Ability,,Combat-CODE.csv:Ability,SRD-20
-CB-27-1,,"The abstract ability contract: a config carrying a cooldown, canUse gating on elapsed time since last use, markUsed stamping it, and abstract update/onDeath hooks; no code in the repo currently instantiates this framework - enemies implement their behavior inline.",,SRD-20-1
-CB-28,DashAbility,,Combat-CODE.csv:DashAbility,SRD-20
-CB-28-1,,"Dashes the owner toward the player when within 200 px trigger distance, sustaining dash velocity for 300 ms on a 3 s cooldown (default config).",,SRD-20-2
-CB-29,ExplodeAbility,,Combat-CODE.csv:ExplodeAbility,SRD-20
-CB-29-1,,On death it detonates an expanding circle dealing 25 damage within an 80 px radius (default config); its update hook is empty.,,SRD-20-3
-CB-30,ShieldAbility,,Combat-CODE.csv:ShieldAbility,SRD-20
-CB-30-1,,"Activates when canUse passes, runs a shieldHealth pool for shieldDuration milliseconds, deactivates on expiry, and exposes absorbDamage plus an isActive query; the shield visual follows the owner.",,SRD-20-4
-CB-31,ShootAbility,,Combat-CODE.csv:ShootAbility,SRD-20
-CB-31-1,,"Fires toward the player on its update tick and emits an event intended for ProjectileManager to create the enemy projectile - a dead path, since the ability framework has no live consumers.",,SRD-20-5
-CB-32,SplitAbility,,Combat-CODE.csv:SplitAbility,SRD-20
-CB-32-1,,"On death it skips enemies below radius 10 and otherwise emits enemy-split events for splitCount children with config-percent health and size, spawned in a spread pattern; MainScene listens for the event, but the ability itself is never instantiated.",,SRD-20-6
-CB-33,createAbility,,Combat-CODE.csv:createAbility,SRD-20
-CB-33-1,,"Factory mapping 'dash', 'explode', 'split', 'shoot', and 'shield' to their ability classes and throwing on unknown type ids; unused by current code.",,SRD-20-7
-CB-34,Player.move,,Combat-CODE.csv:Player.move,SRD-05
-CB-34-1,,"Normalizes the movement axis and sets body velocity to GameManager stats.speed * buffStats MoveSpeed, so diagonals are not faster and every MoveSpeed buff or debuff scales the player's speed.",,SRD-05-1
-CB-35,Player.rotateTowards,,Combat-CODE.csv:Player.rotateTowards,SRD-05
-CB-35-1,,"Snaps the player's rotation directly at the target (angle + PI/2), so aiming is instant and independent of movement direction.",,SRD-05-2
-CB-36,Player.shoot,,Combat-CODE.csv:Player.shoot,SRD-06
-CB-36-1,,"Fires only when now - lastFireTime has exceeded a probe projectile's cooldown divided by max(0.1, FireRate buff stat), so fire-rate upgrades and debuffs scale the gate but can never divide by zero.",,SRD-06-1
-CB-36-2,,"Each shot is recorded for wave validation (recordShotFired), bullets fire from every polygon vertex pointing outward, and multishot adds spread shots at 0.3-radian intervals.",,SRD-06-2
-CB-37,Player.spawnProjectile,,Combat-CODE.csv:Player.spawnProjectile,SRD-06
-CB-37-1,,"Routes by attack type: the flamer reuses the single activeFlame instance, the spinner is the singleton whose pierce is set to the player's side count, and every other attack type builds a fresh projectile from the active class.",,SRD-06-3
-CB-38,Player.getActiveProjectileClass,,Combat-CODE.csv:Player.getActiveProjectileClass,SRD-06
-CB-38-1,,"Maps the current attack type to its projectile class: bullet resolves through getBulletVariantClass, while laser, zapper, flamer, and spinner map to their dedicated classes.",,SRD-06-4
-CB-39,Player.NewProjectile,,Combat-CODE.csv:Player.NewProjectile,SRD-06
-CB-39-1,,"Runs SetDefaults on the new projectile, plays its spawn sound at most once per shot (guarded by firedSoundThisShot), applies upgrade modifiers, then hands the instance to scene.spawnProjectile for registration.",,SRD-06-5;SRD-16-8
-CB-40,Player.getBulletVariantClass,,Combat-CODE.csv:Player.getBulletVariantClass,SRD-06
-CB-40-1,,"Asks UpgradeSystem for the owned bullet variant: homing, explosive, and buckshot upgrades select HomingBullet, ExplosiveBullet, or BuckshotBullet; without one, the base Bullet is used.",,SRD-06-6
-CB-41,Player.applyUpgradeModifiers,,Combat-CODE.csv:Player.applyUpgradeModifiers,SRD-06
-CB-41-1,,"Applies Speed, Size, Pierce, and TimeLeft upgrade modifiers to the projectile at spawn; damage is deliberately not applied here because target-specific and Attack Damage modifiers resolve at hit time.",,SRD-06-7
-CB-42,Player.takeDamage,,Combat-CODE.csv:Player.takeDamage,SRD-07
-CB-42-1,,"While shielded, all damage is ignored (early return); otherwise the modify-player-hurt upgrade and buff hooks run, the DamageTaken buff stat scales the amount, and GameManager.takeDamage applies it while wave validation records the hit.",,SRD-07-1
-CB-42-2,,The hit flashes the player red for 100 ms and plays the player_hurt sound behind the stacking guard.,,SRD-07-2
-CB-43,Player._updateBuffs,,Combat-CODE.csv:Player._updateBuffs,SRD-07
-CB-43-1,,"Ticks the player's buffs every frame: positive LifeRegen heals through GameManager.heal scaled to the fixed step, and negative LifeRegen ticks damage through takeDamage, also recorded for wave validation.",,SRD-07-3
-CB-44,Player.activateShield,,Combat-CODE.csv:Player.activateShield,SRD-07
-CB-44-1,,"Requires a positive shield effect from UpgradeEffectSystem, consumes one charge, sets shielded, and schedules deactivation after 3 seconds; it returns false when the effect is declined or unavailable.",,SRD-07-4
-CB-45,Player.update,,Combat-CODE.csv:Player.update,SRD-08
-CB-45-1,,"Syncs the player position from the physics body, updates the player light, continues an active dash, and moves the active spinner to the player's position.",,SRD-08-1
-CB-45-2,,"Iterates projectiles backwards: destroyed or out-of-bounds projectiles are _destroy'd, spliced out, and clear the activeSpinner/activeFlame references; the survivors get _update().",,SRD-08-2
-CB-46,Player.performDash,,Combat-CODE.csv:Player.performDash,SRD-05
-CB-46-1,,"Plays the dash sound, picks the dash direction from current velocity or falls back to facing (rotation minus PI/2), sets isDashing and a dashEndTime dashDuration (200 ms) out, and applies the DashSpeed upgrade modifier to the base 500 dash speed.",,SRD-05-3
-CB-46-2,,"While dashing, Player.update keeps the modified velocity until dashEndTime, after which normal movement resumes.",,SRD-05-4
-CB-47,Player.clearProjectiles,,Combat-CODE.csv:Player.clearProjectiles,SRD-08
-CB-47-1,,"Destroys every live projectile, empties the list, nulls the active spinner and flame references, and clears the projectile group - the end-of-round cleanup path.",,SRD-08-3
-CB-48,Player.updatePolygon,,Combat-CODE.csv:Player.updatePolygon,SRD-08
-CB-48-1,,"Redraws the polygon sprite, regenerating the texture when the side count changed, then rescales the physics hitbox to radius * hitboxSize, where hitboxSize interpolates 0.65..1.0 as sides grow 3..8; side-count changes call this to resync sprite and hitbox.",,SRD-08-4
-CB-49,Enemy.OnDeath,,Combat-CODE.csv:Enemy.OnDeath,SRD-11
-CB-49-1,,"The default death plays the death sound and bursts sides..sides+2 polygon particles at the enemy's position; subclasses override to add splits, explosions, or dissolves.",,SRD-11-1
-CB-50,Enemy.DropBundles,,Combat-CODE.csv:Enemy.DropBundles,SRD-11
-CB-50-1,,"Gated by canDropBundle, it drops Between(bundleDropMin, bundleDropMax) bundles and scatters them by up to 20 px when more than one drops.",,SRD-11-2
-CB-50-2,,"Each drop emits an upgrade-bundle event carrying the position, the enemy's bundleDropChance, and an optional forced rarity used by boss drop tables.",,SRD-11-3
-CB-51,Enemy.moveTowards,,Combat-CODE.csv:Enemy.moveTowards,SRD-10
-CB-51-1,,"Steers velocity toward the target with 0.15 lerp smoothing and rotates facing toward the movement direction at 0.1 per step; subclasses override it for flee, dash, and seek variants.",,SRD-10-1
-CB-52,Enemy.applyKnockback,,Combat-CODE.csv:Enemy.applyKnockback,SRD-10
-CB-52-1,,"Enemies with knockbackResistance >= 1 are immune; otherwise the impulse is scaled by (1 - resistance) and knockbackEndTime is set 100 ms out, during which the AI cannot overwrite the knockback velocity.",,SRD-10-2
-CB-53,Enemy.effectiveDefense,,Combat-CODE.csv:Enemy.effectiveDefense,SRD-09
-CB-53-1,,"Defense is buff-modified, reduced by the attacker's penetration, and clamped at zero - effective defense can never go negative, so penetration beyond defense yields no bonus damage.",,SRD-09-1
-CB-54,Enemy.takeDamage,,Combat-CODE.csv:Enemy.takeDamage,SRD-09
-CB-54-1,,"Destroyed enemies ignore further damage; the OnHit hook runs first and can cancel the hit entirely (returning false), which is how hexagon shields and boss spawn immunity work.",,SRD-09-2
-CB-54-2,,"After the modify-enemy-hurt dispatch, the amount is reduced by effective defense, floored at 1, then scaled by the DamageTaken buff stat; health drops, a white flash runs 50 ms, the hit sound plays behind the stacking guard, and health at or below zero triggers _die().",,SRD-09-3;SRD-09-6
-CB-55,Enemy.takeBuffDamage,,Combat-CODE.csv:Enemy.takeBuffDamage,SRD-09
-CB-55-1,,"The damage-over-time path: it skips armor, OnHit cancellation, and the hit flash, applies the amount directly to health, and emits a damage-dealt event with source 'dot'; a killing DoT still runs the full death flow.",,SRD-09-4
-CB-56,Enemy._updateBuffs,,Combat-CODE.csv:Enemy._updateBuffs,SRD-09
-CB-56-1,,"Ticks buffs each frame: LifeRegen is clamped to maxHealth, and negative regeneration runs through takeBuffDamage, returning true when it kills so the caller skips the rest of the frame.",,SRD-09-5
-CB-57,Enemy._spawn,,Combat-CODE.csv:Enemy._spawn,SRD-11
-CB-57-1,,"Finalizes maxHealth from the stat-modified health, tags the container with isEnemy and enemyInstance data for collision lookup, builds the gray polygon sprite tinted with the enemy color, and sets hitboxRadius = radius * scale * hitboxSize.",,SRD-11-4
-CB-57-2,,"When DEV_SETTINGS enables them, a health bar and health text are attached above the enemy.",,SRD-11-5
-CB-58,Enemy._update,,Combat-CODE.csv:Enemy._update,SRD-10
-CB-58-1,,"Tracks old position, velocity, and rotation at a 30 ms interval for trail rendering; when PreAI returns true and the knockback window has elapsed, the enemy moves toward the player and runs AI, otherwise both are skipped.",,SRD-10-3
-CB-58-2,,"Body velocity is set to velocity * buffStats MoveSpeed each frame, then the frame renders through the PreDraw/Draw/PostDraw hook order with buff draw hooks, and the health bar updates.",,SRD-10-4
-CB-59,Enemy._die,,Combat-CODE.csv:Enemy._die,SRD-11
-CB-59-1,,"Marks the enemy destroyed, clears buffs, emits enemy-killed carrying the registry type id (falling back to the class name), runs OnDeath, destroys the health bar and text, then fades the container out (alpha 0, scale 1.5, 200 ms) before destroying it.",,SRD-11-6
-CB-60,Enemy._destroy,,Combat-CODE.csv:Enemy._destroy,SRD-11
-CB-60-1,,"The silent removal path: it destroys the health bar, text, and container without particles, kill events, or OnDeath - used when the scene tears down rather than when the enemy dies in play.",,SRD-11-7
-CB-61,Diamond,,Combat-CODE.csv:Diamond,SRD-12
-CB-61-1,,"Runs a frame-counted dash cycle - wait 240 frames, dash 60 frames toward the player, recover 60 frames, repeat - and EnemyManager shortens the wait on later waves (its >15 and >20 branches are unreachable due to branch order; see the spawning requirement).",,SRD-12-1
-CB-62,Dodecahedron,,Combat-CODE.csv:Dodecahedron,SRD-14
-CB-62-1,,"Spawn immunity lasts 1000 ms: OnHit returns false while invincible, and a 1.3x scale animates down to normal size; every other hit flashes the hit color for 100 ms.",,SRD-14-1
-CB-62-2,,"Phase 1 cycles five styles on timers: chase for 6 s, three committed dashes (800 ms each, 350 ms apart, direction sampled once at dash start), a 2 s post-dash idle, an eight-shot bullet storm at half speed (750 ms between shots), and a teleport to a point 200-400 px from the player with 500 ms shrink/grow wind-ups.",,SRD-14-2
-CB-62-3,,The bullet storm fires DodecahedronBullets radially outward from all 12 corners at half the boss's damage; death runs the Normal-difficulty-only drop table (Legendary through Common rows) scattered around the death point.,,SRD-14-3
-CB-63,Hexagon,,Combat-CODE.csv:Hexagon,SRD-12
-CB-63-1,,"Carries a shield at 65% of max health: OnHit absorbs damage into the shield and returns false while it holds, the shield breaks at zero and recharges after a 5 s delay, and PreAI re-activates it on first spawn or after the recharge.",,SRD-12-2
-CB-63-2,,"While shielded, knockback is blocked, and the shield visual pulses alpha between 0.4 and 0.8.",,SRD-12-3
-CB-64,Octogon,,Combat-CODE.csv:Octogon,SRD-12
-CB-64-1,,"On death it splits into two square enemies at its position, spawned without bundle drops.",,SRD-12-4
-CB-65,Pentagon,,Combat-CODE.csv:Pentagon,SRD-12
-CB-65-1,,"Teleports on a 1250 ms timer to a point 150-300 px from the player, with 300 ms shrink and grow wind-ups and spark particles marking the target.",,SRD-12-5
-CB-66,SeekingSquare,,Combat-CODE.csv:SeekingSquare,SRD-12
-CB-66-1,,Seeks the player with a turn-rate-limited heading (overriding moveTowards) and on death spawns an AcidExplosion whose damage equals its own damage stat (30).,,SRD-12-6
-CB-67,Square,,Combat-CODE.csv:Square,SRD-12
-CB-67-1,,Flees the player below half health and regenerates 0.3 health per second scaled to the fixed step while fleeing.,,SRD-12-7
-CB-68,SuperDiamond,,Combat-CODE.csv:SuperDiamond,SRD-13
-CB-68-1,,"Runs the diamond dash cycle timed in scene-time milliseconds instead of frames: wait, dash, and recover phases driven by phaseStartTime timestamps, with PreAI and an overridden moveTowards for the dash phases.",,SRD-13-1
-CB-69,SuperHexagon,,Combat-CODE.csv:SuperHexagon,SRD-13
-CB-69-1,,Combines the hexagon shield with ring fire: it fires SuperHexagonProj volleys radially from its corners plus player-directed shots while slowly repositioning with smoothed rotation.,,SRD-13-2
-CB-70,SuperOctogon,,Combat-CODE.csv:SuperOctogon,SRD-13
-CB-70-1,,"Summons seeking_square minions on a 4 s timer with up to 45 degrees of spread around the player direction, capped at 5 alive and 15 total for its lifetime.",,SRD-13-3
-CB-71,SuperPentagon,,Combat-CODE.csv:SuperPentagon,SRD-13
-CB-71-1,,"Teleports with wind-up and wind-down scale animations like the pentagon, and on death spawns a SuperPentagonExplosionDetonation at its position.",,SRD-13-4
-CB-72,SuperSquare,,Combat-CODE.csv:SuperSquare,SRD-13
-CB-72-1,,Fires an AcidBullet at the player on a 3 s cooldown.,,SRD-13-5
-CB-73,SuperTriangle,,Combat-CODE.csv:SuperTriangle,SRD-13
-CB-73-1,,Fires EnemyBullets at the player on a fire cooldown at half its damage stat (50 becomes 25).,,SRD-13-6
-CB-74,SuspiciousSquare,,Combat-CODE.csv:SuspiciousSquare,SRD-12
-CB-74-1,,"Waits 3 s, then grows over 5 s to 1.75x scale and transforms into a super_octogon at its position; the disguise renders at reduced alpha.",,SRD-12-8
-CB-75,ArrowHeadPart,,Combat-CODE.csv:ArrowHeadPart,SRD-15
-CB-75-1,,"Every part shares the head's health pool: takeDamage on any segment routes the resolved damage to the head (tModLoader realLife style), so the worm dies as one enemy, and buffTarget redirects buffs to the head.",,SRD-15-1
-CB-75-2,,"ConfigureAsSegment assigns the part its chain index, leader/follower links, and config-derived stats; segments never steer - PreAI returns false, so their position is fully owned by the chain.",,SRD-15-2
-CB-75-3,,"FollowLeader places a part at its spacing along the leader's trail, and a segment whose head or leader chain is gone dissolves instead of persisting.",,SRD-15-3
-CB-76,ArrowHeadHead,,Combat-CODE.csv:ArrowHeadHead,SRD-15
-CB-76-1,,"The head is the only thinking part: it is immune during its spawn-immunity window, builds the body/tail chain on its first frame, and drives every follower's AI itself through UpdateChain (guarded at 256 links), skipping destroyed parts and re-linking broken chains.",,SRD-15-4
-CB-76-2,,"Movement is a turn-rate-limited heading with eased speed: charge attacks commit to the player's sampled position with a range-scaled speed, far mode orbits the player to re-approach, and volley attacks fire on an interval, skipped while charging; all its sound helpers stop the previous instance before replaying.",,SRD-15-5;SRD-09-6
-CB-76-3,,OnHit returns false while spawn-immune; death dissolves each follower with a staggered delay (deathStaggerMs per index) and DropBundles scatters the config's drop table rows at random angles and distances.,,SRD-15-6
-CB-77,ArrowHeadBody,,Combat-CODE.csv:ArrowHeadBody,SRD-15
-CB-77-1,,"Body segments fire an ArrowHeadBodyProj at the player whenever their randomized cooldown (3-7 s) expires, at half the segment's damage; the head's UpdateChain calls their AI directly because PreAI returns false.",,SRD-15-7
-CB-77-2,,PreAI dissolves an orphaned segment - head destroyed and no dissolve already scheduled - so waves can still complete after the head dies.,,SRD-15-8
-CB-78,Projectile._spawn,,Combat-CODE.csv:Projectile._spawn,SRD-16
-CB-78-1,,"Sets the scene, spawn position, and spawn time, initializes the old-position tracking arrays when enabled, and creates the visual container tagged with projectileInstance; player projectiles get a white-stroked circle texture to distinguish them.",,SRD-16-1
-CB-79,Projectile._update,,Combat-CODE.csv:Projectile._update,SRD-16
-CB-79-1,,"Syncs position from the body, samples old position and rotation at a 30 ms interval for trails, expires at timeLeft through _destroy, runs AI, applies velocity to the body, and renders the frame.",,SRD-16-2
-CB-80,Projectile._canHitEnemy,,Combat-CODE.csv:Projectile._canHitEnemy,SRD-16
-CB-80-1,,Maintains a per-enemy-id timestamp map and allows a hit only once hitEnemyCooldown (default 500 ms) has elapsed for that enemy - how pierce-999 area attacks still hit each enemy once per window.,,SRD-16-3
-CB-81,Projectile._recordHit,,Combat-CODE.csv:Projectile._recordHit,SRD-16
-CB-81-1,,"Called after damage resolves: the pierce counter increments only on the first hit of each unique enemy, and reaching the pierce limit destroys the projectile and returns false.",,SRD-16-4
-CB-82,Projectile._destroy,,Combat-CODE.csv:Projectile._destroy,SRD-16
-CB-82-1,,"Runs the OnKill hook once behind a destroyed guard, destroys the container, and unregisters from GameManager; further calls are no-ops.",,SRD-16-5
-CB-83,Projectile.moveTowards,,Combat-CODE.csv:Projectile.moveTowards,SRD-16
-CB-83-1,,Sets velocity directly toward the target at the projectile's speed with no smoothing - used by homing and seeking projectiles.,,SRD-16-6
-CB-84,Projectile.ricochet,,Combat-CODE.csv:Projectile.ricochet,SRD-16
-CB-84-1,,"Reflects velocity off the normal from the obstacle center, increments the pierce count, and destroys the projectile when pierce is exhausted; ricochet is opt-in per class - each checks the Ricochet upgrade effect itself, there is no generic flag.",,SRD-16-7
-CB-85,Bullet,,Combat-CODE.csv:Bullet,SRD-17
-CB-85-1,,"The base bullet: 10 damage, speed 400, pierce 1, 3 s lifetime, 7 knockback, 300 ms cooldown; on obstacle contact it scatters sparks and either ricochets (Ricochet upgrade) or is destroyed.",,SRD-17-1
-CB-85-2,,"Its AI adds a muzzle light, spark particles every 10 frames, and a burning ember trail every 5 frames when the Burning Bullets buff whitelist matches.",,SRD-17-2
-CB-86,HomingBullet,,Combat-CODE.csv:HomingBullet,SRD-17
-CB-86-1,,"Captures its initial damage on the first AI frame, then steers toward the nearest enemy within 200 px (excluding the enemy it just hit), with a 600 ms retarget lockout stamped on each hit and gradual turning at 0.08 per step.",,SRD-17-3
-CB-86-2,,"Damage decays over the first half of its lifetime toward a minimum multiplier, and each pierce hit multiplies remaining damage by (1 - 0.3) relative to the captured initial damage.",,SRD-17-4
-CB-87,ExplosiveBullet,,Combat-CODE.csv:ExplosiveBullet,SRD-17
-CB-87-1,,"Spawns a BulletExplosion on hitting an enemy, killing an enemy, or hitting an obstacle, guarded to once per tick (lastExplosionTime) so a same-frame hit-plus-kill does not double-explode; the obstacle path also handles the Ricochet upgrade.",,SRD-17-5
-CB-88,BulletExplosion,,Combat-CODE.csv:BulletExplosion,SRD-17
-CB-88-1,,"A stationary area burst: speed 0, pierce 999999, 200 ms lifetime, canCutTiles, and a 500 ms per-enemy hit window that exceeds the lifetime, so each enemy is hit at most once per blast.",,SRD-17-6
-CB-88-2,,"Damage and radius resolve through the modify-explosion hook, then only Attack Damage modifiers apply - never bullet-specific damage upgrades - and damageSource is 'explosion'.",,SRD-17-7
-CB-89,BuckshotBullet,,Combat-CODE.csv:BuckshotBullet,SRD-17
-CB-89-1,,"A spawn-point-only shell: speed 0, 1 ms lifetime, and hit detection disabled by replacing _canHitEnemy; on spawn it releases 3-5 pellets within a 40-degree choke.",,SRD-17-8
-CB-89-2,,"Pellets inherit 60% of the resolved bullet damage and receive Speed, Size, Pierce, and TimeLeft modifiers applied directly, bypassing the player's spawn-time modifier path.",,SRD-17-9
-CB-90,BuckshotPellet,,Combat-CODE.csv:BuckshotPellet,SRD-17
-CB-90-1,,"A low-damage (3) fast pellet with 15 armor penetration and a randomized 250-1000 ms lifetime; it sparks on hit, ricochets with the Ricochet upgrade, and leaves a burning trail when the buff whitelist matches.",,SRD-17-10
-CB-91,hasBurningBullets,,Combat-CODE.csv:hasBurningBullets,SRD-17
-CB-91-1,,Checks the projectile's buffFlags against the BURNING_BULLETS whitelist (Burning Bullets tiers 1-5); any tier enables the burning trail.,,SRD-17-11
-CB-92,spawnBurningTrail,,Combat-CODE.csv:spawnBurningTrail,SRD-17
-CB-92-1,,"Emits ember particles behind a burning projectile; bullet, homing bullet, and pellet AI call it on a frame interval.",,SRD-17-12
-CB-93,Spinner,,Combat-CODE.csv:Spinner,SRD-18
-CB-93-1,,"A persistent orbiting attack: 6 lines at radius 80 spin for 500 ms with 20 damage, pierce 999, and a 1000 ms internal cooldown; AI zeroes its velocity and Player.update calls followPlayer every frame to keep it centered on the player.",,SRD-18-1
-CB-94,Zapper,,Combat-CODE.csv:Zapper,SRD-18
-CB-94-1,,"A short-lived single-target beam (12 damage, 200 ms lifetime, pierce 0, custom rendering); its chain-lightning fields (3 chains, 150 px range, 0.8 decay) and setChainPoints have no live caller, so chaining is dormant.",,SRD-18-2
-CB-95,AcidBullet,,Combat-CODE.csv:AcidBullet,SRD-19
-CB-95-1,,An enemy bullet whose OnKill spawns an AcidExplosion at the impact point carrying through the bullet's scaled damage.,,SRD-19-1
-CB-96,AcidExplosion,,Combat-CODE.csv:AcidExplosion,SRD-19
-CB-96-1,,"A stationary 4 s hazard: 12 damage, piercing 999, canCutTiles, a 100 ms per-enemy hit window, a hitbox that expands over 200 ms with smoke, and a Poison5 debuff applied to the player on contact.",,SRD-19-2
-CB-97,ArrowHeadBodyProj,,Combat-CODE.csv:ArrowHeadBodyProj,SRD-19
-CB-97-1,,"Worm-segment bullets (10 damage, speed 500, canCutTiles) always ricochet off obstacles - OnObstacleCollide reflects unconditionally - and leave a trail; a lowercase onHit() method exists but nothing calls it.",,SRD-19-3
-CB-98,SuperPentagonExplosion,,Combat-CODE.csv:SuperPentagonExplosion,SRD-19
-CB-98-1,,"The pentagon detonation payload (10 damage, size 60): stationary, pierce 999999, 200 ms lifetime with a 500 ms per-enemy hit window, so each enemy takes at most one hit; visuals fade out over the lifetime.",,SRD-19-4
-CB-99,SuperPentagonExplosionDetonation,,Combat-CODE.csv:SuperPentagonExplosionDetonation,SRD-19
-CB-99-1,,A 3.1 s telegraph with zero damage: its color cycles flash faster toward the end and a warning sound fires at the 500 ms cycle mark; on expiry (OnKill) it spawns the SuperPentagonExplosion plus particles and sound.,,SRD-19-5
+CB-01,ChargeQueue.setMax,,Combat-CODE.csv:ChargeQueue.setMax,CB-SRD-01
+CB-01-1,,"Resizing clamps the ceiling to at least one charge, resizes the ready-time and recharge-start arrays, and refills every slot as ready, so a replay from the upgrade ledger restores a full charge pool instead of preserving partial recharges.",,CB-SRD-01-1
+CB-02,ChargeQueue.spend,,Combat-CODE.csv:ChargeQueue.spend,CB-SRD-01
+CB-02-1,,"Spend consumes the first ready charge and starts its recharge at the later of now and the previous charge's ready time, so consecutive spends queue recharges back-to-back instead of overlapping; it returns false and changes nothing when no charge is ready.",,CB-SRD-01-2;CB-SRD-01-3
+CB-03,ChargeQueue.progress,,Combat-CODE.csv:ChargeQueue.progress,CB-SRD-01
+CB-03-1,,"Progress reports the elapsed fraction of cooldown for the earliest-returning recharging slot and saturates at 1 when nothing is recharging, giving the HUD one progress bar per ability.",,CB-SRD-01-4
+CB-04,ChargeQueue.shift,,Combat-CODE.csv:ChargeQueue.shift,CB-SRD-01
+CB-04-1,,"Shift pushes every ready time, recharge start, and last-ready timestamp forward by the given milliseconds, so an intermission freeze pauses recharge timers instead of consuming them.",,CB-SRD-01-5
+CB-05,AbilitySystem.bind,,Combat-CODE.csv:AbilitySystem.bind,CB-SRD-01
+CB-05-1,,"Bind rebuilds the binding list from every UPGRADE_REGISTRY entry that declares an activation block, ordered by activation slot, then resets all charge queues from their defs and re-attaches key handlers.",,CB-SRD-01-6
+CB-05-2,,"Bind calls unbind first, so a scene restart cannot leave the previous scene's key handlers attached and double-fire abilities.",,CB-SRD-01-7
+CB-06,AbilitySystem.rebindKeys,,Combat-CODE.csv:AbilitySystem.rebindKeys,CB-SRD-01
+CB-06-1,,"Removes every key listener and re-attaches one keydown handler per bound key from the keybind store; charges and cooldowns are untouched, so rebinding is safe mid-run.",,CB-SRD-01-8
+CB-07,AbilitySystem.unbind,,Combat-CODE.csv:AbilitySystem.unbind,CB-SRD-01
+CB-07-1,,"Removes all key handlers, clears bindings and charge queues, and drops the frozen state; called on scene shutdown and again at the start of bind to prevent double-firing.",,CB-SRD-01-9
+CB-08,AbilitySystem.setFrozen,,Combat-CODE.csv:AbilitySystem.setFrozen,CB-SRD-01
+CB-08-1,,"Freezing records the freeze start and blocks activations; unfreezing shifts every charge queue by the frozen duration, so recharge progress survives intermissions exactly. Only the transition edges do work.",,CB-SRD-01-10
+CB-09,AbilitySystem.activate,,Combat-CODE.csv:AbilitySystem.activate,CB-SRD-01
+CB-09-1,,"The single entry point for keybinds and mobile buttons: it refuses when there is no scene, when frozen, when the ability is not bound, or when the player does not own it.",,CB-SRD-01-11
+CB-09-2,,"Recharging abilities additionally require a ready charge; the ability's own onActivate decides every other condition, and only then does the queue spend one charge at the stat-modified cooldown.",,CB-SRD-01-12
+CB-10,AbilitySystem.isAvailable,,Combat-CODE.csv:AbilitySystem.isAvailable,CB-SRD-01
+CB-10-1,,"True only when a binding exists, the player owns the upgrade, and either the ability recharges or its consumable effect counter is above zero.",,CB-SRD-01-13
+CB-11,AbilitySystem.getSlots,,Combat-CODE.csv:AbilitySystem.getSlots,CB-SRD-01
+CB-11-1,,"Builds one HUD state per owned ability in slot order: recharging abilities report ready count, ceiling, and progress; consumable abilities report charge pips and are omitted at zero charges.",,CB-SRD-01-14
+CB-11-2,,"Each slot carries its position among ALL registered bindings, not just owned ones, so an ability keeps a fixed on-screen slot for the whole run.",,CB-SRD-01-15
+CB-12,AbilitySystem.resetCharges,,Combat-CODE.csv:AbilitySystem.resetCharges,CB-SRD-01
+CB-12-1,,"Clears every queue and rebuilds one ChargeQueue per recharging binding at its def baseline (activation.charges, default 1); UpgradeSystem.replay calls it before re-applying the ledger so charge upgrades stack from scratch instead of compounding.",,CB-SRD-01-16
+CB-13,AbilitySystem.cooldownFor,,Combat-CODE.csv:AbilitySystem.cooldownFor,CB-SRD-01
+CB-13-1,,"Returns the def's base cooldown, or applies the UpgradeModifierSystem cooldown-stat modifier when the activation declares a cooldownStat.",,CB-SRD-01-17
+CB-14,CollisionManager.setupCollisions,,Combat-CODE.csv:CollisionManager.setupCollisions,CB-SRD-02
+CB-14-1,,"Wires every physics pair: player projectiles vs enemies, enemy projectiles vs player, player vs enemies (overlap for damage plus a solid collider for contact), and, when obstacles exist, projectiles vs obstacles and enemies vs obstacles.",,CB-SRD-02-1
+CB-15,CollisionManager.handleProjectileEnemyCollision,,Combat-CODE.csv:CollisionManager.handleProjectileEnemyCollision,CB-SRD-02
+CB-15-1,,"Reads the projectile and enemy instances from container data and gates on projectile._canHitEnemy(enemy.id), so an enemy still on hit cooldown is skipped entirely.",,CB-SRD-02-2
+CB-15-2,,"Damage is projectile.damage * damageMultiplier, passed through the UpgradeSystem and player-buff modify-hit-enemy hooks, ceiling-rounded, then applied via enemy.takeDamage with the projectile's penetration as armor pen.",,CB-SRD-02-3
+CB-15-3,,"A kill is awarded to the player; otherwise on-hit hooks fire and the projectile survives to pierce again. projectile._recordHit runs after damage, and knockback greater than zero pushes the enemy along the projectile-to-enemy angle with Attack/Knockback modifiers applied.",,CB-SRD-02-4
+CB-16,CollisionManager.handleEnemyProjectilePlayerCollision,,Combat-CODE.csv:CollisionManager.handleEnemyProjectilePlayerCollision,CB-SRD-02
+CB-16-1,,"Applies a per-projectile-id cooldown (hitEnemyCooldown between hits), damages the player with Math.ceil(damage * damageMultiplier), then runs the projectile's OnHitPlayer debuff hook and dispatchProjectileHit.",,CB-SRD-02-5
+CB-16-2,,"The projectile records a hit against the player as enemy id 0, so pierce limits apply, and the player is pushed away from the impact angle at force 150.",,CB-SRD-02-6
+CB-17,CollisionManager.handlePlayerEnemyCollision,,Combat-CODE.csv:CollisionManager.handlePlayerEnemyCollision,CB-SRD-02
+CB-17-1,,"Direct contact damages the player with the ceiling of the enemy's buff-modified Damage stat, gated by a 500 ms per-enemy cooldown (enemy.lastHitPlayerTime), and passes the enemy as hit source so hooks like Thorns can react.",,CB-SRD-02-7
+CB-17-2,,"The enemy's OnHitPlayer hook runs after damage, and the player is pushed away from the contact angle at force 200.",,CB-SRD-02-8
+CB-18,CollisionManager.processProjectileObstacleCollision,,Combat-CODE.csv:CollisionManager.processProjectileObstacleCollision,CB-SRD-02
+CB-18-1,,The process callback decides obstacle interaction: projectiles with canCutTiles pass through; every other projectile is destroyed in the process callback itself.,,CB-SRD-02-9
+CB-19,CollisionManager.processEnemyObstacleCollision,,Combat-CODE.csv:CollisionManager.processEnemyObstacleCollision,CB-SRD-02
+CB-19-1,,"Returns false for enemies flagged isBoss, letting them pass through obstacles; every other enemy collides with obstacles normally.",,CB-SRD-02-10
+CB-20,EnemyManager.spawnEnemy,,Combat-CODE.csv:EnemyManager.spawnEnemy,CB-SRD-03
+CB-20-1,,"Looks the class up in the enemy registry by type id and warns and returns null for unknown ids; an unspecified position spawns at a random world edge, 50 px off-screen.",,CB-SRD-03-1
+CB-20-2,,"After SetDefaults, the current wave's difficulty scales health, damage, and speed (speed respects the enemy's speedCap) and maxHealth is set to the scaled health; spawnEnemy with dropBundle false disables bundle drops for the instance. The diamond waitFrames reduction is a known defect: the >15 and >20 branches are unreachable because the >10 test catches every later wave first.",,CB-SRD-03-2
+CB-20-3,,"The optional configure callback runs last, so spawners can override anything including wave scaling; the enemy is then _spawn'd with the next sequential id and registered in the enemy group.",,CB-SRD-03-3
+CB-21,EnemyManager.update,,Combat-CODE.csv:EnemyManager.update,CB-SRD-03
+CB-21-1,,"Iterates enemies backwards, splicing out destroyed ones and calling _update on the rest, then iterates enemy projectiles backwards, destroying and removing destroyed or out-of-bounds projectiles and calling _update on the survivors.",,CB-SRD-03-4
+CB-22,EnemyManager.clear,,Combat-CODE.csv:EnemyManager.clear,CB-SRD-03
+CB-22-1,,"_destroys every enemy and enemy projectile, empties both tracking arrays, and clears both physics groups - the silent teardown path used at wave end and scene shutdown.",,CB-SRD-03-5
+CB-23,ProjectileManager.fireLaser,,Combat-CODE.csv:ProjectileManager.fireLaser,CB-SRD-04
+CB-23-1,,"Draws a placeholder 1000 px raycast line along the aim angle; the class header marks it deprecated because Player.ts now handles projectile firing directly, and no live code path calls it.",,CB-SRD-04-1
+CB-24,ProjectileManager.fireZapper,,Combat-CODE.csv:ProjectileManager.fireZapper,CB-SRD-04
+CB-24-1,,"Placeholder chain-lightning graphics only; the comment claims chaining lives in CollisionManager, but no chain logic exists there and nothing calls this method.",,CB-SRD-04-2
+CB-25,ProjectileManager.activateFlamer,,Combat-CODE.csv:ProjectileManager.activateFlamer,CB-SRD-04
+CB-25-1,,Legacy flamer placeholder kept for compatibility; the live flamer attack reuses the player's single activeFlame instance instead.,,CB-SRD-04-3
+CB-26,ProjectileManager.activateSpinner,,Combat-CODE.csv:ProjectileManager.activateSpinner,CB-SRD-04
+CB-26-1,,"Legacy spinner placeholder with a 16 ms timer; the live spinner is the player's activeSpinner instance, re-centered by Player.update.",,CB-SRD-04-4
+CB-27,Ability,,Combat-CODE.csv:Ability,CB-SRD-20
+CB-27-1,,"The abstract ability contract: a config carrying a cooldown, canUse gating on elapsed time since last use, markUsed stamping it, and abstract update/onDeath hooks; no code in the repo currently instantiates this framework - enemies implement their behavior inline.",,CB-SRD-20-1
+CB-28,DashAbility,,Combat-CODE.csv:DashAbility,CB-SRD-20
+CB-28-1,,"Dashes the owner toward the player when within 200 px trigger distance, sustaining dash velocity for 300 ms on a 3 s cooldown (default config).",,CB-SRD-20-2
+CB-29,ExplodeAbility,,Combat-CODE.csv:ExplodeAbility,CB-SRD-20
+CB-29-1,,On death it detonates an expanding circle dealing 25 damage within an 80 px radius (default config); its update hook is empty.,,CB-SRD-20-3
+CB-30,ShieldAbility,,Combat-CODE.csv:ShieldAbility,CB-SRD-20
+CB-30-1,,"Activates when canUse passes, runs a shieldHealth pool for shieldDuration milliseconds, deactivates on expiry, and exposes absorbDamage plus an isActive query; the shield visual follows the owner.",,CB-SRD-20-4
+CB-31,ShootAbility,,Combat-CODE.csv:ShootAbility,CB-SRD-20
+CB-31-1,,"Fires toward the player on its update tick and emits an event intended for ProjectileManager to create the enemy projectile - a dead path, since the ability framework has no live consumers.",,CB-SRD-20-5
+CB-32,SplitAbility,,Combat-CODE.csv:SplitAbility,CB-SRD-20
+CB-32-1,,"On death it skips enemies below radius 10 and otherwise emits enemy-split events for splitCount children with config-percent health and size, spawned in a spread pattern; MainScene listens for the event, but the ability itself is never instantiated.",,CB-SRD-20-6
+CB-33,createAbility,,Combat-CODE.csv:createAbility,CB-SRD-20
+CB-33-1,,"Factory mapping 'dash', 'explode', 'split', 'shoot', and 'shield' to their ability classes and throwing on unknown type ids; unused by current code.",,CB-SRD-20-7
+CB-34,Player.move,,Combat-CODE.csv:Player.move,CB-SRD-05
+CB-34-1,,"Normalizes the movement axis and sets body velocity to GameManager stats.speed * buffStats MoveSpeed, so diagonals are not faster and every MoveSpeed buff or debuff scales the player's speed.",,CB-SRD-05-1
+CB-35,Player.rotateTowards,,Combat-CODE.csv:Player.rotateTowards,CB-SRD-05
+CB-35-1,,"Snaps the player's rotation directly at the target (angle + PI/2), so aiming is instant and independent of movement direction.",,CB-SRD-05-2
+CB-36,Player.shoot,,Combat-CODE.csv:Player.shoot,CB-SRD-06
+CB-36-1,,"Fires only when now - lastFireTime has exceeded a probe projectile's cooldown divided by max(0.1, FireRate buff stat), so fire-rate upgrades and debuffs scale the gate but can never divide by zero.",,CB-SRD-06-1
+CB-36-2,,"Each shot is recorded for wave validation (recordShotFired), bullets fire from every polygon vertex pointing outward, and multishot adds spread shots at 0.3-radian intervals.",,CB-SRD-06-2
+CB-37,Player.spawnProjectile,,Combat-CODE.csv:Player.spawnProjectile,CB-SRD-06
+CB-37-1,,"Routes by attack type: the flamer reuses the single activeFlame instance, the spinner is the singleton whose pierce is set to the player's side count, and every other attack type builds a fresh projectile from the active class.",,CB-SRD-06-3
+CB-38,Player.getActiveProjectileClass,,Combat-CODE.csv:Player.getActiveProjectileClass,CB-SRD-06
+CB-38-1,,"Maps the current attack type to its projectile class: bullet resolves through getBulletVariantClass, while laser, zapper, flamer, and spinner map to their dedicated classes.",,CB-SRD-06-4
+CB-39,Player.NewProjectile,,Combat-CODE.csv:Player.NewProjectile,CB-SRD-06
+CB-39-1,,"Runs SetDefaults on the new projectile, plays its spawn sound at most once per shot (guarded by firedSoundThisShot), applies upgrade modifiers, then hands the instance to scene.spawnProjectile for registration.",,CB-SRD-06-5;CB-SRD-16-8
+CB-40,Player.getBulletVariantClass,,Combat-CODE.csv:Player.getBulletVariantClass,CB-SRD-06
+CB-40-1,,"Asks UpgradeSystem for the owned bullet variant: homing, explosive, and buckshot upgrades select HomingBullet, ExplosiveBullet, or BuckshotBullet; without one, the base Bullet is used.",,CB-SRD-06-6
+CB-41,Player.applyUpgradeModifiers,,Combat-CODE.csv:Player.applyUpgradeModifiers,CB-SRD-06
+CB-41-1,,"Applies Speed, Size, Pierce, and TimeLeft upgrade modifiers to the projectile at spawn; damage is deliberately not applied here because target-specific and Attack Damage modifiers resolve at hit time.",,CB-SRD-06-7
+CB-42,Player.takeDamage,,Combat-CODE.csv:Player.takeDamage,CB-SRD-07
+CB-42-1,,"While shielded, all damage is ignored (early return); otherwise the modify-player-hurt upgrade and buff hooks run, the DamageTaken buff stat scales the amount, and GameManager.takeDamage applies it while wave validation records the hit.",,CB-SRD-07-1
+CB-42-2,,The hit flashes the player red for 100 ms and plays the player_hurt sound behind the stacking guard.,,CB-SRD-07-2
+CB-43,Player._updateBuffs,,Combat-CODE.csv:Player._updateBuffs,CB-SRD-07
+CB-43-1,,"Ticks the player's buffs every frame: positive LifeRegen heals through GameManager.heal scaled to the fixed step, and negative LifeRegen ticks damage through takeDamage, also recorded for wave validation.",,CB-SRD-07-3
+CB-44,Player.activateShield,,Combat-CODE.csv:Player.activateShield,CB-SRD-07
+CB-44-1,,"Requires a positive shield effect from UpgradeEffectSystem, consumes one charge, sets shielded, and schedules deactivation after 3 seconds; it returns false when the effect is declined or unavailable.",,CB-SRD-07-4
+CB-45,Player.update,,Combat-CODE.csv:Player.update,CB-SRD-08
+CB-45-1,,"Syncs the player position from the physics body, updates the player light, continues an active dash, and moves the active spinner to the player's position.",,CB-SRD-08-1
+CB-45-2,,"Iterates projectiles backwards: destroyed or out-of-bounds projectiles are _destroy'd, spliced out, and clear the activeSpinner/activeFlame references; the survivors get _update().",,CB-SRD-08-2
+CB-46,Player.performDash,,Combat-CODE.csv:Player.performDash,CB-SRD-05
+CB-46-1,,"Plays the dash sound, picks the dash direction from current velocity or falls back to facing (rotation minus PI/2), sets isDashing and a dashEndTime dashDuration (200 ms) out, and applies the DashSpeed upgrade modifier to the base 500 dash speed.",,CB-SRD-05-3
+CB-46-2,,"While dashing, Player.update keeps the modified velocity until dashEndTime, after which normal movement resumes.",,CB-SRD-05-4
+CB-47,Player.clearProjectiles,,Combat-CODE.csv:Player.clearProjectiles,CB-SRD-08
+CB-47-1,,"Destroys every live projectile, empties the list, nulls the active spinner and flame references, and clears the projectile group - the end-of-round cleanup path.",,CB-SRD-08-3
+CB-48,Player.updatePolygon,,Combat-CODE.csv:Player.updatePolygon,CB-SRD-08
+CB-48-1,,"Redraws the polygon sprite, regenerating the texture when the side count changed, then rescales the physics hitbox to radius * hitboxSize, where hitboxSize interpolates 0.65..1.0 as sides grow 3..8; side-count changes call this to resync sprite and hitbox.",,CB-SRD-08-4
+CB-49,Enemy.OnDeath,,Combat-CODE.csv:Enemy.OnDeath,CB-SRD-11
+CB-49-1,,"The default death plays the death sound and bursts sides..sides+2 polygon particles at the enemy's position; subclasses override to add splits, explosions, or dissolves.",,CB-SRD-11-1
+CB-50,Enemy.DropBundles,,Combat-CODE.csv:Enemy.DropBundles,CB-SRD-11
+CB-50-1,,"Gated by canDropBundle, it drops Between(bundleDropMin, bundleDropMax) bundles and scatters them by up to 20 px when more than one drops.",,CB-SRD-11-2
+CB-50-2,,"Each drop emits an upgrade-bundle event carrying the position, the enemy's bundleDropChance, and an optional forced rarity used by boss drop tables.",,CB-SRD-11-3
+CB-51,Enemy.moveTowards,,Combat-CODE.csv:Enemy.moveTowards,CB-SRD-10
+CB-51-1,,"Steers velocity toward the target with 0.15 lerp smoothing and rotates facing toward the movement direction at 0.1 per step; subclasses override it for flee, dash, and seek variants.",,CB-SRD-10-1
+CB-52,Enemy.applyKnockback,,Combat-CODE.csv:Enemy.applyKnockback,CB-SRD-10
+CB-52-1,,"Enemies with knockbackResistance >= 1 are immune; otherwise the impulse is scaled by (1 - resistance) and knockbackEndTime is set 100 ms out, during which the AI cannot overwrite the knockback velocity.",,CB-SRD-10-2
+CB-53,Enemy.effectiveDefense,,Combat-CODE.csv:Enemy.effectiveDefense,CB-SRD-09
+CB-53-1,,"Defense is buff-modified, reduced by the attacker's penetration, and clamped at zero - effective defense can never go negative, so penetration beyond defense yields no bonus damage.",,CB-SRD-09-1
+CB-54,Enemy.takeDamage,,Combat-CODE.csv:Enemy.takeDamage,CB-SRD-09
+CB-54-1,,"Destroyed enemies ignore further damage; the OnHit hook runs first and can cancel the hit entirely (returning false), which is how hexagon shields and boss spawn immunity work.",,CB-SRD-09-2
+CB-54-2,,"After the modify-enemy-hurt dispatch, the amount is reduced by effective defense, floored at 1, then scaled by the DamageTaken buff stat; health drops, a white flash runs 50 ms, the hit sound plays behind the stacking guard, and health at or below zero triggers _die().",,CB-SRD-09-3;CB-SRD-09-6
+CB-55,Enemy.takeBuffDamage,,Combat-CODE.csv:Enemy.takeBuffDamage,CB-SRD-09
+CB-55-1,,"The damage-over-time path: it skips armor, OnHit cancellation, and the hit flash, applies the amount directly to health, and emits a damage-dealt event with source 'dot'; a killing DoT still runs the full death flow.",,CB-SRD-09-4
+CB-56,Enemy._updateBuffs,,Combat-CODE.csv:Enemy._updateBuffs,CB-SRD-09
+CB-56-1,,"Ticks buffs each frame: LifeRegen is clamped to maxHealth, and negative regeneration runs through takeBuffDamage, returning true when it kills so the caller skips the rest of the frame.",,CB-SRD-09-5
+CB-57,Enemy._spawn,,Combat-CODE.csv:Enemy._spawn,CB-SRD-11
+CB-57-1,,"Finalizes maxHealth from the stat-modified health, tags the container with isEnemy and enemyInstance data for collision lookup, builds the gray polygon sprite tinted with the enemy color, and sets hitboxRadius = radius * scale * hitboxSize.",,CB-SRD-11-4
+CB-57-2,,"When DEV_SETTINGS enables them, a health bar and health text are attached above the enemy.",,CB-SRD-11-5
+CB-58,Enemy._update,,Combat-CODE.csv:Enemy._update,CB-SRD-10
+CB-58-1,,"Tracks old position, velocity, and rotation at a 30 ms interval for trail rendering; when PreAI returns true and the knockback window has elapsed, the enemy moves toward the player and runs AI, otherwise both are skipped.",,CB-SRD-10-3
+CB-58-2,,"Body velocity is set to velocity * buffStats MoveSpeed each frame, then the frame renders through the PreDraw/Draw/PostDraw hook order with buff draw hooks, and the health bar updates.",,CB-SRD-10-4
+CB-59,Enemy._die,,Combat-CODE.csv:Enemy._die,CB-SRD-11
+CB-59-1,,"Marks the enemy destroyed, clears buffs, emits enemy-killed carrying the registry type id (falling back to the class name), runs OnDeath, destroys the health bar and text, then fades the container out (alpha 0, scale 1.5, 200 ms) before destroying it.",,CB-SRD-11-6
+CB-60,Enemy._destroy,,Combat-CODE.csv:Enemy._destroy,CB-SRD-11
+CB-60-1,,"The silent removal path: it destroys the health bar, text, and container without particles, kill events, or OnDeath - used when the scene tears down rather than when the enemy dies in play.",,CB-SRD-11-7
+CB-61,Diamond,,Combat-CODE.csv:Diamond,CB-SRD-12
+CB-61-1,,"Runs a frame-counted dash cycle - wait 240 frames, dash 60 frames toward the player, recover 60 frames, repeat - and EnemyManager shortens the wait on later waves (its >15 and >20 branches are unreachable due to branch order; see the spawning requirement).",,CB-SRD-12-1
+CB-62,Dodecahedron,,Combat-CODE.csv:Dodecahedron,CB-SRD-14
+CB-62-1,,"Spawn immunity lasts 1000 ms: OnHit returns false while invincible, and a 1.3x scale animates down to normal size; every other hit flashes the hit color for 100 ms.",,CB-SRD-14-1
+CB-62-2,,"Phase 1 cycles five styles on timers: chase for 6 s, three committed dashes (800 ms each, 350 ms apart, direction sampled once at dash start), a 2 s post-dash idle, an eight-shot bullet storm at half speed (750 ms between shots), and a teleport to a point 200-400 px from the player with 500 ms shrink/grow wind-ups.",,CB-SRD-14-2
+CB-62-3,,The bullet storm fires DodecahedronBullets radially outward from all 12 corners at half the boss's damage; death runs the Normal-difficulty-only drop table (Legendary through Common rows) scattered around the death point.,,CB-SRD-14-3
+CB-63,Hexagon,,Combat-CODE.csv:Hexagon,CB-SRD-12
+CB-63-1,,"Carries a shield at 65% of max health: OnHit absorbs damage into the shield and returns false while it holds, the shield breaks at zero and recharges after a 5 s delay, and PreAI re-activates it on first spawn or after the recharge.",,CB-SRD-12-2
+CB-63-2,,"While shielded, knockback is blocked, and the shield visual pulses alpha between 0.4 and 0.8.",,CB-SRD-12-3
+CB-64,Octogon,,Combat-CODE.csv:Octogon,CB-SRD-12
+CB-64-1,,"On death it splits into two square enemies at its position, spawned without bundle drops.",,CB-SRD-12-4
+CB-65,Pentagon,,Combat-CODE.csv:Pentagon,CB-SRD-12
+CB-65-1,,"Teleports on a 1250 ms timer to a point 150-300 px from the player, with 300 ms shrink and grow wind-ups and spark particles marking the target.",,CB-SRD-12-5
+CB-66,SeekingSquare,,Combat-CODE.csv:SeekingSquare,CB-SRD-12
+CB-66-1,,Seeks the player with a turn-rate-limited heading (overriding moveTowards) and on death spawns an AcidExplosion whose damage equals its own damage stat (30).,,CB-SRD-12-6
+CB-67,Square,,Combat-CODE.csv:Square,CB-SRD-12
+CB-67-1,,Flees the player below half health and regenerates 0.3 health per second scaled to the fixed step while fleeing.,,CB-SRD-12-7
+CB-68,SuperDiamond,,Combat-CODE.csv:SuperDiamond,CB-SRD-13
+CB-68-1,,"Runs the diamond dash cycle timed in scene-time milliseconds instead of frames: wait, dash, and recover phases driven by phaseStartTime timestamps, with PreAI and an overridden moveTowards for the dash phases.",,CB-SRD-13-1
+CB-69,SuperHexagon,,Combat-CODE.csv:SuperHexagon,CB-SRD-13
+CB-69-1,,Combines the hexagon shield with ring fire: it fires SuperHexagonProj volleys radially from its corners plus player-directed shots while slowly repositioning with smoothed rotation.,,CB-SRD-13-2
+CB-70,SuperOctogon,,Combat-CODE.csv:SuperOctogon,CB-SRD-13
+CB-70-1,,"Summons seeking_square minions on a 4 s timer with up to 45 degrees of spread around the player direction, capped at 5 alive and 15 total for its lifetime.",,CB-SRD-13-3
+CB-71,SuperPentagon,,Combat-CODE.csv:SuperPentagon,CB-SRD-13
+CB-71-1,,"Teleports with wind-up and wind-down scale animations like the pentagon, and on death spawns a SuperPentagonExplosionDetonation at its position.",,CB-SRD-13-4
+CB-72,SuperSquare,,Combat-CODE.csv:SuperSquare,CB-SRD-13
+CB-72-1,,Fires an AcidBullet at the player on a 3 s cooldown.,,CB-SRD-13-5
+CB-73,SuperTriangle,,Combat-CODE.csv:SuperTriangle,CB-SRD-13
+CB-73-1,,Fires EnemyBullets at the player on a fire cooldown at half its damage stat (50 becomes 25).,,CB-SRD-13-6
+CB-74,SuspiciousSquare,,Combat-CODE.csv:SuspiciousSquare,CB-SRD-12
+CB-74-1,,"Waits 3 s, then grows over 5 s to 1.75x scale and transforms into a super_octogon at its position; the disguise renders at reduced alpha.",,CB-SRD-12-8
+CB-75,ArrowHeadPart,,Combat-CODE.csv:ArrowHeadPart,CB-SRD-15
+CB-75-1,,"Every part shares the head's health pool: takeDamage on any segment routes the resolved damage to the head (tModLoader realLife style), so the worm dies as one enemy, and buffTarget redirects buffs to the head.",,CB-SRD-15-1
+CB-75-2,,"ConfigureAsSegment assigns the part its chain index, leader/follower links, and config-derived stats; segments never steer - PreAI returns false, so their position is fully owned by the chain.",,CB-SRD-15-2
+CB-75-3,,"FollowLeader places a part at its spacing along the leader's trail, and a segment whose head or leader chain is gone dissolves instead of persisting.",,CB-SRD-15-3
+CB-76,ArrowHeadHead,,Combat-CODE.csv:ArrowHeadHead,CB-SRD-15
+CB-76-1,,"The head is the only thinking part: it is immune during its spawn-immunity window, builds the body/tail chain on its first frame, and drives every follower's AI itself through UpdateChain (guarded at 256 links), skipping destroyed parts and re-linking broken chains.",,CB-SRD-15-4
+CB-76-2,,"Movement is a turn-rate-limited heading with eased speed: charge attacks commit to the player's sampled position with a range-scaled speed, far mode orbits the player to re-approach, and volley attacks fire on an interval, skipped while charging; all its sound helpers stop the previous instance before replaying.",,CB-SRD-15-5;CB-SRD-09-6
+CB-76-3,,OnHit returns false while spawn-immune; death dissolves each follower with a staggered delay (deathStaggerMs per index) and DropBundles scatters the config's drop table rows at random angles and distances.,,CB-SRD-15-6
+CB-77,ArrowHeadBody,,Combat-CODE.csv:ArrowHeadBody,CB-SRD-15
+CB-77-1,,"Body segments fire an ArrowHeadBodyProj at the player whenever their randomized cooldown (3-7 s) expires, at half the segment's damage; the head's UpdateChain calls their AI directly because PreAI returns false.",,CB-SRD-15-7
+CB-77-2,,PreAI dissolves an orphaned segment - head destroyed and no dissolve already scheduled - so waves can still complete after the head dies.,,CB-SRD-15-8
+CB-78,Projectile._spawn,,Combat-CODE.csv:Projectile._spawn,CB-SRD-16
+CB-78-1,,"Sets the scene, spawn position, and spawn time, initializes the old-position tracking arrays when enabled, and creates the visual container tagged with projectileInstance; player projectiles get a white-stroked circle texture to distinguish them.",,CB-SRD-16-1
+CB-79,Projectile._update,,Combat-CODE.csv:Projectile._update,CB-SRD-16
+CB-79-1,,"Syncs position from the body, samples old position and rotation at a 30 ms interval for trails, expires at timeLeft through _destroy, runs AI, applies velocity to the body, and renders the frame.",,CB-SRD-16-2
+CB-80,Projectile._canHitEnemy,,Combat-CODE.csv:Projectile._canHitEnemy,CB-SRD-16
+CB-80-1,,Maintains a per-enemy-id timestamp map and allows a hit only once hitEnemyCooldown (default 500 ms) has elapsed for that enemy - how pierce-999 area attacks still hit each enemy once per window.,,CB-SRD-16-3
+CB-81,Projectile._recordHit,,Combat-CODE.csv:Projectile._recordHit,CB-SRD-16
+CB-81-1,,"Called after damage resolves: the pierce counter increments only on the first hit of each unique enemy, and reaching the pierce limit destroys the projectile and returns false.",,CB-SRD-16-4
+CB-82,Projectile._destroy,,Combat-CODE.csv:Projectile._destroy,CB-SRD-16
+CB-82-1,,"Runs the OnKill hook once behind a destroyed guard, destroys the container, and unregisters from GameManager; further calls are no-ops.",,CB-SRD-16-5
+CB-83,Projectile.moveTowards,,Combat-CODE.csv:Projectile.moveTowards,CB-SRD-16
+CB-83-1,,Sets velocity directly toward the target at the projectile's speed with no smoothing - used by homing and seeking projectiles.,,CB-SRD-16-6
+CB-84,Projectile.ricochet,,Combat-CODE.csv:Projectile.ricochet,CB-SRD-16
+CB-84-1,,"Reflects velocity off the normal from the obstacle center, increments the pierce count, and destroys the projectile when pierce is exhausted; ricochet is opt-in per class - each checks the Ricochet upgrade effect itself, there is no generic flag.",,CB-SRD-16-7
+CB-85,Bullet,,Combat-CODE.csv:Bullet,CB-SRD-17
+CB-85-1,,"The base bullet: 10 damage, speed 400, pierce 1, 3 s lifetime, 7 knockback, 300 ms cooldown; on obstacle contact it scatters sparks and either ricochets (Ricochet upgrade) or is destroyed.",,CB-SRD-17-1
+CB-85-2,,"Its AI adds a muzzle light, spark particles every 10 frames, and a burning ember trail every 5 frames when the Burning Bullets buff whitelist matches.",,CB-SRD-17-2
+CB-86,HomingBullet,,Combat-CODE.csv:HomingBullet,CB-SRD-17
+CB-86-1,,"Captures its initial damage on the first AI frame, then steers toward the nearest enemy within 200 px (excluding the enemy it just hit), with a 600 ms retarget lockout stamped on each hit and gradual turning at 0.08 per step.",,CB-SRD-17-3
+CB-86-2,,"Damage decays over the first half of its lifetime toward a minimum multiplier, and each pierce hit multiplies remaining damage by (1 - 0.3) relative to the captured initial damage.",,CB-SRD-17-4
+CB-87,ExplosiveBullet,,Combat-CODE.csv:ExplosiveBullet,CB-SRD-17
+CB-87-1,,"Spawns a BulletExplosion on hitting an enemy, killing an enemy, or hitting an obstacle, guarded to once per tick (lastExplosionTime) so a same-frame hit-plus-kill does not double-explode; the obstacle path also handles the Ricochet upgrade.",,CB-SRD-17-5
+CB-88,BulletExplosion,,Combat-CODE.csv:BulletExplosion,CB-SRD-17
+CB-88-1,,"A stationary area burst: speed 0, pierce 999999, 200 ms lifetime, canCutTiles, and a 500 ms per-enemy hit window that exceeds the lifetime, so each enemy is hit at most once per blast.",,CB-SRD-17-6
+CB-88-2,,"Damage and radius resolve through the modify-explosion hook, then only Attack Damage modifiers apply - never bullet-specific damage upgrades - and damageSource is 'explosion'.",,CB-SRD-17-7
+CB-89,BuckshotBullet,,Combat-CODE.csv:BuckshotBullet,CB-SRD-17
+CB-89-1,,"A spawn-point-only shell: speed 0, 1 ms lifetime, and hit detection disabled by replacing _canHitEnemy; on spawn it releases 3-5 pellets within a 40-degree choke.",,CB-SRD-17-8
+CB-89-2,,"Pellets inherit 60% of the resolved bullet damage and receive Speed, Size, Pierce, and TimeLeft modifiers applied directly, bypassing the player's spawn-time modifier path.",,CB-SRD-17-9
+CB-90,BuckshotPellet,,Combat-CODE.csv:BuckshotPellet,CB-SRD-17
+CB-90-1,,"A low-damage (3) fast pellet with 15 armor penetration and a randomized 250-1000 ms lifetime; it sparks on hit, ricochets with the Ricochet upgrade, and leaves a burning trail when the buff whitelist matches.",,CB-SRD-17-10
+CB-91,hasBurningBullets,,Combat-CODE.csv:hasBurningBullets,CB-SRD-17
+CB-91-1,,Checks the projectile's buffFlags against the BURNING_BULLETS whitelist (Burning Bullets tiers 1-5); any tier enables the burning trail.,,CB-SRD-17-11
+CB-92,spawnBurningTrail,,Combat-CODE.csv:spawnBurningTrail,CB-SRD-17
+CB-92-1,,"Emits ember particles behind a burning projectile; bullet, homing bullet, and pellet AI call it on a frame interval.",,CB-SRD-17-12
+CB-93,Spinner,,Combat-CODE.csv:Spinner,CB-SRD-18
+CB-93-1,,"A persistent orbiting attack: 6 lines at radius 80 spin for 500 ms with 20 damage, pierce 999, and a 1000 ms internal cooldown; AI zeroes its velocity and Player.update calls followPlayer every frame to keep it centered on the player.",,CB-SRD-18-1
+CB-94,Zapper,,Combat-CODE.csv:Zapper,CB-SRD-18
+CB-94-1,,"A short-lived single-target beam (12 damage, 200 ms lifetime, pierce 0, custom rendering); its chain-lightning fields (3 chains, 150 px range, 0.8 decay) and setChainPoints have no live caller, so chaining is dormant.",,CB-SRD-18-2
+CB-95,AcidBullet,,Combat-CODE.csv:AcidBullet,CB-SRD-19
+CB-95-1,,An enemy bullet whose OnKill spawns an AcidExplosion at the impact point carrying through the bullet's scaled damage.,,CB-SRD-19-1
+CB-96,AcidExplosion,,Combat-CODE.csv:AcidExplosion,CB-SRD-19
+CB-96-1,,"A stationary 4 s hazard: 12 damage, piercing 999, canCutTiles, a 100 ms per-enemy hit window, a hitbox that expands over 200 ms with smoke, and a Poison5 debuff applied to the player on contact.",,CB-SRD-19-2
+CB-97,ArrowHeadBodyProj,,Combat-CODE.csv:ArrowHeadBodyProj,CB-SRD-19
+CB-97-1,,"Worm-segment bullets (10 damage, speed 500, canCutTiles) always ricochet off obstacles - OnObstacleCollide reflects unconditionally - and leave a trail; a lowercase onHit() method exists but nothing calls it.",,CB-SRD-19-3
+CB-98,SuperPentagonExplosion,,Combat-CODE.csv:SuperPentagonExplosion,CB-SRD-19
+CB-98-1,,"The pentagon detonation payload (10 damage, size 60): stationary, pierce 999999, 200 ms lifetime with a 500 ms per-enemy hit window, so each enemy takes at most one hit; visuals fade out over the lifetime.",,CB-SRD-19-4
+CB-99,SuperPentagonExplosionDetonation,,Combat-CODE.csv:SuperPentagonExplosionDetonation,CB-SRD-19
+CB-99-1,,A 3.1 s telegraph with zero damage: its color cycles flash faster toward the end and a warning sound fires at the 500 ms cycle mark; on expiry (OnKill) it spawns the SuperPentagonExplosion plus particles and sound.,,CB-SRD-19-5

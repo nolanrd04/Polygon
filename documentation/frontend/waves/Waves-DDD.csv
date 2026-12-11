@@ -1,198 +1,198 @@
 ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
-WV-01,WaveManager.startNextWave,,Waves-CODE.csv:WaveManager.startNextWave,SRD-01
-WV-01-1,,"startNextWave flips waveActive, publishes the wave through GameManager.setWave, plans the roster, resets enemiesSpawned and totalEnemiesToSpawn, starts the gradual spawner, marks the wave-start frame, runs GameManager.startWave, and emits wave-start.",,SRD-01-1
-WV-01-2,,startNextWave forwards currentWave - 1 to EnemyManager.setCurrentWave before any spawning begins.,,SRD-01-2
-WV-02,WaveManager.planWave,,Waves-CODE.csv:WaveManager.planWave,SRD-02;SRD-04
-WV-02-1,,"planWave reads the server wave plan through getWavePlan and, when present, adopts its spawn and boss lists and totals the per-enemy fragment allocations into the wave budget.",,SRD-02-1
-WV-02-2,,"Without a server plan, planWave takes scheduled boss types from the difficulty, draws regular enemy types by spawn weight, rolls a wave budget, and distributes it across the full roster.",,SRD-02-2
-WV-02-3,,planWave assigns planIndex sequentially: regular spawns receive 0..n-1 and bosses continue after them.,,SRD-02-3
-WV-02-4,,planWave halves the rolled enemy count with Math.floor(enemyCount * 0.5) when the difficulty schedules bosses for the wave.,,SRD-04-3
-WV-03,WaveManager.spawnPlanned,,Waves-CODE.csv:WaveManager.spawnPlanned,SRD-03
-WV-03-1,,"spawnPlanned spawns the enemy through EnemyManager and, in the spawn callback, writes the planned fragment counts and planIndex onto the enemy instance.",,SRD-03-2
-WV-04,WaveManager.spawnBossesDelayed,,Waves-CODE.csv:WaveManager.spawnBossesDelayed,SRD-04
-WV-04-1,,spawnBossesDelayed schedules a 2000ms delayed call that spawns every planned boss once the timer fires.,,SRD-04-2
-WV-05,WaveManager.spawnEnemiesGradually,,Waves-CODE.csv:WaveManager.spawnEnemiesGradually,SRD-03
-WV-05-1,,spawnEnemiesGradually runs a repeating timer at the difficulty spawn delay that spawns one planned enemy per tick and destroys itself once enemiesSpawned reaches the roster size.,,SRD-03-1
-WV-06,WaveManager.selectWeightedRandom,,Waves-CODE.csv:WaveManager.selectWeightedRandom,SRD-03
-WV-06-1,,"selectWeightedRandom sums the weights, picks random() * total, subtracts each weight in order until the remainder is <= 0, and falls back to the first entry.",,SRD-03-3
-WV-07,WaveManager.isWaveComplete,,Waves-CODE.csv:WaveManager.isWaveComplete,SRD-01
-WV-07-1,,"isWaveComplete requires waveActive, enemiesSpawned >= totalEnemiesToSpawn, and EnemyManager.getActiveCount() === 0.",,SRD-01-3
-WV-08,WaveManager.completeWave,,Waves-CODE.csv:WaveManager.completeWave,SRD-01;SRD-15
-WV-08-1,,"completeWave clears waveActive, runs the dev payout audit, awaits waveValidation.completeWave, emits clear-projectiles, emits evolution-milestone on waves divisible by 6, pays fragmentBudget.bonus through GameManager.completeWave, increments and republishes the wave, and emits wave-start.",,SRD-01-4
-WV-08-2,,"WaveManager.completeWave warns on a failed validation result but continues clearing projectiles, paying the bonus and incrementing the wave.",,SRD-15-5
-WV-09,WaveManager.logFragmentCheck,,Waves-CODE.csv:WaveManager.logFragmentCheck,SRD-07
-WV-09-1,,"logFragmentCheck, dev-only and only while alive with a budget in hand, compares waveValidation.getFragmentsEarned() against the budget per tier and logs a mismatch warning.",,SRD-07-4
-WV-10,WaveManager.isPrime,,Waves-CODE.csv:WaveManager.isPrime,SRD-01
-WV-10-1,,isPrime returns false below 2 and otherwise trial-divides by every integer from 2 up to sqrt(num).,,SRD-01-5
-WV-11,WaveManager.setWave,,Waves-CODE.csv:WaveManager.setWave,SRD-01
-WV-11-1,,"setWave assigns currentWave, clears waveActive and both spawn counters, calls GameManager.setWave, and emits wave-start.",,SRD-01-6
-WV-12,addFragmentCounts,,Waves-CODE.csv:addFragmentCounts,SRD-08
-WV-12-1,,addFragmentCounts sums two wallets tier by tier into a new record.,,SRD-08-1
-WV-13,totalFragments,,Waves-CODE.csv:totalFragments,SRD-08
-WV-13-1,,totalFragments sums the counts across all five tiers.,,SRD-08-2
-WV-14,pointsToFragments,,Waves-CODE.csv:pointsToFragments,SRD-08
-WV-14-1,,pointsToFragments converts a point balance into commons at COMMONS_PER_OLD_POINT (50) per point.,,SRD-08-3
-WV-15,fragmentPolygon,,Waves-CODE.csv:fragmentPolygon,SRD-12
-WV-15-1,,"fragmentPolygon computes the hollow-polygon icon geometry: one vertex up, radius 8, per-tier side counts.",,SRD-12-2
-WV-15-2,,fragmentPolygon builds a regular polygon of FRAGMENT_SIDES sides starting at -PI/2 (vertex up) around an optional center at the given radius.,,SRD-12-5
-WV-16,getUpgradePrice,,Waves-CODE.csv:getUpgradePrice,SRD-10
-WV-16-1,,"getUpgradePrice prices an upgrade as {tier: upgrade.rarity, amount: upgrade.cost}.",,SRD-10-1
-WV-17,getRollPrice,,Waves-CODE.csv:getRollPrice,SRD-10
-WV-17-1,,getRollPrice applies ceil(amount * (100 - discountPercent) / 100) when the offer is discounted and the full price otherwise.,,SRD-10-2
-WV-18,rollOfferDiscounts,,Waves-CODE.csv:rollOfferDiscounts,SRD-10
-WV-18-1,,rollOfferDiscounts rolls Math.random() < difficulty.rollDiscountChance once per upgrade id (cached in a Map) so stacked instances of one id share a price.,,SRD-10-3
-WV-19,canAffordFragments,,Waves-CODE.csv:canAffordFragments,SRD-09
-WV-19-1,,canAffordFragments compares the priced tier balance against the amount.,,SRD-09-7
-WV-20,spendFragments,,Waves-CODE.csv:spendFragments,SRD-09
-WV-20-1,,spendFragments returns a new wallet with the priced tier debited by the amount.,,SRD-09-7
-WV-21,getConversionCost,,Waves-CODE.csv:getConversionCost,SRD-09
-WV-21-1,,getConversionCost computes amount * worth(to) * 6 / (worth(from) * 5) for upward conversions (ceil-ed once on the total) and amount * worth(to) / worth(from) downward.,,SRD-09-2
-WV-22,getConversionStep,,Waves-CODE.csv:getConversionStep,SRD-09
-WV-22-1,,"getConversionStep returns 1 for upward conversions and worth(from) / worth(to) for downward ones, so down-conversions move in whole rarity batches.",,SRD-09-1
-WV-23,getMaxConversion,,Waves-CODE.csv:getMaxConversion,SRD-09
-WV-23-1,,getMaxConversion floors the penalty-adjusted source value for upward conversions and uses whole batches for downward ones.,,SRD-09-3
-WV-24,convertFragments,,Waves-CODE.csv:convertFragments,SRD-09
-WV-24-1,,convertFragments rejects any amount that is not a positive integer multiple of the conversion step.,,SRD-09-1
-WV-24-2,,"convertFragments returns null for same-tier, non-integer or off-step amounts and when the computed cost exceeds the source balance.",,SRD-09-4
-WV-25,autoConversionSources,,Waves-CODE.csv:autoConversionSources,SRD-09
-WV-25-1,,"autoConversionSources orders candidate source tiers closest-above first, then rarest-below first, so high-value fragments are not broken for small shortfalls.",,SRD-09-5
-WV-26,planAutoConversion,,Waves-CODE.csv:planAutoConversion,SRD-09
-WV-26-1,,planAutoConversion converts each source tier just enough (rounded up to whole steps) to cover the shortfall and reports null when no ordering can cover it.,,SRD-09-5
-WV-27,payWithAutoConversion,,Waves-CODE.csv:payWithAutoConversion,SRD-09
-WV-27-1,,"payWithAutoConversion applies each planned conversion and then spends the priced tier, returning null if the plan fails.",,SRD-09-6
-WV-28,planPayment,,Waves-CODE.csv:planPayment,SRD-09
-WV-28-1,,planPayment routes to planAutoConversion when auto-conversion is enabled and otherwise to a direct affordability check.,,SRD-09-6
-WV-29,payFragments,,Waves-CODE.csv:payFragments,SRD-09
-WV-29-1,,"payFragments executes the payment: auto-conversion steps followed by the spend when enabled, a plain affordability check and debit otherwise.",,SRD-09-6
-WV-30,roundByChance,,Waves-CODE.csv:roundByChance,SRD-07
-WV-30-1,,roundByChance floors a value and keeps the fractional part as one extra unit with probability equal to the fraction.,,SRD-07-1
-WV-31,rollWaveBudget,,Waves-CODE.csv:rollWaveBudget,SRD-07
-WV-31-1,,rollWaveBudget converts each tier share of the wave fragment value into fragment counts (value * split / tier worth) and rounds each total stochastically.,,SRD-07-1
-WV-31-2,,rollWaveBudget holds back roundByChance(total * 0.1) per tier as bonus and budgets total - bonus as the enemies share.,,SRD-07-2
-WV-32,distributeFragments,,Waves-CODE.csv:distributeFragments,SRD-07
-WV-32-1,,distributeFragments jitters each enemy weight by 0.8 + random() * 0.4 and assigns every fragment unit to one enemy by weighted selection.,,SRD-07-3
-WV-33,rollStartingFragments,,Waves-CODE.csv:rollStartingFragments,SRD-08
-WV-33-1,,"rollStartingFragments draws fragments from the tiers whose worth fits the remaining value, weighted by the wave-1 split share divided by tier worth, until STARTING_FRAGMENT_VALUE (3500) is exhausted exactly.",,SRD-08-4
-WV-34,awardPlayerKill,,Waves-CODE.csv:awardPlayerKill,SRD-11
-WV-34-1,,awardPlayerKill calls GameManager.addKill() (guarded against death inside GameManager) and pays the killed enemy rewardTarget fragment allocation.,,SRD-11-1
-WV-34-2,,awardPlayerKill pays fragments and fires the payout event even when the player is dead; the code comments mark this as intentional.,,SRD-11-2
-WV-34-3,,"awardPlayerKill records the payout through waveValidation.recordFragmentsEarned and, when the enemy carries a planIndex, waveValidation.recordPlannedKill.",,SRD-11-3
-WV-34-4,,"awardPlayerKill emits fragments-awarded with {x, y, counts}, dispatches the UpgradeSystem on-kill hooks and calls enemy.DropBundles().",,SRD-11-4
-WV-35,FragmentPopups.constructor,,Waves-CODE.csv:FragmentPopups.constructor,SRD-12
-WV-35-1,,"the constructor builds the 24-popup pool - per-tier hollow-polygon icons with dark halos plus Orbitron count labels - hidden at depth 10000, and subscribes to fragments-awarded.",,SRD-12-4
-WV-36,FragmentPopups.show,,Waves-CODE.csv:FragmentPopups.show,SRD-12
-WV-36-1,,"show takes the next container round-robin (next % POOL_SIZE), stops any running tween on it, and skips entirely when every tier count is zero.",,SRD-12-1
-WV-36-2,,"show lays out one icon and +count label per non-zero tier, centered horizontally on the kill position, using pre-built per-tier icon graphics.",,SRD-12-2
-WV-36-3,,show tweens the container up FLOAT_DISTANCE (50px) while fading to alpha 0 over FLOAT_MS (900ms) with Cubic.easeOut and hides it on completion.,,SRD-12-3
-WV-37,FragmentPopups.destroy,,Waves-CODE.csv:FragmentPopups.destroy,SRD-12
-WV-37-1,,"destroy unsubscribes from fragments-awarded, stops every running tween and destroys all pooled containers.",,SRD-12-4
-WV-38,NormalDifficulty.getEnemyCount,,Waves-CODE.csv:NormalDifficulty.getEnemyCount,SRD-03;SRD-06
-WV-38-1,,"getEnemyCount looks up the explicit ENEMY_COUNTS table first and otherwise computes Math.floor(100 + wave*2 + Math.pow(wave, 1.2)).",,SRD-03-5
-WV-39,NormalDifficulty.getSpawnWeights,,Waves-CODE.csv:NormalDifficulty.getSpawnWeights,SRD-03;SRD-06
-WV-39-1,,"getSpawnWeights returns the per-wave SPAWN_WEIGHTS entry when present, otherwise the FALLBACK_WEIGHTS list.",,SRD-03-6
-WV-40,NormalDifficulty.getSpawnDelay,,Waves-CODE.csv:NormalDifficulty.getSpawnDelay,SRD-03
-WV-40-1,,"getSpawnDelay walks the piecewise wave schedule (per-wave linear segments with fixed anchor values at waves 10, 20, 30 and 40) and floors the result at 50ms.",,SRD-03-4
-WV-41,NormalDifficulty.getScheduledBossSpawns,,Waves-CODE.csv:NormalDifficulty.getScheduledBossSpawns,SRD-04;SRD-06
-WV-41-1,,"getScheduledBossSpawns looks up SCHEDULED_BOSS_SPAWNS (10: dodecahedron, 20: arrow_head, 30: dodecahedron + arrow_head) and returns null for unscheduled waves.",,SRD-04-1
-WV-42,NormalDifficulty.getRarityWeights,,Waves-CODE.csv:NormalDifficulty.getRarityWeights,SRD-06
-WV-42-1,,"getRarityWeights returns the per-wave RARITY_WEIGHTS_BY_WAVE entry when present, otherwise FALLBACK_RARITY_WEIGHTS.",,SRD-06-1
-WV-43,NormalDifficulty.getBundleDropChance,,Waves-CODE.csv:NormalDifficulty.getBundleDropChance,SRD-06
-WV-43-1,,"getBundleDropChance steps 0.13 / 0.10 / 0.09 / 0.08 / 0.07 / 0.06 / 0.05 across the wave bands ending at 4, 9, 14, 19, 24 and 29.",,SRD-06-2
-WV-44,NormalDifficulty.getBundleRarityWeights,,Waves-CODE.csv:NormalDifficulty.getBundleRarityWeights,SRD-06
-WV-44-1,,"getBundleRarityWeights returns the per-wave BUNDLE_RARITY_WEIGHTS_BY_WAVE entry when present, otherwise FALLBACK_BUNDLE_RARITY_WEIGHTS.",,SRD-06-3
-WV-45,NormalDifficulty.getFragmentValue,,Waves-CODE.csv:NormalDifficulty.getFragmentValue,SRD-06;SRD-07
-WV-45-1,,"getFragmentValue returns the per-wave FRAGMENT_VALUE_BY_WAVE entry when present, otherwise FALLBACK_FRAGMENT_VALUE (5000).",,SRD-06-4
-WV-46,NormalDifficulty.getFragmentValueSplit,,Waves-CODE.csv:NormalDifficulty.getFragmentValueSplit,SRD-06;SRD-07
-WV-46-1,,"getFragmentValueSplit returns the per-wave FRAGMENT_VALUE_SPLIT_BY_WAVE entry when present, otherwise FALLBACK_FRAGMENT_VALUE_SPLIT.",,SRD-06-5
-WV-47,NormalDifficulty.getHealthMultiplier,,Waves-CODE.csv:NormalDifficulty.getHealthMultiplier,SRD-05
-WV-47-1,,"getHealthMultiplier returns Math.exp(wave / 8), matching the hand-ported backend formula.",,SRD-05-1
-WV-48,NormalDifficulty.getDamageMultiplier,,Waves-CODE.csv:NormalDifficulty.getDamageMultiplier,SRD-05
-WV-48-1,,"getDamageMultiplier returns Math.exp(wave / 8), mirroring the hand-ported backend get_damage_multiplier().",,SRD-05-2
-WV-49,NormalDifficulty.getSpeedMultiplier,,Waves-CODE.csv:NormalDifficulty.getSpeedMultiplier,SRD-05
-WV-49-1,,"getSpeedMultiplier returns Math.min(speedCap, 1 + wave * 0.05).",,SRD-05-3
-WV-50,WaveValidationService.rollUpgradesOffline,,Waves-CODE.csv:WaveValidationService.rollUpgradesOffline,SRD-13
-WV-50-1,,"rollUpgradesOffline filters out curses, visual effects, starting upgrades and non-applicable entries, then draws three offers by cumulative rarity weight with up to 100 attempts, skipping duplicates unless stackable.",,SRD-13-3
-WV-50-2,,"At VARIANT_PITY_WAVE (10), when the player owns none of the bullet variant pool, rollUpgradesOffline forces shuffled picks from the pool (up to three) in place of the ordinary roll.",,SRD-13-4
-WV-51,WaveValidationService.startWave,,Waves-CODE.csv:WaveValidationService.startWave,SRD-13
-WV-51-1,,"startWave POSTs {wave_number, seed} to /api/waves/start, stores the token, offered upgrades, wave plan and pending buffs, and applies response fragments to player stats as the authoritative wallet.",,SRD-13-1
-WV-51-2,,"Without a token or while dead, startWave resets all local telemetry, issues no token, and rolls a cached local offer when none exists for the wave.",,SRD-13-2
-WV-52,WaveValidationService.sampleFrame,,Waves-CODE.csv:WaveValidationService.sampleFrame,SRD-14
-WV-52-1,,"sampleFrame pushes the rounded player position, velocity and health with a relative timestamp and thins the log to every other sample past 200 entries.",,SRD-14-1
-WV-53,WaveValidationService.recordEnemyDeath,,Waves-CODE.csv:WaveValidationService.recordEnemyDeath,SRD-14
-WV-53-1,,"recordEnemyDeath pushes {type lowercased, x/y rounded, frame} and increments totalKills, but only while alive.",,SRD-14-2
-WV-53-2,,recordEnemyDeath returns early while the player is dead (GUARD: do not track wave stats after death).,,SRD-14-9
-WV-54,WaveValidationService.recordDamage,,Waves-CODE.csv:WaveValidationService.recordDamage,SRD-14
-WV-54-1,,"recordDamage accumulates dot damage unrounded into dotDamage and buckets direct hits by signature, adding Math.round(damage) to the total per hit.",,SRD-14-3
-WV-54-2,,"recordDamage returns early while the player is dead, so post-death hits never reach the wave totals.",,SRD-14-9
-WV-55,WaveValidationService.recordDamageTaken,,Waves-CODE.csv:WaveValidationService.recordDamageTaken,SRD-14
-WV-55-1,,recordDamageTaken adds Math.round(damage) to damageTaken while alive.,,SRD-14-4
-WV-55-2,,recordDamageTaken returns early while the player is dead.,,SRD-14-9
-WV-56,WaveValidationService.recordFragmentsEarned,,Waves-CODE.csv:WaveValidationService.recordFragmentsEarned,SRD-14
-WV-56-1,,"recordFragmentsEarned merges the awarded counts into fragmentsEarnedThisWave with addFragmentCounts, while alive.",,SRD-14-7
-WV-56-2,,recordFragmentsEarned returns early while the player is dead.,,SRD-14-9
-WV-57,WaveValidationService.takePendingBuffs,,Waves-CODE.csv:WaveValidationService.takePendingBuffs,SRD-17
-WV-57-1,,"takePendingBuffs swaps the pending buff list with an empty one and returns the taken list, so a second call returns nothing.",,SRD-17-4
-WV-58,WaveValidationService.recordPlannedKill,,Waves-CODE.csv:WaveValidationService.recordPlannedKill,SRD-14
-WV-58-1,,recordPlannedKill pushes the enemy planIndex into plannedKills while alive.,,SRD-14-8
-WV-58-2,,recordPlannedKill returns early while the player is dead.,,SRD-14-9
-WV-59,WaveValidationService.getWavePlan,,Waves-CODE.csv:WaveValidationService.getWavePlan,SRD-02
-WV-59-1,,"getWavePlan returns the stored wavePlan only when its wave field equals the requested wave, otherwise null.",,SRD-02-4
-WV-60,WaveValidationService.recordShotFired,,Waves-CODE.csv:WaveValidationService.recordShotFired,SRD-14
-WV-60-1,,"recordShotFired skips intermission shots (waveStartFrame null), otherwise pushes Date.now() - waveStartTime and the frame count, thinning both arrays past 3000 entries.",,SRD-14-5
-WV-60-2,,recordShotFired returns early while the player is dead.,,SRD-14-9
-WV-61,WaveValidationService.incrementFrame,,Waves-CODE.csv:WaveValidationService.incrementFrame,SRD-14
-WV-61-1,,incrementFrame advances the wave frame counter by one.,,SRD-14-6
-WV-62,WaveValidationService.markWaveStart,,Waves-CODE.csv:WaveValidationService.markWaveStart,SRD-14
-WV-62-1,,markWaveStart records the current frameCount as the wave-start anchor and seeds frameSamples with that single frame.,,SRD-14-6
-WV-63,WaveValidationService.completeWave,,Waves-CODE.csv:WaveValidationService.completeWave,SRD-15
-WV-63-1,,"completeWave POSTs the full telemetry payload (kills, total and dot damage, hit buckets, health, frame/enemy/shot logs, planned kills, fragments, upgrades used, is_death) to /api/waves/complete.",,SRD-15-1
-WV-63-2,,"completeWave short-circuits with success when offline or dead-and-not-isDeath, and fails with 'No wave token' when no token was issued at start.",,SRD-15-2
-WV-63-3,,completeWave applies response fragments to player stats whether or not validation passed.,,SRD-15-3
-WV-63-4,,"A finally block clears the wave token, earned fragments, planned kills and shot logs after every submission attempt.",,SRD-15-4
-WV-64,WaveValidationService.selectUpgrade,,Waves-CODE.csv:WaveValidationService.selectUpgrade,SRD-16
-WV-64-1,,"Offline or dead, selectUpgrade pays getOfferPrice through payFragments (honoring autoConvert) and marks the offer purchased.",,SRD-16-1
-WV-64-2,,"Online, selectUpgrade POSTs {upgrade_id, wave, auto_convert} to /api/waves/select-upgrade and adopts the server fragments on success.",,SRD-16-2
-WV-65,WaveValidationService.getOfferPrice,,Waves-CODE.csv:WaveValidationService.getOfferPrice,SRD-16
-WV-65-1,,getOfferPrice finds the first entry with the upgrade id that is not yet purchased and prices it through getRollPrice with that entry discounted flag.,,SRD-16-5
-WV-66,WaveValidationService.convertFragments,,Waves-CODE.csv:WaveValidationService.convertFragments,SRD-16
-WV-66-1,,"WaveValidationService.convertFragments POSTs {from_tier, to_tier, amount} online and falls back to the pure local conversion rules offline or while dead.",,SRD-16-7
-WV-67,WaveValidationService.markOfferPurchased,,Waves-CODE.csv:WaveValidationService.markOfferPurchased,SRD-16
-WV-67-1,,markOfferPurchased flips purchased on the first unpurchased instance of the id only.,,SRD-16-6
-WV-68,WaveValidationService.collectBundle,,Waves-CODE.csv:WaveValidationService.collectBundle,SRD-17
-WV-68-1,,"collectBundle refuses without an auth token or an active waveToken, then POSTs {wave, bundle_tier, token, offer_open, frame} to /api/waves/bundle-pickup.",,SRD-17-1
-WV-69,WaveValidationService.getPendingOfferIds,,Waves-CODE.csv:WaveValidationService.getPendingOfferIds,SRD-17
-WV-69-1,,"getPendingOfferIds returns an empty list while a wave is underway (isOfferOpen false), so offers are only visible between waves.",,SRD-17-2
-WV-69-2,,getPendingOfferIds accepts string entries as-is and object entries only when not purchased.,,SRD-17-3
-WV-70,WaveValidationService.rerollUpgrades,,Waves-CODE.csv:WaveValidationService.rerollUpgrades,SRD-16
-WV-70-1,,"Offline, rerollUpgrades checks REROLL_PRICE (50 commons), spends it, re-rolls offers with pity disabled, and stamps offeredUpgradesWave so a same-wave start keeps the rerolled offer.",,SRD-16-3
-WV-70-2,,"Online, rerollUpgrades POSTs {wave, token} to /api/waves/reroll and adopts the server offered upgrades and fragments.",,SRD-16-4
-WV-71,SaveManager.initialize,,Waves-CODE.csv:SaveManager.initialize,SRD-18
-WV-71-1,,"initialize clears the death-state cache and frozen flag, restarts the session clock and empties the upgrade history.",,SRD-18-1
-WV-72,SaveManager.restoreFromLoad,,Waves-CODE.csv:SaveManager.restoreFromLoad,SRD-18
-WV-72-1,,"restoreFromLoad clears the death-state cache, restarts the session clock and copies the loaded purchase history.",,SRD-18-6
-WV-73,SaveManager.recordUpgradePurchase,,Waves-CODE.csv:SaveManager.recordUpgradePurchase,SRD-18
-WV-73-1,,"recordUpgradePurchase appends {id, price} entries to the session purchase history in purchase order.",,SRD-18-2
-WV-74,SaveManager.freezeDeathState,,Waves-CODE.csv:SaveManager.freezeDeathState,SRD-18
-WV-74-1,,"freezeDeathState caches the death state once (frozen flag), preferring GameManager.getDeathState() wave and kills and recording fragmentsAtDeath from the wallet.",,SRD-18-3
-WV-75,SaveManager.getCurrentGameStats,,Waves-CODE.csv:SaveManager.getCurrentGameStats,SRD-18
-WV-75-1,,getCurrentGameStats snapshots the run stats and computes timeSurvived from the session start time.,,SRD-18-4
-WV-76,SaveManager.getCurrentPlayerState,,Waves-CODE.csv:SaveManager.getCurrentPlayerState,SRD-18
-WV-76-1,,"getCurrentPlayerState snapshots health, speed, the fragment wallet, polygon sides, kills and unlocked attacks from GameManager.",,SRD-18-5
-WV-77,SaveManager.loadFullGame,,Waves-CODE.csv:SaveManager.loadFullGame,SRD-19
-WV-77-1,,"loadFullGame returns null without a token, on a missing response, or when the server reports can_continue false.",,SRD-19-1
-WV-77-2,,loadFullGame maps snake_case server fields to camelCase and falls back to pointsToFragments(points_at_death) for a death state lacking fragments.,,SRD-19-2
-WV-78,SaveManager.hasSavedGame,,Waves-CODE.csv:SaveManager.hasSavedGame,SRD-19
-WV-78-1,,"hasSavedGame GETs /api/saves/validate-load and reports {exists: can_continue, wave}; no token or an error reports the save absent.",,SRD-19-3
-WV-79,SaveManager.restoreGameState,,Waves-CODE.csv:SaveManager.restoreGameState,SRD-19
-WV-79-1,,"restoreGameState sets the wave and player stats (isDead from can-continue), applies upgrades in history order, restores the seed and replays the purchase history.",,SRD-19-4
-WV-79-2,,restoreGameState uses savedData.fragments when present and otherwise pointsToFragments(points.currentPoints).,,SRD-19-5
-WV-80,buildFullSaveFromCurrentState,,Waves-CODE.csv:buildFullSaveFromCurrentState,SRD-20
-WV-80-1,,buildFullSaveFromCurrentState assembles the full save and sets canContinue false whenever a death state exists.,,SRD-20-1
-WV-81,exportLocalSave,,Waves-CODE.csv:exportLocalSave,SRD-20
-WV-81-1,,exportLocalSave JSON.stringifies the assembled save with two-space indentation.,,SRD-20-2
-WV-82,importLocalSave,,Waves-CODE.csv:importLocalSave,SRD-20
-WV-82-1,,importLocalSave validates the parsed object section by section and returns null on a parse error or any missing section.,,SRD-20-3
-WV-83,applyLocalSave,,Waves-CODE.csv:applyLocalSave,SRD-20
-WV-83-1,,applyLocalSave calls GameManager.reset() before restoring the saved state.,,SRD-20-4
-WV-84,summarizeLocalSave,,Waves-CODE.csv:summarizeLocalSave,SRD-20
-WV-84-1,,"summarizeLocalSave renders wave number, upgrade count (pluralized) and total fragments from the current state.",,SRD-20-5
+WV-01,WaveManager.startNextWave,,Waves-CODE.csv:WaveManager.startNextWave,WV-SRD-01
+WV-01-1,,"startNextWave flips waveActive, publishes the wave through GameManager.setWave, plans the roster, resets enemiesSpawned and totalEnemiesToSpawn, starts the gradual spawner, marks the wave-start frame, runs GameManager.startWave, and emits wave-start.",,WV-SRD-01-1
+WV-01-2,,startNextWave forwards currentWave - 1 to EnemyManager.setCurrentWave before any spawning begins.,,WV-SRD-01-2
+WV-02,WaveManager.planWave,,Waves-CODE.csv:WaveManager.planWave,WV-SRD-02;WV-SRD-04
+WV-02-1,,"planWave reads the server wave plan through getWavePlan and, when present, adopts its spawn and boss lists and totals the per-enemy fragment allocations into the wave budget.",,WV-SRD-02-1
+WV-02-2,,"Without a server plan, planWave takes scheduled boss types from the difficulty, draws regular enemy types by spawn weight, rolls a wave budget, and distributes it across the full roster.",,WV-SRD-02-2
+WV-02-3,,planWave assigns planIndex sequentially: regular spawns receive 0..n-1 and bosses continue after them.,,WV-SRD-02-3
+WV-02-4,,planWave halves the rolled enemy count with Math.floor(enemyCount * 0.5) when the difficulty schedules bosses for the wave.,,WV-SRD-04-3
+WV-03,WaveManager.spawnPlanned,,Waves-CODE.csv:WaveManager.spawnPlanned,WV-SRD-03
+WV-03-1,,"spawnPlanned spawns the enemy through EnemyManager and, in the spawn callback, writes the planned fragment counts and planIndex onto the enemy instance.",,WV-SRD-03-2
+WV-04,WaveManager.spawnBossesDelayed,,Waves-CODE.csv:WaveManager.spawnBossesDelayed,WV-SRD-04
+WV-04-1,,spawnBossesDelayed schedules a 2000ms delayed call that spawns every planned boss once the timer fires.,,WV-SRD-04-2
+WV-05,WaveManager.spawnEnemiesGradually,,Waves-CODE.csv:WaveManager.spawnEnemiesGradually,WV-SRD-03
+WV-05-1,,spawnEnemiesGradually runs a repeating timer at the difficulty spawn delay that spawns one planned enemy per tick and destroys itself once enemiesSpawned reaches the roster size.,,WV-SRD-03-1
+WV-06,WaveManager.selectWeightedRandom,,Waves-CODE.csv:WaveManager.selectWeightedRandom,WV-SRD-03
+WV-06-1,,"selectWeightedRandom sums the weights, picks random() * total, subtracts each weight in order until the remainder is <= 0, and falls back to the first entry.",,WV-SRD-03-3
+WV-07,WaveManager.isWaveComplete,,Waves-CODE.csv:WaveManager.isWaveComplete,WV-SRD-01
+WV-07-1,,"isWaveComplete requires waveActive, enemiesSpawned >= totalEnemiesToSpawn, and EnemyManager.getActiveCount() === 0.",,WV-SRD-01-3
+WV-08,WaveManager.completeWave,,Waves-CODE.csv:WaveManager.completeWave,WV-SRD-01;WV-SRD-15
+WV-08-1,,"completeWave clears waveActive, runs the dev payout audit, awaits waveValidation.completeWave, emits clear-projectiles, emits evolution-milestone on waves divisible by 6, pays fragmentBudget.bonus through GameManager.completeWave, increments and republishes the wave, and emits wave-start.",,WV-SRD-01-4
+WV-08-2,,"WaveManager.completeWave warns on a failed validation result but continues clearing projectiles, paying the bonus and incrementing the wave.",,WV-SRD-15-5
+WV-09,WaveManager.logFragmentCheck,,Waves-CODE.csv:WaveManager.logFragmentCheck,WV-SRD-07
+WV-09-1,,"logFragmentCheck, dev-only and only while alive with a budget in hand, compares waveValidation.getFragmentsEarned() against the budget per tier and logs a mismatch warning.",,WV-SRD-07-4
+WV-10,WaveManager.isPrime,,Waves-CODE.csv:WaveManager.isPrime,WV-SRD-01
+WV-10-1,,isPrime returns false below 2 and otherwise trial-divides by every integer from 2 up to sqrt(num).,,WV-SRD-01-5
+WV-11,WaveManager.setWave,,Waves-CODE.csv:WaveManager.setWave,WV-SRD-01
+WV-11-1,,"setWave assigns currentWave, clears waveActive and both spawn counters, calls GameManager.setWave, and emits wave-start.",,WV-SRD-01-6
+WV-12,addFragmentCounts,,Waves-CODE.csv:addFragmentCounts,WV-SRD-08
+WV-12-1,,addFragmentCounts sums two wallets tier by tier into a new record.,,WV-SRD-08-1
+WV-13,totalFragments,,Waves-CODE.csv:totalFragments,WV-SRD-08
+WV-13-1,,totalFragments sums the counts across all five tiers.,,WV-SRD-08-2
+WV-14,pointsToFragments,,Waves-CODE.csv:pointsToFragments,WV-SRD-08
+WV-14-1,,pointsToFragments converts a point balance into commons at COMMONS_PER_OLD_POINT (50) per point.,,WV-SRD-08-3
+WV-15,fragmentPolygon,,Waves-CODE.csv:fragmentPolygon,WV-SRD-12
+WV-15-1,,"fragmentPolygon computes the hollow-polygon icon geometry: one vertex up, radius 8, per-tier side counts.",,WV-SRD-12-2
+WV-15-2,,fragmentPolygon builds a regular polygon of FRAGMENT_SIDES sides starting at -PI/2 (vertex up) around an optional center at the given radius.,,WV-SRD-12-5
+WV-16,getUpgradePrice,,Waves-CODE.csv:getUpgradePrice,WV-SRD-10
+WV-16-1,,"getUpgradePrice prices an upgrade as {tier: upgrade.rarity, amount: upgrade.cost}.",,WV-SRD-10-1
+WV-17,getRollPrice,,Waves-CODE.csv:getRollPrice,WV-SRD-10
+WV-17-1,,getRollPrice applies ceil(amount * (100 - discountPercent) / 100) when the offer is discounted and the full price otherwise.,,WV-SRD-10-2
+WV-18,rollOfferDiscounts,,Waves-CODE.csv:rollOfferDiscounts,WV-SRD-10
+WV-18-1,,rollOfferDiscounts rolls Math.random() < difficulty.rollDiscountChance once per upgrade id (cached in a Map) so stacked instances of one id share a price.,,WV-SRD-10-3
+WV-19,canAffordFragments,,Waves-CODE.csv:canAffordFragments,WV-SRD-09
+WV-19-1,,canAffordFragments compares the priced tier balance against the amount.,,WV-SRD-09-7
+WV-20,spendFragments,,Waves-CODE.csv:spendFragments,WV-SRD-09
+WV-20-1,,spendFragments returns a new wallet with the priced tier debited by the amount.,,WV-SRD-09-7
+WV-21,getConversionCost,,Waves-CODE.csv:getConversionCost,WV-SRD-09
+WV-21-1,,getConversionCost computes amount * worth(to) * 6 / (worth(from) * 5) for upward conversions (ceil-ed once on the total) and amount * worth(to) / worth(from) downward.,,WV-SRD-09-2
+WV-22,getConversionStep,,Waves-CODE.csv:getConversionStep,WV-SRD-09
+WV-22-1,,"getConversionStep returns 1 for upward conversions and worth(from) / worth(to) for downward ones, so down-conversions move in whole rarity batches.",,WV-SRD-09-1
+WV-23,getMaxConversion,,Waves-CODE.csv:getMaxConversion,WV-SRD-09
+WV-23-1,,getMaxConversion floors the penalty-adjusted source value for upward conversions and uses whole batches for downward ones.,,WV-SRD-09-3
+WV-24,convertFragments,,Waves-CODE.csv:convertFragments,WV-SRD-09
+WV-24-1,,convertFragments rejects any amount that is not a positive integer multiple of the conversion step.,,WV-SRD-09-1
+WV-24-2,,"convertFragments returns null for same-tier, non-integer or off-step amounts and when the computed cost exceeds the source balance.",,WV-SRD-09-4
+WV-25,autoConversionSources,,Waves-CODE.csv:autoConversionSources,WV-SRD-09
+WV-25-1,,"autoConversionSources orders candidate source tiers closest-above first, then rarest-below first, so high-value fragments are not broken for small shortfalls.",,WV-SRD-09-5
+WV-26,planAutoConversion,,Waves-CODE.csv:planAutoConversion,WV-SRD-09
+WV-26-1,,planAutoConversion converts each source tier just enough (rounded up to whole steps) to cover the shortfall and reports null when no ordering can cover it.,,WV-SRD-09-5
+WV-27,payWithAutoConversion,,Waves-CODE.csv:payWithAutoConversion,WV-SRD-09
+WV-27-1,,"payWithAutoConversion applies each planned conversion and then spends the priced tier, returning null if the plan fails.",,WV-SRD-09-6
+WV-28,planPayment,,Waves-CODE.csv:planPayment,WV-SRD-09
+WV-28-1,,planPayment routes to planAutoConversion when auto-conversion is enabled and otherwise to a direct affordability check.,,WV-SRD-09-6
+WV-29,payFragments,,Waves-CODE.csv:payFragments,WV-SRD-09
+WV-29-1,,"payFragments executes the payment: auto-conversion steps followed by the spend when enabled, a plain affordability check and debit otherwise.",,WV-SRD-09-6
+WV-30,roundByChance,,Waves-CODE.csv:roundByChance,WV-SRD-07
+WV-30-1,,roundByChance floors a value and keeps the fractional part as one extra unit with probability equal to the fraction.,,WV-SRD-07-1
+WV-31,rollWaveBudget,,Waves-CODE.csv:rollWaveBudget,WV-SRD-07
+WV-31-1,,rollWaveBudget converts each tier share of the wave fragment value into fragment counts (value * split / tier worth) and rounds each total stochastically.,,WV-SRD-07-1
+WV-31-2,,rollWaveBudget holds back roundByChance(total * 0.1) per tier as bonus and budgets total - bonus as the enemies share.,,WV-SRD-07-2
+WV-32,distributeFragments,,Waves-CODE.csv:distributeFragments,WV-SRD-07
+WV-32-1,,distributeFragments jitters each enemy weight by 0.8 + random() * 0.4 and assigns every fragment unit to one enemy by weighted selection.,,WV-SRD-07-3
+WV-33,rollStartingFragments,,Waves-CODE.csv:rollStartingFragments,WV-SRD-08
+WV-33-1,,"rollStartingFragments draws fragments from the tiers whose worth fits the remaining value, weighted by the wave-1 split share divided by tier worth, until STARTING_FRAGMENT_VALUE (3500) is exhausted exactly.",,WV-SRD-08-4
+WV-34,awardPlayerKill,,Waves-CODE.csv:awardPlayerKill,WV-SRD-11
+WV-34-1,,awardPlayerKill calls GameManager.addKill() (guarded against death inside GameManager) and pays the killed enemy rewardTarget fragment allocation.,,WV-SRD-11-1
+WV-34-2,,awardPlayerKill pays fragments and fires the payout event even when the player is dead; the code comments mark this as intentional.,,WV-SRD-11-2
+WV-34-3,,"awardPlayerKill records the payout through waveValidation.recordFragmentsEarned and, when the enemy carries a planIndex, waveValidation.recordPlannedKill.",,WV-SRD-11-3
+WV-34-4,,"awardPlayerKill emits fragments-awarded with {x, y, counts}, dispatches the UpgradeSystem on-kill hooks and calls enemy.DropBundles().",,WV-SRD-11-4
+WV-35,FragmentPopups.constructor,,Waves-CODE.csv:FragmentPopups.constructor,WV-SRD-12
+WV-35-1,,"the constructor builds the 24-popup pool - per-tier hollow-polygon icons with dark halos plus Orbitron count labels - hidden at depth 10000, and subscribes to fragments-awarded.",,WV-SRD-12-4
+WV-36,FragmentPopups.show,,Waves-CODE.csv:FragmentPopups.show,WV-SRD-12
+WV-36-1,,"show takes the next container round-robin (next % POOL_SIZE), stops any running tween on it, and skips entirely when every tier count is zero.",,WV-SRD-12-1
+WV-36-2,,"show lays out one icon and +count label per non-zero tier, centered horizontally on the kill position, using pre-built per-tier icon graphics.",,WV-SRD-12-2
+WV-36-3,,show tweens the container up FLOAT_DISTANCE (50px) while fading to alpha 0 over FLOAT_MS (900ms) with Cubic.easeOut and hides it on completion.,,WV-SRD-12-3
+WV-37,FragmentPopups.destroy,,Waves-CODE.csv:FragmentPopups.destroy,WV-SRD-12
+WV-37-1,,"destroy unsubscribes from fragments-awarded, stops every running tween and destroys all pooled containers.",,WV-SRD-12-4
+WV-38,NormalDifficulty.getEnemyCount,,Waves-CODE.csv:NormalDifficulty.getEnemyCount,WV-SRD-03;WV-SRD-06
+WV-38-1,,"getEnemyCount looks up the explicit ENEMY_COUNTS table first and otherwise computes Math.floor(100 + wave*2 + Math.pow(wave, 1.2)).",,WV-SRD-03-5
+WV-39,NormalDifficulty.getSpawnWeights,,Waves-CODE.csv:NormalDifficulty.getSpawnWeights,WV-SRD-03;WV-SRD-06
+WV-39-1,,"getSpawnWeights returns the per-wave SPAWN_WEIGHTS entry when present, otherwise the FALLBACK_WEIGHTS list.",,WV-SRD-03-6
+WV-40,NormalDifficulty.getSpawnDelay,,Waves-CODE.csv:NormalDifficulty.getSpawnDelay,WV-SRD-03
+WV-40-1,,"getSpawnDelay walks the piecewise wave schedule (per-wave linear segments with fixed anchor values at waves 10, 20, 30 and 40) and floors the result at 50ms.",,WV-SRD-03-4
+WV-41,NormalDifficulty.getScheduledBossSpawns,,Waves-CODE.csv:NormalDifficulty.getScheduledBossSpawns,WV-SRD-04;WV-SRD-06
+WV-41-1,,"getScheduledBossSpawns looks up SCHEDULED_BOSS_SPAWNS (10: dodecahedron, 20: arrow_head, 30: dodecahedron + arrow_head) and returns null for unscheduled waves.",,WV-SRD-04-1
+WV-42,NormalDifficulty.getRarityWeights,,Waves-CODE.csv:NormalDifficulty.getRarityWeights,WV-SRD-06
+WV-42-1,,"getRarityWeights returns the per-wave RARITY_WEIGHTS_BY_WAVE entry when present, otherwise FALLBACK_RARITY_WEIGHTS.",,WV-SRD-06-1
+WV-43,NormalDifficulty.getBundleDropChance,,Waves-CODE.csv:NormalDifficulty.getBundleDropChance,WV-SRD-06
+WV-43-1,,"getBundleDropChance steps 0.13 / 0.10 / 0.09 / 0.08 / 0.07 / 0.06 / 0.05 across the wave bands ending at 4, 9, 14, 19, 24 and 29.",,WV-SRD-06-2
+WV-44,NormalDifficulty.getBundleRarityWeights,,Waves-CODE.csv:NormalDifficulty.getBundleRarityWeights,WV-SRD-06
+WV-44-1,,"getBundleRarityWeights returns the per-wave BUNDLE_RARITY_WEIGHTS_BY_WAVE entry when present, otherwise FALLBACK_BUNDLE_RARITY_WEIGHTS.",,WV-SRD-06-3
+WV-45,NormalDifficulty.getFragmentValue,,Waves-CODE.csv:NormalDifficulty.getFragmentValue,WV-SRD-06;WV-SRD-07
+WV-45-1,,"getFragmentValue returns the per-wave FRAGMENT_VALUE_BY_WAVE entry when present, otherwise FALLBACK_FRAGMENT_VALUE (5000).",,WV-SRD-06-4
+WV-46,NormalDifficulty.getFragmentValueSplit,,Waves-CODE.csv:NormalDifficulty.getFragmentValueSplit,WV-SRD-06;WV-SRD-07
+WV-46-1,,"getFragmentValueSplit returns the per-wave FRAGMENT_VALUE_SPLIT_BY_WAVE entry when present, otherwise FALLBACK_FRAGMENT_VALUE_SPLIT.",,WV-SRD-06-5
+WV-47,NormalDifficulty.getHealthMultiplier,,Waves-CODE.csv:NormalDifficulty.getHealthMultiplier,WV-SRD-05
+WV-47-1,,"getHealthMultiplier returns Math.exp(wave / 8), matching the hand-ported backend formula.",,WV-SRD-05-1
+WV-48,NormalDifficulty.getDamageMultiplier,,Waves-CODE.csv:NormalDifficulty.getDamageMultiplier,WV-SRD-05
+WV-48-1,,"getDamageMultiplier returns Math.exp(wave / 8), mirroring the hand-ported backend get_damage_multiplier().",,WV-SRD-05-2
+WV-49,NormalDifficulty.getSpeedMultiplier,,Waves-CODE.csv:NormalDifficulty.getSpeedMultiplier,WV-SRD-05
+WV-49-1,,"getSpeedMultiplier returns Math.min(speedCap, 1 + wave * 0.05).",,WV-SRD-05-3
+WV-50,WaveValidationService.rollUpgradesOffline,,Waves-CODE.csv:WaveValidationService.rollUpgradesOffline,WV-SRD-13
+WV-50-1,,"rollUpgradesOffline filters out curses, visual effects, starting upgrades and non-applicable entries, then draws three offers by cumulative rarity weight with up to 100 attempts, skipping duplicates unless stackable.",,WV-SRD-13-3
+WV-50-2,,"At VARIANT_PITY_WAVE (10), when the player owns none of the bullet variant pool, rollUpgradesOffline forces shuffled picks from the pool (up to three) in place of the ordinary roll.",,WV-SRD-13-4
+WV-51,WaveValidationService.startWave,,Waves-CODE.csv:WaveValidationService.startWave,WV-SRD-13
+WV-51-1,,"startWave POSTs {wave_number, seed} to /api/waves/start, stores the token, offered upgrades, wave plan and pending buffs, and applies response fragments to player stats as the authoritative wallet.",,WV-SRD-13-1
+WV-51-2,,"Without a token or while dead, startWave resets all local telemetry, issues no token, and rolls a cached local offer when none exists for the wave.",,WV-SRD-13-2
+WV-52,WaveValidationService.sampleFrame,,Waves-CODE.csv:WaveValidationService.sampleFrame,WV-SRD-14
+WV-52-1,,"sampleFrame pushes the rounded player position, velocity and health with a relative timestamp and thins the log to every other sample past 200 entries.",,WV-SRD-14-1
+WV-53,WaveValidationService.recordEnemyDeath,,Waves-CODE.csv:WaveValidationService.recordEnemyDeath,WV-SRD-14
+WV-53-1,,"recordEnemyDeath pushes {type lowercased, x/y rounded, frame} and increments totalKills, but only while alive.",,WV-SRD-14-2
+WV-53-2,,recordEnemyDeath returns early while the player is dead (GUARD: do not track wave stats after death).,,WV-SRD-14-9
+WV-54,WaveValidationService.recordDamage,,Waves-CODE.csv:WaveValidationService.recordDamage,WV-SRD-14
+WV-54-1,,"recordDamage accumulates dot damage unrounded into dotDamage and buckets direct hits by signature, adding Math.round(damage) to the total per hit.",,WV-SRD-14-3
+WV-54-2,,"recordDamage returns early while the player is dead, so post-death hits never reach the wave totals.",,WV-SRD-14-9
+WV-55,WaveValidationService.recordDamageTaken,,Waves-CODE.csv:WaveValidationService.recordDamageTaken,WV-SRD-14
+WV-55-1,,recordDamageTaken adds Math.round(damage) to damageTaken while alive.,,WV-SRD-14-4
+WV-55-2,,recordDamageTaken returns early while the player is dead.,,WV-SRD-14-9
+WV-56,WaveValidationService.recordFragmentsEarned,,Waves-CODE.csv:WaveValidationService.recordFragmentsEarned,WV-SRD-14
+WV-56-1,,"recordFragmentsEarned merges the awarded counts into fragmentsEarnedThisWave with addFragmentCounts, while alive.",,WV-SRD-14-7
+WV-56-2,,recordFragmentsEarned returns early while the player is dead.,,WV-SRD-14-9
+WV-57,WaveValidationService.takePendingBuffs,,Waves-CODE.csv:WaveValidationService.takePendingBuffs,WV-SRD-17
+WV-57-1,,"takePendingBuffs swaps the pending buff list with an empty one and returns the taken list, so a second call returns nothing.",,WV-SRD-17-4
+WV-58,WaveValidationService.recordPlannedKill,,Waves-CODE.csv:WaveValidationService.recordPlannedKill,WV-SRD-14
+WV-58-1,,recordPlannedKill pushes the enemy planIndex into plannedKills while alive.,,WV-SRD-14-8
+WV-58-2,,recordPlannedKill returns early while the player is dead.,,WV-SRD-14-9
+WV-59,WaveValidationService.getWavePlan,,Waves-CODE.csv:WaveValidationService.getWavePlan,WV-SRD-02
+WV-59-1,,"getWavePlan returns the stored wavePlan only when its wave field equals the requested wave, otherwise null.",,WV-SRD-02-4
+WV-60,WaveValidationService.recordShotFired,,Waves-CODE.csv:WaveValidationService.recordShotFired,WV-SRD-14
+WV-60-1,,"recordShotFired skips intermission shots (waveStartFrame null), otherwise pushes Date.now() - waveStartTime and the frame count, thinning both arrays past 3000 entries.",,WV-SRD-14-5
+WV-60-2,,recordShotFired returns early while the player is dead.,,WV-SRD-14-9
+WV-61,WaveValidationService.incrementFrame,,Waves-CODE.csv:WaveValidationService.incrementFrame,WV-SRD-14
+WV-61-1,,incrementFrame advances the wave frame counter by one.,,WV-SRD-14-6
+WV-62,WaveValidationService.markWaveStart,,Waves-CODE.csv:WaveValidationService.markWaveStart,WV-SRD-14
+WV-62-1,,markWaveStart records the current frameCount as the wave-start anchor and seeds frameSamples with that single frame.,,WV-SRD-14-6
+WV-63,WaveValidationService.completeWave,,Waves-CODE.csv:WaveValidationService.completeWave,WV-SRD-15
+WV-63-1,,"completeWave POSTs the full telemetry payload (kills, total and dot damage, hit buckets, health, frame/enemy/shot logs, planned kills, fragments, upgrades used, is_death) to /api/waves/complete.",,WV-SRD-15-1
+WV-63-2,,"completeWave short-circuits with success when offline or dead-and-not-isDeath, and fails with 'No wave token' when no token was issued at start.",,WV-SRD-15-2
+WV-63-3,,completeWave applies response fragments to player stats whether or not validation passed.,,WV-SRD-15-3
+WV-63-4,,"A finally block clears the wave token, earned fragments, planned kills and shot logs after every submission attempt.",,WV-SRD-15-4
+WV-64,WaveValidationService.selectUpgrade,,Waves-CODE.csv:WaveValidationService.selectUpgrade,WV-SRD-16
+WV-64-1,,"Offline or dead, selectUpgrade pays getOfferPrice through payFragments (honoring autoConvert) and marks the offer purchased.",,WV-SRD-16-1
+WV-64-2,,"Online, selectUpgrade POSTs {upgrade_id, wave, auto_convert} to /api/waves/select-upgrade and adopts the server fragments on success.",,WV-SRD-16-2
+WV-65,WaveValidationService.getOfferPrice,,Waves-CODE.csv:WaveValidationService.getOfferPrice,WV-SRD-16
+WV-65-1,,getOfferPrice finds the first entry with the upgrade id that is not yet purchased and prices it through getRollPrice with that entry discounted flag.,,WV-SRD-16-5
+WV-66,WaveValidationService.convertFragments,,Waves-CODE.csv:WaveValidationService.convertFragments,WV-SRD-16
+WV-66-1,,"WaveValidationService.convertFragments POSTs {from_tier, to_tier, amount} online and falls back to the pure local conversion rules offline or while dead.",,WV-SRD-16-7
+WV-67,WaveValidationService.markOfferPurchased,,Waves-CODE.csv:WaveValidationService.markOfferPurchased,WV-SRD-16
+WV-67-1,,markOfferPurchased flips purchased on the first unpurchased instance of the id only.,,WV-SRD-16-6
+WV-68,WaveValidationService.collectBundle,,Waves-CODE.csv:WaveValidationService.collectBundle,WV-SRD-17
+WV-68-1,,"collectBundle refuses without an auth token or an active waveToken, then POSTs {wave, bundle_tier, token, offer_open, frame} to /api/waves/bundle-pickup.",,WV-SRD-17-1
+WV-69,WaveValidationService.getPendingOfferIds,,Waves-CODE.csv:WaveValidationService.getPendingOfferIds,WV-SRD-17
+WV-69-1,,"getPendingOfferIds returns an empty list while a wave is underway (isOfferOpen false), so offers are only visible between waves.",,WV-SRD-17-2
+WV-69-2,,getPendingOfferIds accepts string entries as-is and object entries only when not purchased.,,WV-SRD-17-3
+WV-70,WaveValidationService.rerollUpgrades,,Waves-CODE.csv:WaveValidationService.rerollUpgrades,WV-SRD-16
+WV-70-1,,"Offline, rerollUpgrades checks REROLL_PRICE (50 commons), spends it, re-rolls offers with pity disabled, and stamps offeredUpgradesWave so a same-wave start keeps the rerolled offer.",,WV-SRD-16-3
+WV-70-2,,"Online, rerollUpgrades POSTs {wave, token} to /api/waves/reroll and adopts the server offered upgrades and fragments.",,WV-SRD-16-4
+WV-71,SaveManager.initialize,,Waves-CODE.csv:SaveManager.initialize,WV-SRD-18
+WV-71-1,,"initialize clears the death-state cache and frozen flag, restarts the session clock and empties the upgrade history.",,WV-SRD-18-1
+WV-72,SaveManager.restoreFromLoad,,Waves-CODE.csv:SaveManager.restoreFromLoad,WV-SRD-18
+WV-72-1,,"restoreFromLoad clears the death-state cache, restarts the session clock and copies the loaded purchase history.",,WV-SRD-18-6
+WV-73,SaveManager.recordUpgradePurchase,,Waves-CODE.csv:SaveManager.recordUpgradePurchase,WV-SRD-18
+WV-73-1,,"recordUpgradePurchase appends {id, price} entries to the session purchase history in purchase order.",,WV-SRD-18-2
+WV-74,SaveManager.freezeDeathState,,Waves-CODE.csv:SaveManager.freezeDeathState,WV-SRD-18
+WV-74-1,,"freezeDeathState caches the death state once (frozen flag), preferring GameManager.getDeathState() wave and kills and recording fragmentsAtDeath from the wallet.",,WV-SRD-18-3
+WV-75,SaveManager.getCurrentGameStats,,Waves-CODE.csv:SaveManager.getCurrentGameStats,WV-SRD-18
+WV-75-1,,getCurrentGameStats snapshots the run stats and computes timeSurvived from the session start time.,,WV-SRD-18-4
+WV-76,SaveManager.getCurrentPlayerState,,Waves-CODE.csv:SaveManager.getCurrentPlayerState,WV-SRD-18
+WV-76-1,,"getCurrentPlayerState snapshots health, speed, the fragment wallet, polygon sides, kills and unlocked attacks from GameManager.",,WV-SRD-18-5
+WV-77,SaveManager.loadFullGame,,Waves-CODE.csv:SaveManager.loadFullGame,WV-SRD-19
+WV-77-1,,"loadFullGame returns null without a token, on a missing response, or when the server reports can_continue false.",,WV-SRD-19-1
+WV-77-2,,loadFullGame maps snake_case server fields to camelCase and falls back to pointsToFragments(points_at_death) for a death state lacking fragments.,,WV-SRD-19-2
+WV-78,SaveManager.hasSavedGame,,Waves-CODE.csv:SaveManager.hasSavedGame,WV-SRD-19
+WV-78-1,,"hasSavedGame GETs /api/saves/validate-load and reports {exists: can_continue, wave}; no token or an error reports the save absent.",,WV-SRD-19-3
+WV-79,SaveManager.restoreGameState,,Waves-CODE.csv:SaveManager.restoreGameState,WV-SRD-19
+WV-79-1,,"restoreGameState sets the wave and player stats (isDead from can-continue), applies upgrades in history order, restores the seed and replays the purchase history.",,WV-SRD-19-4
+WV-79-2,,restoreGameState uses savedData.fragments when present and otherwise pointsToFragments(points.currentPoints).,,WV-SRD-19-5
+WV-80,buildFullSaveFromCurrentState,,Waves-CODE.csv:buildFullSaveFromCurrentState,WV-SRD-20
+WV-80-1,,buildFullSaveFromCurrentState assembles the full save and sets canContinue false whenever a death state exists.,,WV-SRD-20-1
+WV-81,exportLocalSave,,Waves-CODE.csv:exportLocalSave,WV-SRD-20
+WV-81-1,,exportLocalSave JSON.stringifies the assembled save with two-space indentation.,,WV-SRD-20-2
+WV-82,importLocalSave,,Waves-CODE.csv:importLocalSave,WV-SRD-20
+WV-82-1,,importLocalSave validates the parsed object section by section and returns null on a parse error or any missing section.,,WV-SRD-20-3
+WV-83,applyLocalSave,,Waves-CODE.csv:applyLocalSave,WV-SRD-20
+WV-83-1,,applyLocalSave calls GameManager.reset() before restoring the saved state.,,WV-SRD-20-4
+WV-84,summarizeLocalSave,,Waves-CODE.csv:summarizeLocalSave,WV-SRD-20
+WV-84-1,,"summarizeLocalSave renders wave number, upgrade count (pluralized) and total fragments from the current state.",,WV-SRD-20-5

@@ -1,145 +1,145 @@
 ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
-RN-01,LightingSystem.Initialize,,Rendering-CODE.csv:LightingSystem.Initialize,SRD-04
-RN-02,LightingSystem.SetOccluders,,Rendering-CODE.csv:LightingSystem.SetOccluders,SRD-04;SRD-09
-RN-03,LightingSystem.SetBrightness,,Rendering-CODE.csv:LightingSystem.SetBrightness,SRD-08
-RN-04,LightingSystem.BakeLight,,Rendering-CODE.csv:LightingSystem.BakeLight,SRD-05;SRD-09
-RN-05,LightingSystem.ClearBaked,,Rendering-CODE.csv:LightingSystem.ClearBaked,SRD-05
-RN-06,LightingSystem.AddLight,,Rendering-CODE.csv:LightingSystem.AddLight,SRD-05;SRD-07;SRD-09
-RN-07,LightingSystem.reachForIntensity,,Rendering-CODE.csv:LightingSystem.reachForIntensity,SRD-06
-RN-08,LightingSystem.IntensityFor,,Rendering-CODE.csv:LightingSystem.IntensityFor,SRD-06
-RN-09,LightingSystem.refreshView,,Rendering-CODE.csv:LightingSystem.refreshView,SRD-07
-RN-10,LightingSystem.computeWindow,,Rendering-CODE.csv:LightingSystem.computeWindow,SRD-07
-RN-11,LightingSystem.UpdateAll,,Rendering-CODE.csv:LightingSystem.UpdateAll,SRD-05;SRD-06;SRD-09
-RN-12,LightingSystem.seed,,Rendering-CODE.csv:LightingSystem.seed,SRD-06;SRD-07
-RN-13,LightingSystem.propagate,,Rendering-CODE.csv:LightingSystem.propagate,SRD-06;SRD-07
-RN-14,LightingSystem.spread,,Rendering-CODE.csv:LightingSystem.spread,SRD-06
-RN-15,LightingSystem.merge,,Rendering-CODE.csv:LightingSystem.merge,SRD-06
-RN-16,LightingSystem.upload,,Rendering-CODE.csv:LightingSystem.upload,SRD-07;SRD-08
-RN-17,LightingSystem.Clear,,Rendering-CODE.csv:LightingSystem.Clear,SRD-04
-RN-18,TextureGenerator.getDisplayScale,,Rendering-CODE.csv:TextureGenerator.getDisplayScale,SRD-01
-RN-19,TextureGenerator.getOrCreateCircle,,Rendering-CODE.csv:TextureGenerator.getOrCreateCircle,SRD-01
-RN-20,TextureGenerator.getOrCreatePolygon,,Rendering-CODE.csv:TextureGenerator.getOrCreatePolygon,SRD-01
-RN-21,TextureGenerator.getOrCreateIrregularPolygon,,Rendering-CODE.csv:TextureGenerator.getOrCreateIrregularPolygon,SRD-01
-RN-22,TextureGenerator.getOrCreateDiamond,,Rendering-CODE.csv:TextureGenerator.getOrCreateDiamond,SRD-01
-RN-23,TextureGenerator.getCircleTextureWithScale,,Rendering-CODE.csv:TextureGenerator.getCircleTextureWithScale,SRD-01
-RN-24,TextureGenerator.getPolygonTextureKey,,Rendering-CODE.csv:TextureGenerator.getPolygonTextureKey,SRD-01
-RN-25,TextureGenerator.generateCommonTextures,,Rendering-CODE.csv:TextureGenerator.generateCommonTextures,SRD-01
-RN-26,TrailRenderer.renderTrail,,Rendering-CODE.csv:TrailRenderer.renderTrail,SRD-02
-RN-27,TrailRenderer.addTrailSprite,,Rendering-CODE.csv:TrailRenderer.addTrailSprite,SRD-02
-RN-28,ScreenSpaceLayer.constructor,,Rendering-CODE.csv:ScreenSpaceLayer.constructor,SRD-03
-RN-29,ScreenSpaceLayer.sync,,Rendering-CODE.csv:ScreenSpaceLayer.sync,SRD-03
-RN-30,ScreenSpaceLayer.destroy,,Rendering-CODE.csv:ScreenSpaceLayer.destroy,SRD-03
-RN-31,Particle.Draw,,Rendering-CODE.csv:Particle.Draw,SRD-11
-RN-32,Particle.SetStreak,,Rendering-CODE.csv:Particle.SetStreak,SRD-11
-RN-33,Particle._fadeFactor,,Rendering-CODE.csv:Particle._fadeFactor,SRD-11
-RN-34,Particle._activate,,Rendering-CODE.csv:Particle._activate,SRD-10;SRD-11
-RN-35,Particle._resolveTextureKey,,Rendering-CODE.csv:Particle._resolveTextureKey,SRD-11
-RN-36,Particle._update,,Rendering-CODE.csv:Particle._update,SRD-11
-RN-37,Particle.Initialize,,Rendering-CODE.csv:Particle.Initialize,SRD-10
-RN-38,Particle.NewParticle,,Rendering-CODE.csv:Particle.NewParticle,SRD-10
-RN-39,Particle.NewParticlePerfect,,Rendering-CODE.csv:Particle.NewParticlePerfect,SRD-09;SRD-10
-RN-40,Particle.Burst,,Rendering-CODE.csv:Particle.Burst,SRD-10
-RN-41,Particle.UpdateAll,,Rendering-CODE.csv:Particle.UpdateAll,SRD-10
-RN-42,Particle.Clear,,Rendering-CODE.csv:Particle.Clear,SRD-10
-RN-43,Particle._release,,Rendering-CODE.csv:Particle._release,SRD-10
-RN-44,PolygonParticle,,Rendering-CODE.csv:PolygonParticle,SRD-12
-RN-45,SparkParticle,,Rendering-CODE.csv:SparkParticle,SRD-12
-RN-46,SmokeParticle,,Rendering-CODE.csv:SmokeParticle,SRD-12
-RN-47,ShardParticle,,Rendering-CODE.csv:ShardParticle,SRD-12
-RN-48,StreakParticle,,Rendering-CODE.csv:StreakParticle,SRD-12
-RN-01-1,,"Calls Clear() first, so re-initializing on a scene restart starts clean, then builds a grid of ceil(WORLD_WIDTH / tileSize) columns by ceil(WORLD_HEIGHT / tileSize) rows and allocates the light, scratch, and emission Float32Arrays plus the Uint8Array solid mask; the flood window starts covering the whole grid so BakeLight and SetOccluders can run before the first UpdateAll().",,SRD-04-1
-RN-01-2,,"Creates the 'lightmap' canvas texture at one texel per tile with LINEAR filtering, forces alpha 255 on every texel, and adds the overlay image at OVERLAY_DEPTH (-5) sized to WORLD_WIDTH x WORLD_HEIGHT; the alpha matters because Phaser's MULTIPLY blend [DST_COLOR, ONE_MINUS_SRC_ALPHA] reduces to src * dst only when alpha is 1.",,SRD-04-2
-RN-01-3,,"Validates options at bind time: airDecay is clamped to at most 0.995 because a decay of 1 or more would never fade light, brightness passes through clampBrightness, and cullPadding defaults to 96.",,SRD-04-3
-RN-02-1,,"Clears the solid mask, then walks each obstacle's bounding tile range and marks a tile solid when its center falls inside the obstacle's circle, matching the circular physics bodies MapManager gives obstacles.",,SRD-04-4
-RN-02-2,,Drops the call with a one-time console warning when the system has not been initialized.,,SRD-09-1
-RN-03-1,,"Stores the player-facing brightness multiplier after clampBrightness, which falls back to 1 for non-finite or non-positive input; the value is read once per frame in upload() and touches no light buffer, so it is safe to change mid-frame.",,SRD-08-1
-RN-04-1,,"Scales the 0xRRGGBB color per channel by intensity and writes it into the emission buffer as a per-channel max over the tiles within radius, testing tile centers against the circle; radius 0 lights only the tile containing (x, y).",,SRD-05-2
-RN-04-2,,"With skipSolid set, leaves occluder-covered tiles alone so floor decals (a grid line, a rune) do not bleed banding across obstacles; requires SetOccluders() first.",,SRD-05-2
-RN-04-3,,Drops the call with a one-time console warning when the system has not been initialized.,,SRD-09-1
-RN-05-1,,"Zeroes the emission buffer and clears the hasEmission flag, dropping all baked self-illumination; baked light survives across frames until ClearBaked() or Initialize() runs.",,SRD-05-4
-RN-06-1,,"Converts the 0xRRGGBB color scaled by intensity into per-channel RGB and pushes an emitter; lights are immediate-mode, so a light exists exactly as long as its owner keeps calling AddLight each frame.",,SRD-05-1
-RN-06-2,,"Drops any light whose reach cannot touch the camera rect padded by cullPadding and increments culledThisFrame, so off-screen lights cost neither a seed nor a sweep.",,SRD-07-3
-RN-06-3,,"Tracks maxOutside as the largest distance any surviving emitter sits beyond the camera rect, because the flood window must reach that tile or seed() would drop the light.",,SRD-07-4
-RN-06-4,,Drops the call with a one-time console warning when the system has not been initialized.,,SRD-09-1
-RN-07-1,,"Solves intensity * airDecay^n = ambient for n and returns n * tileSize as the light's reach in world pixels, capped at WORLD_WIDTH + WORLD_HEIGHT; an intensity at or below ambient returns 0 and airDecay at or above 1 returns the cap to guard the logarithm. Exposed publicly as Reach().",,SRD-06-7
-RN-08-1,,Returns the intensity a light needs to reach radius world pixels - ambient / airDecay raised to (radius / tileSize) - or 0 for a non-positive radius; it is the authoring-time inverse of the reach formula.,,SRD-06-8
-RN-09-1,,"Samples camera.worldView once per game frame, guarded by viewFrame; a missing or zero-size view falls back to the whole world, cleanly disabling culling and windowing for that frame instead of blacking the screen out.",,SRD-07-1
-RN-10-1,,"Sizes the flood window to the camera rect grown by cullPadding plus maxOutside (the furthest surviving emitter's distance), clamps it to the grid, and records the swept tile count; the margin is emitter distance, not light radius.",,SRD-07-2
-RN-11-1,,"Runs the frame's flood once, after all AddLight calls: sizes the window, pre-fills the light buffer with ambient, merges baked emission as-is (never flooded, so lattice patterns keep their structure), then for each distinct shape fills scratch with 0, seeds, propagates, and merges, and finally uploads.",,SRD-06-1;SRD-05-3
-RN-11-2,,Groups emitters by shape into a Set so each distinct shape costs one full flood pass while intensity varies freely; with every game light on SHAPE_ROUND this is a single pass.,,SRD-06-9
-RN-11-3,,"After uploading, empties the emitter list, zeroes maxOutside, and snapshots culledThisFrame into lastCulledCount for the perf HUD getters.",,SRD-06-10
-RN-11-4,,Drops the call with a one-time console warning when the system has not been initialized.,,SRD-09-1
-RN-12-1,,"Injects one shape group's emitters into the scratch buffer as a per-channel max at their tile, so overlapping lights do not stack into one blinding source, and skips any emitter whose tile falls outside the window, where the buffer is neither cleared nor swept.",,SRD-06-2;SRD-07-5
-RN-13-1,,"Floods the scratch buffer in iterations passes of a forward (left-to-right, top-to-bottom) and backward (right-to-left, bottom-to-top) sweep pair, attenuating each step by the visited neighbor's decay so light is dimmed by the medium it travelled out of and wraps around an obstacle's far side.",,SRD-06-3
-RN-13-2,,"Includes diagonal neighbors at the decay raised to the shape power (SHAPE_SQUARE 1, SHAPE_ROUND sqrt(2), SHAPE_DIAMOND 2), choosing the distance metric by shape so lights are not forced into Manhattan diamonds.",,SRD-06-4
-RN-13-3,,"Keeps sweeps strictly inside the window and tests neighbors against window edges, because tiles beyond the window hold stale scratch values from earlier frames.",,SRD-07-5
-RN-14-1,,"Pulls a neighboring tile's value into the current tile scaled by that neighbor's decay, keeping the per-channel max so every tile holds the brightest path that reached it.",,SRD-06-5
-RN-15-1,,"Folds the finished scratch flood into the accumulated light buffer as a per-channel max over the window rows, so a later shape group cannot dim an earlier group's light.",,SRD-06-6
-RN-16-1,,"Tone-maps every window tile channel as (1 - exp(-light * exposure * brightness)) * 255 instead of hard-clamping, so a bright center rolls off smoothly toward white rather than flattening into a blown-out disc.",,SRD-08-2
-RN-16-2,,Writes the pixel buffer back with a dirty-rect putImageData over the window region only - outside the window the buffer holds stale values - then refreshes the canvas texture.,,SRD-08-3;SRD-07-5
-RN-16-3,,"Folds brightness into exposure as one multiply per frame rather than one multiply per light, since the flood is linear in light.",,SRD-08-1
-RN-17-1,,"Destroys the overlay image, removes the 'lightmap' texture when present, and nulls the texture, pixel buffer, and scene reference while emptying the emitter list - the teardown Initialize() calls first, so a scene restart starts clean.",,SRD-04-5
-RN-18-1,,"Returns 1 / TEXTURE_SCALE (0.25), the factor every consumer (trail sprites, particle sprites) applies so a texture drawn at 4x resolution displays at its authored pixel size.",,SRD-01-1
-RN-19-1,,"Derives the cache key from radius, fill color and alpha, stroke width, color, and alpha, and glow radius and alpha, and returns the existing texture key untouched when that key already exists.",,SRD-01-2
-RN-19-2,,"Draws the glow first - a fillColor disc at glowAlpha spanning radius plus glowRadius - beneath the main fill and optional stroke, sizing the canvas to the larger of radius and radius plus glowRadius, padded by stroke width plus 4 * TEXTURE_SCALE per side.",,SRD-01-3
-RN-20-1,,"Places sides vertices at evenly spaced angles (angleStep = 2 * PI / sides) around the center with a rotation offset defaulting to -PI / 2, so the polygon points up, and draws them as a filled and optionally stroked closed path on a 4x canvas.",,SRD-01-4
-RN-20-2,,"Derives the cache key from sides, radius, fill and stroke parameters, and rotation rounded to two decimals, returning the cached texture on a repeat request.",,SRD-01-2
-RN-21-1,,"Normalizes the central angles to sum to exactly 360 degrees (falling back to even spacing when the total is 0), clamps negatives to 0, pads or truncates vertexRadii to the vertex count (defaulting to 1), and walks the fan with a running angle sum so the outline always closes.",,SRD-01-5
-RN-21-2,,"Sizes the canvas from the largest vertex-radius multiplier rather than the base radius, and falls back to a circle when fewer than 3 vertices are given.",,SRD-01-5
-RN-21-3,,"Encodes the full normalized angle array and vertex-radius array in the cache key, so randomizing them per instance defeats the cache by design.",,SRD-01-2
-RN-22-1,,"Draws a four-vertex rhombus - top and bottom at plus/minus the scaled radius, left and right at plus/minus the scaled radius times horizontalScale (default 0.6) - filled and optionally stroked.",,SRD-01-6
-RN-22-2,,"Derives the cache key from radius, fill and stroke parameters, and horizontalScale.",,SRD-01-2
-RN-23-1,,"Snaps the desired radius to the closest of [5, 10, 20, 40, 80] when that is within 20 percent, returning the cached key plus a compensating desiredRadius / closest scale factor; outside the tolerance it generates the exact radius at scale 1.",,SRD-01-7
-RN-24-1,,"Rounds and clamps sides into 3..20 and returns polygon_{sides}, or polygon_{sides}_player when isPlayer is set - the naming convention entity rendering consumes.",,SRD-01-8
-RN-25-1,,"Pre-generates the startup catalog in one pass: polygons 3 through 20 at radius 40 filled 0xd9d9d9 with a 3px white stroke, outline-only variants at radius 46 (fillAlpha 0, strokeWidth 1.5, strokeAlpha 0.8) for super variants, glowing circles at radii 5, 8, 10, 15, 20, and 40 (glow radius size * 0.5 at alpha 0.3), a radius-40 diamond plus an outline variant, and an explosion circle at radius 40 with fillAlpha 0.3 and glow 8 at alpha 0.15.",,SRD-01-9
-RN-26-1,,"Spawns one sprite per trail position with starting alpha (i + 1) / positions.length * maxAlpha, so the newest segment is brightest and older segments fade toward the tail.",,SRD-02-1
-RN-26-2,,"Draws every sprite at depth -1, behind the main entity, scaled by scale * TextureGenerator.getDisplayScale() to compensate for the 4x-resolution texture.",,SRD-02-3
-RN-26-3,,Tweens each sprite's alpha to 0 over duration milliseconds and destroys it on completion; when scaleDecay is on (the default) the same tween also scales it down to spriteScale * minScale (default 0.3).,,SRD-02-2
-RN-26-4,,Applies rotations[i] to a sprite when a rotations array is supplied and that entry is defined.,,SRD-02-4
-RN-27-1,,"Spawns a single self-destroying sprite at (x, y) with defaults alpha 0.3, scale 1.0 * getDisplayScale(), and duration 200 ms, applies no scale decay, and returns the sprite for callers that want a handle.",,SRD-02-5
-RN-28-1,,"Creates the container at (0, 0), pins it with scrollFactor 0 so it ignores camera scroll, and sets the depth the whole layer group sits at.",,SRD-03-3
-RN-28-2,,"Registers a stored resize callback on scene.scale so the layer re-syncs whenever the viewport resizes, and performs the first sync immediately.",,SRD-03-2
-RN-29-1,,"Cancels the camera's zoom transform: the container scale becomes the render scale divided by zoom and its position becomes (camera.width / 2) * (1 - 1 / zoom), (camera.height / 2) * (1 - 1 / zoom), collapsing the camera matrix so a child at local offset l lands on screen pixel l at its authored size, at any graphics quality.",,SRD-03-1
-RN-29-2,,"Returns without changes when the main camera is missing or camera.zoom is zero, so the layer stays inert until a real zoom exists.",,SRD-03-4
-RN-30-1,,"Removes the stored resize listener from scene.scale and destroys the container, which takes its children with it.",,SRD-03-5
-RN-31-1,,"Pushes particle state onto its sprite every frame: position, rotation, and alpha multiplied by the fade factor; the tint is re-set only when the color actually changed, cached in _previousColor.",,SRD-11-3
-RN-31-2,,Computes display size as (radius * scale) / BASE_TEXTURE_RADIUS * TextureGenerator.getDisplayScale() - one texture is baked per shape at BASE_TEXTURE_RADIUS and every size is reached by scaling - and squashes the vertical axis by ellipseRatio when sides is 2 (ellipse).,,SRD-11-3
-RN-32-1,,"Converts pixel dimensions to the radius / ellipseRatio pair Draw() works in: sides becomes 2, scale resets to 1 (it would otherwise undo the given dimensions), radius becomes length, and ellipseRatio becomes thickness / length, guarded so a non-positive length yields a ratio of 1.",,SRD-11-5
-RN-33-1,,"Ramps opacity in over fadeInTime (age / fadeInTime) and out over fadeOutTime (timeLeft / fadeOutTime), keeping the smaller of the two ramps and clamping the result to [0, 1]; a zero-length ramp is skipped.",,SRD-11-4
-RN-34-1,,"Brings a pooled instance to life: assigns scene, slot id, and active flag, resets every field to base defaults via _resetFields so no state leaks between pooled uses, then runs the type's SetDefaults().",,SRD-10-5
-RN-34-2,,"Applies position and velocity, then per-spawn options (timeLeft, color, scale, rotation, alpha, radius, sides, depth, additive), which win over SetDefaults(), and records maxTimeLeft = timeLeft for the life-progress math.",,SRD-10-5
-RN-34-3,,"Creates the sprite on first use or re-textures it when the resolved key changed, sets visibility, depth, and additive-or-normal blend, runs OnSpawn(), and draws immediately (gated by PreDraw) so the particle is visible on its spawn frame.",,SRD-10-9;SRD-11-7
-RN-35-1,,"Picks the cached texture for the current shape: sides below 3 resolve to a circle, three or more sides with angles or vertexRadii set resolve to an irregular polygon (angles defaulting to even 360 / sides spacing), and everything else to a regular polygon - all baked at BASE_TEXTURE_RADIUS (16), so sizes are reached by sprite scaling.",,SRD-11-6
-RN-36-1,,"Subtracts delta from timeLeft and kills the particle at 0 or below, then runs AI(), bailing out if the particle was killed there.",,SRD-11-1
-RN-36-2,,"With useBuiltInMotion, integrates one frame in seconds: velocity += gravity * dt, friction applied as pow(max(0, friction), dt) so drag is identical at any frame rate, position += velocity * dt, and rotation and scale integrate their velocities.",,SRD-11-1
-RN-36-3,,"Kills the particle when scale or alpha reaches 0 or below (nothing left to draw), then runs Draw() and PostDraw() only when PreDraw() returns true.",,SRD-11-2;SRD-11-7
-RN-37-1,,"Rebuilds the pool from scratch: a fresh MAX_PARTICLES (2000) slot array, a free-slot stack pushed in descending order, a cleared recycled-instance map, and liveCount reset, so a second call on scene restart discards every previous particle and sprite.",,SRD-10-1
-RN-37-2,,"Binds the scene and registers a one-shot SHUTDOWN listener that nulls the scene reference only when it is still the same scene, so no recycled instance points at a destroyed GameObject.",,SRD-10-1
-RN-38-1,,"Delegates to NewParticlePerfect and returns the particle's pool slot handle, or -1 when the pool is full - the Terraria Dust.NewDust-style contract, where the handle is looked up later via Get().",,SRD-10-3
-RN-39-1,,"Returns null with a one-time console warning when the system has not been initialized, so callers can null-check unconditionally.",,SRD-09-2
-RN-39-2,,"Pops a free slot and returns null when the pool is exhausted - the cap is MAX_PARTICLES, 2000 - so spawns past the cap are silently dropped rather than allocating.",,SRD-10-2
-RN-39-3,,"Reuses a dead instance of the same constructor type from the recycled map (keeping its sprite) when available, otherwise constructs one, installs it in the slot, bumps liveCount, and activates it.",,SRD-10-2
-RN-40-1,,"Spawns count particles fanned around a point: by default each takes an evenly spaced slot in the arc (step = spread / count) and wobbles within it by up to jitter (default two thirds) of the slot, which reads as stratified rather than clumpy-random; randomAngle switches to fully independent uniform angles.",,SRD-10-4
-RN-40-2,,"Each particle's speed is speed (default 150) times a uniform draw in [1 - speedVariance, 1 + speedVariance] (default 0.3), and velocity is cos/sin of the angle times that magnitude.",,SRD-10-4
-RN-41-1,,"Walks every slot once per frame: live particles get _update(delta), and any particle that has become inactive is released immediately - reaping happens in this sweep rather than inside Kill(), so the slot array is never mutated part-way through the loop.",,SRD-10-6
-RN-42-1,,"Releases every live particle at once for wave end and scene teardown, routing each through _release.",,SRD-10-7
-RN-43-1,,"Runs the particle's OnKill hook, deactivates it (hiding the sprite and clearing its handle), returns the slot to the free stack, decrements liveCount, and pushes the instance onto its constructor type's recycled list for the next spawn of that type.",,SRD-10-8
-RN-44-1,,"Defaults to a white triangle (sides 3, radius 10) living 400 ms with fadeOutTime 400 - the whole life is fade-out - and friction 0.1.",,SRD-12-1
-RN-44-2,,"OnSpawn randomizes rotation over [0, 2 * PI) and spin over [-8, 8] radians per second.",,SRD-12-1
-RN-44-3,,"PostDraw re-adds its light every frame - immediate-mode - at LightingIntensityID.Projectile * radius / 10 * sprite alpha, so the glow dims as the particle fades.",,SRD-12-1
-RN-45-1,,"Defaults to a small additive circle (sides 1, radius 2.5, white) living 400 ms with a 300 ms fade-out and friction 0.3, which sheds speed hard.",,SRD-12-2
-RN-45-2,,"OnSpawn jitters scale by 0.6-1.3 and lifetime by 0.7-1.3, resyncing maxTimeLeft so the fades track the jittered life.",,SRD-12-2
-RN-45-3,,"PostDraw emits light at LightingIntensityID.Projectile * radius / 2.5 * sprite alpha, scaled from the 2.5 reference radius.",,SRD-12-2
-RN-46-1,,"Defaults to a soft gray circle (0x888888, radius 6) at alpha 0.45 living 900 ms with a 100 ms fade-in and 600 ms fade-out, friction 0.3, expanding at scaleVelocity 1.2, with a random slow spin set in SetDefaults.",,SRD-12-3
-RN-46-2,,OnSpawn jitters scale by 0.7-1.2.,,SRD-12-3
-RN-47-1,,"Defaults to a dart-shaped irregular triangle - angles [130, 100, 130], vertexRadii [1, 0.5, 0.5], radius 10 - living 700 ms with a 400 ms fade-out, friction 0.4, and shrink at scaleVelocity -0.8.",,SRD-12-4
-RN-47-2,,"OnSpawn randomizes rotation and spin ([-8, 8]) so shards tumble as debris.",,SRD-12-4
-RN-48-1,,"Defaults to an additive squashed ellipse (sides 2, ellipseRatio 0.25, radius 7) living 250 ms with a full fade-out, friction 0.2, and fast shrink at scaleVelocity -1.5.",,SRD-12-5
-RN-48-2,,"Overrides AI() to rotate the long axis to atan2(velocityY, velocityX) whenever the particle is moving, keeping the streak aligned with travel as drag bends the path.",,SRD-12-5
-RN-49,getRenderScale,,Rendering-CODE.csv:getRenderScale,SRD-13
-RN-49-1,,"Returns the current render scale - canvas pixels per screen (CSS) pixel. It starts at 1, bindRenderResolution sets it from the graphics-quality setting, and world-space text objects read it for their resolution style.",,SRD-13-4
-RN-50,screenSize,,Rendering-CODE.csv:screenSize,SRD-13
-RN-50-1,,"Returns the viewport size in CSS pixels by dividing the scale manager's canvas width and height by the render scale - the coordinate space touch-control geometry and camera-zoom resolution are authored in, so they are identical at every quality.",,SRD-13-3
-RN-51,bindRenderResolution,,Rendering-CODE.csv:bindRenderResolution,SRD-13
-RN-51-1,,"Replaces Phaser's RESIZE mode, which can only render at CSS pixel size: switches the scale manager to NONE mode, sizes the canvas to the CSS size times the resolved render scale, compensates with zoom, and keeps the CSS size in sync. Returns apply and unbind handles; apply re-reads the setting so a render-quality-changed event re-sizes a running game immediately, and unbind removes the resize listener.",,SRD-13-2
-RN-51-2,,"Resolves the render scale from the graphics-quality setting: auto means medium on mobile and high on desktop, and each level caps canvas pixels per screen pixel - low 1, medium 1.5, high 2 - at the device pixel ratio, never below 1.",,SRD-13-1
+RN-01,LightingSystem.Initialize,,Rendering-CODE.csv:LightingSystem.Initialize,RN-SRD-04
+RN-02,LightingSystem.SetOccluders,,Rendering-CODE.csv:LightingSystem.SetOccluders,RN-SRD-04;RN-SRD-09
+RN-03,LightingSystem.SetBrightness,,Rendering-CODE.csv:LightingSystem.SetBrightness,RN-SRD-08
+RN-04,LightingSystem.BakeLight,,Rendering-CODE.csv:LightingSystem.BakeLight,RN-SRD-05;RN-SRD-09
+RN-05,LightingSystem.ClearBaked,,Rendering-CODE.csv:LightingSystem.ClearBaked,RN-SRD-05
+RN-06,LightingSystem.AddLight,,Rendering-CODE.csv:LightingSystem.AddLight,RN-SRD-05;RN-SRD-07;RN-SRD-09
+RN-07,LightingSystem.reachForIntensity,,Rendering-CODE.csv:LightingSystem.reachForIntensity,RN-SRD-06
+RN-08,LightingSystem.IntensityFor,,Rendering-CODE.csv:LightingSystem.IntensityFor,RN-SRD-06
+RN-09,LightingSystem.refreshView,,Rendering-CODE.csv:LightingSystem.refreshView,RN-SRD-07
+RN-10,LightingSystem.computeWindow,,Rendering-CODE.csv:LightingSystem.computeWindow,RN-SRD-07
+RN-11,LightingSystem.UpdateAll,,Rendering-CODE.csv:LightingSystem.UpdateAll,RN-SRD-05;RN-SRD-06;RN-SRD-09
+RN-12,LightingSystem.seed,,Rendering-CODE.csv:LightingSystem.seed,RN-SRD-06;RN-SRD-07
+RN-13,LightingSystem.propagate,,Rendering-CODE.csv:LightingSystem.propagate,RN-SRD-06;RN-SRD-07
+RN-14,LightingSystem.spread,,Rendering-CODE.csv:LightingSystem.spread,RN-SRD-06
+RN-15,LightingSystem.merge,,Rendering-CODE.csv:LightingSystem.merge,RN-SRD-06
+RN-16,LightingSystem.upload,,Rendering-CODE.csv:LightingSystem.upload,RN-SRD-07;RN-SRD-08
+RN-17,LightingSystem.Clear,,Rendering-CODE.csv:LightingSystem.Clear,RN-SRD-04
+RN-18,TextureGenerator.getDisplayScale,,Rendering-CODE.csv:TextureGenerator.getDisplayScale,RN-SRD-01
+RN-19,TextureGenerator.getOrCreateCircle,,Rendering-CODE.csv:TextureGenerator.getOrCreateCircle,RN-SRD-01
+RN-20,TextureGenerator.getOrCreatePolygon,,Rendering-CODE.csv:TextureGenerator.getOrCreatePolygon,RN-SRD-01
+RN-21,TextureGenerator.getOrCreateIrregularPolygon,,Rendering-CODE.csv:TextureGenerator.getOrCreateIrregularPolygon,RN-SRD-01
+RN-22,TextureGenerator.getOrCreateDiamond,,Rendering-CODE.csv:TextureGenerator.getOrCreateDiamond,RN-SRD-01
+RN-23,TextureGenerator.getCircleTextureWithScale,,Rendering-CODE.csv:TextureGenerator.getCircleTextureWithScale,RN-SRD-01
+RN-24,TextureGenerator.getPolygonTextureKey,,Rendering-CODE.csv:TextureGenerator.getPolygonTextureKey,RN-SRD-01
+RN-25,TextureGenerator.generateCommonTextures,,Rendering-CODE.csv:TextureGenerator.generateCommonTextures,RN-SRD-01
+RN-26,TrailRenderer.renderTrail,,Rendering-CODE.csv:TrailRenderer.renderTrail,RN-SRD-02
+RN-27,TrailRenderer.addTrailSprite,,Rendering-CODE.csv:TrailRenderer.addTrailSprite,RN-SRD-02
+RN-28,ScreenSpaceLayer.constructor,,Rendering-CODE.csv:ScreenSpaceLayer.constructor,RN-SRD-03
+RN-29,ScreenSpaceLayer.sync,,Rendering-CODE.csv:ScreenSpaceLayer.sync,RN-SRD-03
+RN-30,ScreenSpaceLayer.destroy,,Rendering-CODE.csv:ScreenSpaceLayer.destroy,RN-SRD-03
+RN-31,Particle.Draw,,Rendering-CODE.csv:Particle.Draw,RN-SRD-11
+RN-32,Particle.SetStreak,,Rendering-CODE.csv:Particle.SetStreak,RN-SRD-11
+RN-33,Particle._fadeFactor,,Rendering-CODE.csv:Particle._fadeFactor,RN-SRD-11
+RN-34,Particle._activate,,Rendering-CODE.csv:Particle._activate,RN-SRD-10;RN-SRD-11
+RN-35,Particle._resolveTextureKey,,Rendering-CODE.csv:Particle._resolveTextureKey,RN-SRD-11
+RN-36,Particle._update,,Rendering-CODE.csv:Particle._update,RN-SRD-11
+RN-37,Particle.Initialize,,Rendering-CODE.csv:Particle.Initialize,RN-SRD-10
+RN-38,Particle.NewParticle,,Rendering-CODE.csv:Particle.NewParticle,RN-SRD-10
+RN-39,Particle.NewParticlePerfect,,Rendering-CODE.csv:Particle.NewParticlePerfect,RN-SRD-09;RN-SRD-10
+RN-40,Particle.Burst,,Rendering-CODE.csv:Particle.Burst,RN-SRD-10
+RN-41,Particle.UpdateAll,,Rendering-CODE.csv:Particle.UpdateAll,RN-SRD-10
+RN-42,Particle.Clear,,Rendering-CODE.csv:Particle.Clear,RN-SRD-10
+RN-43,Particle._release,,Rendering-CODE.csv:Particle._release,RN-SRD-10
+RN-44,PolygonParticle,,Rendering-CODE.csv:PolygonParticle,RN-SRD-12
+RN-45,SparkParticle,,Rendering-CODE.csv:SparkParticle,RN-SRD-12
+RN-46,SmokeParticle,,Rendering-CODE.csv:SmokeParticle,RN-SRD-12
+RN-47,ShardParticle,,Rendering-CODE.csv:ShardParticle,RN-SRD-12
+RN-48,StreakParticle,,Rendering-CODE.csv:StreakParticle,RN-SRD-12
+RN-01-1,,"Calls Clear() first, so re-initializing on a scene restart starts clean, then builds a grid of ceil(WORLD_WIDTH / tileSize) columns by ceil(WORLD_HEIGHT / tileSize) rows and allocates the light, scratch, and emission Float32Arrays plus the Uint8Array solid mask; the flood window starts covering the whole grid so BakeLight and SetOccluders can run before the first UpdateAll().",,RN-SRD-04-1
+RN-01-2,,"Creates the 'lightmap' canvas texture at one texel per tile with LINEAR filtering, forces alpha 255 on every texel, and adds the overlay image at OVERLAY_DEPTH (-5) sized to WORLD_WIDTH x WORLD_HEIGHT; the alpha matters because Phaser's MULTIPLY blend [DST_COLOR, ONE_MINUS_SRC_ALPHA] reduces to src * dst only when alpha is 1.",,RN-SRD-04-2
+RN-01-3,,"Validates options at bind time: airDecay is clamped to at most 0.995 because a decay of 1 or more would never fade light, brightness passes through clampBrightness, and cullPadding defaults to 96.",,RN-SRD-04-3
+RN-02-1,,"Clears the solid mask, then walks each obstacle's bounding tile range and marks a tile solid when its center falls inside the obstacle's circle, matching the circular physics bodies MapManager gives obstacles.",,RN-SRD-04-4
+RN-02-2,,Drops the call with a one-time console warning when the system has not been initialized.,,RN-SRD-09-1
+RN-03-1,,"Stores the player-facing brightness multiplier after clampBrightness, which falls back to 1 for non-finite or non-positive input; the value is read once per frame in upload() and touches no light buffer, so it is safe to change mid-frame.",,RN-SRD-08-1
+RN-04-1,,"Scales the 0xRRGGBB color per channel by intensity and writes it into the emission buffer as a per-channel max over the tiles within radius, testing tile centers against the circle; radius 0 lights only the tile containing (x, y).",,RN-SRD-05-2
+RN-04-2,,"With skipSolid set, leaves occluder-covered tiles alone so floor decals (a grid line, a rune) do not bleed banding across obstacles; requires SetOccluders() first.",,RN-SRD-05-2
+RN-04-3,,Drops the call with a one-time console warning when the system has not been initialized.,,RN-SRD-09-1
+RN-05-1,,"Zeroes the emission buffer and clears the hasEmission flag, dropping all baked self-illumination; baked light survives across frames until ClearBaked() or Initialize() runs.",,RN-SRD-05-4
+RN-06-1,,"Converts the 0xRRGGBB color scaled by intensity into per-channel RGB and pushes an emitter; lights are immediate-mode, so a light exists exactly as long as its owner keeps calling AddLight each frame.",,RN-SRD-05-1
+RN-06-2,,"Drops any light whose reach cannot touch the camera rect padded by cullPadding and increments culledThisFrame, so off-screen lights cost neither a seed nor a sweep.",,RN-SRD-07-3
+RN-06-3,,"Tracks maxOutside as the largest distance any surviving emitter sits beyond the camera rect, because the flood window must reach that tile or seed() would drop the light.",,RN-SRD-07-4
+RN-06-4,,Drops the call with a one-time console warning when the system has not been initialized.,,RN-SRD-09-1
+RN-07-1,,"Solves intensity * airDecay^n = ambient for n and returns n * tileSize as the light's reach in world pixels, capped at WORLD_WIDTH + WORLD_HEIGHT; an intensity at or below ambient returns 0 and airDecay at or above 1 returns the cap to guard the logarithm. Exposed publicly as Reach().",,RN-SRD-06-7
+RN-08-1,,Returns the intensity a light needs to reach radius world pixels - ambient / airDecay raised to (radius / tileSize) - or 0 for a non-positive radius; it is the authoring-time inverse of the reach formula.,,RN-SRD-06-8
+RN-09-1,,"Samples camera.worldView once per game frame, guarded by viewFrame; a missing or zero-size view falls back to the whole world, cleanly disabling culling and windowing for that frame instead of blacking the screen out.",,RN-SRD-07-1
+RN-10-1,,"Sizes the flood window to the camera rect grown by cullPadding plus maxOutside (the furthest surviving emitter's distance), clamps it to the grid, and records the swept tile count; the margin is emitter distance, not light radius.",,RN-SRD-07-2
+RN-11-1,,"Runs the frame's flood once, after all AddLight calls: sizes the window, pre-fills the light buffer with ambient, merges baked emission as-is (never flooded, so lattice patterns keep their structure), then for each distinct shape fills scratch with 0, seeds, propagates, and merges, and finally uploads.",,RN-SRD-06-1;RN-SRD-05-3
+RN-11-2,,Groups emitters by shape into a Set so each distinct shape costs one full flood pass while intensity varies freely; with every game light on SHAPE_ROUND this is a single pass.,,RN-SRD-06-9
+RN-11-3,,"After uploading, empties the emitter list, zeroes maxOutside, and snapshots culledThisFrame into lastCulledCount for the perf HUD getters.",,RN-SRD-06-10
+RN-11-4,,Drops the call with a one-time console warning when the system has not been initialized.,,RN-SRD-09-1
+RN-12-1,,"Injects one shape group's emitters into the scratch buffer as a per-channel max at their tile, so overlapping lights do not stack into one blinding source, and skips any emitter whose tile falls outside the window, where the buffer is neither cleared nor swept.",,RN-SRD-06-2;RN-SRD-07-5
+RN-13-1,,"Floods the scratch buffer in iterations passes of a forward (left-to-right, top-to-bottom) and backward (right-to-left, bottom-to-top) sweep pair, attenuating each step by the visited neighbor's decay so light is dimmed by the medium it travelled out of and wraps around an obstacle's far side.",,RN-SRD-06-3
+RN-13-2,,"Includes diagonal neighbors at the decay raised to the shape power (SHAPE_SQUARE 1, SHAPE_ROUND sqrt(2), SHAPE_DIAMOND 2), choosing the distance metric by shape so lights are not forced into Manhattan diamonds.",,RN-SRD-06-4
+RN-13-3,,"Keeps sweeps strictly inside the window and tests neighbors against window edges, because tiles beyond the window hold stale scratch values from earlier frames.",,RN-SRD-07-5
+RN-14-1,,"Pulls a neighboring tile's value into the current tile scaled by that neighbor's decay, keeping the per-channel max so every tile holds the brightest path that reached it.",,RN-SRD-06-5
+RN-15-1,,"Folds the finished scratch flood into the accumulated light buffer as a per-channel max over the window rows, so a later shape group cannot dim an earlier group's light.",,RN-SRD-06-6
+RN-16-1,,"Tone-maps every window tile channel as (1 - exp(-light * exposure * brightness)) * 255 instead of hard-clamping, so a bright center rolls off smoothly toward white rather than flattening into a blown-out disc.",,RN-SRD-08-2
+RN-16-2,,Writes the pixel buffer back with a dirty-rect putImageData over the window region only - outside the window the buffer holds stale values - then refreshes the canvas texture.,,RN-SRD-08-3;RN-SRD-07-5
+RN-16-3,,"Folds brightness into exposure as one multiply per frame rather than one multiply per light, since the flood is linear in light.",,RN-SRD-08-1
+RN-17-1,,"Destroys the overlay image, removes the 'lightmap' texture when present, and nulls the texture, pixel buffer, and scene reference while emptying the emitter list - the teardown Initialize() calls first, so a scene restart starts clean.",,RN-SRD-04-5
+RN-18-1,,"Returns 1 / TEXTURE_SCALE (0.25), the factor every consumer (trail sprites, particle sprites) applies so a texture drawn at 4x resolution displays at its authored pixel size.",,RN-SRD-01-1
+RN-19-1,,"Derives the cache key from radius, fill color and alpha, stroke width, color, and alpha, and glow radius and alpha, and returns the existing texture key untouched when that key already exists.",,RN-SRD-01-2
+RN-19-2,,"Draws the glow first - a fillColor disc at glowAlpha spanning radius plus glowRadius - beneath the main fill and optional stroke, sizing the canvas to the larger of radius and radius plus glowRadius, padded by stroke width plus 4 * TEXTURE_SCALE per side.",,RN-SRD-01-3
+RN-20-1,,"Places sides vertices at evenly spaced angles (angleStep = 2 * PI / sides) around the center with a rotation offset defaulting to -PI / 2, so the polygon points up, and draws them as a filled and optionally stroked closed path on a 4x canvas.",,RN-SRD-01-4
+RN-20-2,,"Derives the cache key from sides, radius, fill and stroke parameters, and rotation rounded to two decimals, returning the cached texture on a repeat request.",,RN-SRD-01-2
+RN-21-1,,"Normalizes the central angles to sum to exactly 360 degrees (falling back to even spacing when the total is 0), clamps negatives to 0, pads or truncates vertexRadii to the vertex count (defaulting to 1), and walks the fan with a running angle sum so the outline always closes.",,RN-SRD-01-5
+RN-21-2,,"Sizes the canvas from the largest vertex-radius multiplier rather than the base radius, and falls back to a circle when fewer than 3 vertices are given.",,RN-SRD-01-5
+RN-21-3,,"Encodes the full normalized angle array and vertex-radius array in the cache key, so randomizing them per instance defeats the cache by design.",,RN-SRD-01-2
+RN-22-1,,"Draws a four-vertex rhombus - top and bottom at plus/minus the scaled radius, left and right at plus/minus the scaled radius times horizontalScale (default 0.6) - filled and optionally stroked.",,RN-SRD-01-6
+RN-22-2,,"Derives the cache key from radius, fill and stroke parameters, and horizontalScale.",,RN-SRD-01-2
+RN-23-1,,"Snaps the desired radius to the closest of [5, 10, 20, 40, 80] when that is within 20 percent, returning the cached key plus a compensating desiredRadius / closest scale factor; outside the tolerance it generates the exact radius at scale 1.",,RN-SRD-01-7
+RN-24-1,,"Rounds and clamps sides into 3..20 and returns polygon_{sides}, or polygon_{sides}_player when isPlayer is set - the naming convention entity rendering consumes.",,RN-SRD-01-8
+RN-25-1,,"Pre-generates the startup catalog in one pass: polygons 3 through 20 at radius 40 filled 0xd9d9d9 with a 3px white stroke, outline-only variants at radius 46 (fillAlpha 0, strokeWidth 1.5, strokeAlpha 0.8) for super variants, glowing circles at radii 5, 8, 10, 15, 20, and 40 (glow radius size * 0.5 at alpha 0.3), a radius-40 diamond plus an outline variant, and an explosion circle at radius 40 with fillAlpha 0.3 and glow 8 at alpha 0.15.",,RN-SRD-01-9
+RN-26-1,,"Spawns one sprite per trail position with starting alpha (i + 1) / positions.length * maxAlpha, so the newest segment is brightest and older segments fade toward the tail.",,RN-SRD-02-1
+RN-26-2,,"Draws every sprite at depth -1, behind the main entity, scaled by scale * TextureGenerator.getDisplayScale() to compensate for the 4x-resolution texture.",,RN-SRD-02-3
+RN-26-3,,Tweens each sprite's alpha to 0 over duration milliseconds and destroys it on completion; when scaleDecay is on (the default) the same tween also scales it down to spriteScale * minScale (default 0.3).,,RN-SRD-02-2
+RN-26-4,,Applies rotations[i] to a sprite when a rotations array is supplied and that entry is defined.,,RN-SRD-02-4
+RN-27-1,,"Spawns a single self-destroying sprite at (x, y) with defaults alpha 0.3, scale 1.0 * getDisplayScale(), and duration 200 ms, applies no scale decay, and returns the sprite for callers that want a handle.",,RN-SRD-02-5
+RN-28-1,,"Creates the container at (0, 0), pins it with scrollFactor 0 so it ignores camera scroll, and sets the depth the whole layer group sits at.",,RN-SRD-03-3
+RN-28-2,,"Registers a stored resize callback on scene.scale so the layer re-syncs whenever the viewport resizes, and performs the first sync immediately.",,RN-SRD-03-2
+RN-29-1,,"Cancels the camera's zoom transform: the container scale becomes the render scale divided by zoom and its position becomes (camera.width / 2) * (1 - 1 / zoom), (camera.height / 2) * (1 - 1 / zoom), collapsing the camera matrix so a child at local offset l lands on screen pixel l at its authored size, at any graphics quality.",,RN-SRD-03-1
+RN-29-2,,"Returns without changes when the main camera is missing or camera.zoom is zero, so the layer stays inert until a real zoom exists.",,RN-SRD-03-4
+RN-30-1,,"Removes the stored resize listener from scene.scale and destroys the container, which takes its children with it.",,RN-SRD-03-5
+RN-31-1,,"Pushes particle state onto its sprite every frame: position, rotation, and alpha multiplied by the fade factor; the tint is re-set only when the color actually changed, cached in _previousColor.",,RN-SRD-11-3
+RN-31-2,,Computes display size as (radius * scale) / BASE_TEXTURE_RADIUS * TextureGenerator.getDisplayScale() - one texture is baked per shape at BASE_TEXTURE_RADIUS and every size is reached by scaling - and squashes the vertical axis by ellipseRatio when sides is 2 (ellipse).,,RN-SRD-11-3
+RN-32-1,,"Converts pixel dimensions to the radius / ellipseRatio pair Draw() works in: sides becomes 2, scale resets to 1 (it would otherwise undo the given dimensions), radius becomes length, and ellipseRatio becomes thickness / length, guarded so a non-positive length yields a ratio of 1.",,RN-SRD-11-5
+RN-33-1,,"Ramps opacity in over fadeInTime (age / fadeInTime) and out over fadeOutTime (timeLeft / fadeOutTime), keeping the smaller of the two ramps and clamping the result to [0, 1]; a zero-length ramp is skipped.",,RN-SRD-11-4
+RN-34-1,,"Brings a pooled instance to life: assigns scene, slot id, and active flag, resets every field to base defaults via _resetFields so no state leaks between pooled uses, then runs the type's SetDefaults().",,RN-SRD-10-5
+RN-34-2,,"Applies position and velocity, then per-spawn options (timeLeft, color, scale, rotation, alpha, radius, sides, depth, additive), which win over SetDefaults(), and records maxTimeLeft = timeLeft for the life-progress math.",,RN-SRD-10-5
+RN-34-3,,"Creates the sprite on first use or re-textures it when the resolved key changed, sets visibility, depth, and additive-or-normal blend, runs OnSpawn(), and draws immediately (gated by PreDraw) so the particle is visible on its spawn frame.",,RN-SRD-10-9;RN-SRD-11-7
+RN-35-1,,"Picks the cached texture for the current shape: sides below 3 resolve to a circle, three or more sides with angles or vertexRadii set resolve to an irregular polygon (angles defaulting to even 360 / sides spacing), and everything else to a regular polygon - all baked at BASE_TEXTURE_RADIUS (16), so sizes are reached by sprite scaling.",,RN-SRD-11-6
+RN-36-1,,"Subtracts delta from timeLeft and kills the particle at 0 or below, then runs AI(), bailing out if the particle was killed there.",,RN-SRD-11-1
+RN-36-2,,"With useBuiltInMotion, integrates one frame in seconds: velocity += gravity * dt, friction applied as pow(max(0, friction), dt) so drag is identical at any frame rate, position += velocity * dt, and rotation and scale integrate their velocities.",,RN-SRD-11-1
+RN-36-3,,"Kills the particle when scale or alpha reaches 0 or below (nothing left to draw), then runs Draw() and PostDraw() only when PreDraw() returns true.",,RN-SRD-11-2;RN-SRD-11-7
+RN-37-1,,"Rebuilds the pool from scratch: a fresh MAX_PARTICLES (2000) slot array, a free-slot stack pushed in descending order, a cleared recycled-instance map, and liveCount reset, so a second call on scene restart discards every previous particle and sprite.",,RN-SRD-10-1
+RN-37-2,,"Binds the scene and registers a one-shot SHUTDOWN listener that nulls the scene reference only when it is still the same scene, so no recycled instance points at a destroyed GameObject.",,RN-SRD-10-1
+RN-38-1,,"Delegates to NewParticlePerfect and returns the particle's pool slot handle, or -1 when the pool is full - the Terraria Dust.NewDust-style contract, where the handle is looked up later via Get().",,RN-SRD-10-3
+RN-39-1,,"Returns null with a one-time console warning when the system has not been initialized, so callers can null-check unconditionally.",,RN-SRD-09-2
+RN-39-2,,"Pops a free slot and returns null when the pool is exhausted - the cap is MAX_PARTICLES, 2000 - so spawns past the cap are silently dropped rather than allocating.",,RN-SRD-10-2
+RN-39-3,,"Reuses a dead instance of the same constructor type from the recycled map (keeping its sprite) when available, otherwise constructs one, installs it in the slot, bumps liveCount, and activates it.",,RN-SRD-10-2
+RN-40-1,,"Spawns count particles fanned around a point: by default each takes an evenly spaced slot in the arc (step = spread / count) and wobbles within it by up to jitter (default two thirds) of the slot, which reads as stratified rather than clumpy-random; randomAngle switches to fully independent uniform angles.",,RN-SRD-10-4
+RN-40-2,,"Each particle's speed is speed (default 150) times a uniform draw in [1 - speedVariance, 1 + speedVariance] (default 0.3), and velocity is cos/sin of the angle times that magnitude.",,RN-SRD-10-4
+RN-41-1,,"Walks every slot once per frame: live particles get _update(delta), and any particle that has become inactive is released immediately - reaping happens in this sweep rather than inside Kill(), so the slot array is never mutated part-way through the loop.",,RN-SRD-10-6
+RN-42-1,,"Releases every live particle at once for wave end and scene teardown, routing each through _release.",,RN-SRD-10-7
+RN-43-1,,"Runs the particle's OnKill hook, deactivates it (hiding the sprite and clearing its handle), returns the slot to the free stack, decrements liveCount, and pushes the instance onto its constructor type's recycled list for the next spawn of that type.",,RN-SRD-10-8
+RN-44-1,,"Defaults to a white triangle (sides 3, radius 10) living 400 ms with fadeOutTime 400 - the whole life is fade-out - and friction 0.1.",,RN-SRD-12-1
+RN-44-2,,"OnSpawn randomizes rotation over [0, 2 * PI) and spin over [-8, 8] radians per second.",,RN-SRD-12-1
+RN-44-3,,"PostDraw re-adds its light every frame - immediate-mode - at LightingIntensityID.Projectile * radius / 10 * sprite alpha, so the glow dims as the particle fades.",,RN-SRD-12-1
+RN-45-1,,"Defaults to a small additive circle (sides 1, radius 2.5, white) living 400 ms with a 300 ms fade-out and friction 0.3, which sheds speed hard.",,RN-SRD-12-2
+RN-45-2,,"OnSpawn jitters scale by 0.6-1.3 and lifetime by 0.7-1.3, resyncing maxTimeLeft so the fades track the jittered life.",,RN-SRD-12-2
+RN-45-3,,"PostDraw emits light at LightingIntensityID.Projectile * radius / 2.5 * sprite alpha, scaled from the 2.5 reference radius.",,RN-SRD-12-2
+RN-46-1,,"Defaults to a soft gray circle (0x888888, radius 6) at alpha 0.45 living 900 ms with a 100 ms fade-in and 600 ms fade-out, friction 0.3, expanding at scaleVelocity 1.2, with a random slow spin set in SetDefaults.",,RN-SRD-12-3
+RN-46-2,,OnSpawn jitters scale by 0.7-1.2.,,RN-SRD-12-3
+RN-47-1,,"Defaults to a dart-shaped irregular triangle - angles [130, 100, 130], vertexRadii [1, 0.5, 0.5], radius 10 - living 700 ms with a 400 ms fade-out, friction 0.4, and shrink at scaleVelocity -0.8.",,RN-SRD-12-4
+RN-47-2,,"OnSpawn randomizes rotation and spin ([-8, 8]) so shards tumble as debris.",,RN-SRD-12-4
+RN-48-1,,"Defaults to an additive squashed ellipse (sides 2, ellipseRatio 0.25, radius 7) living 250 ms with a full fade-out, friction 0.2, and fast shrink at scaleVelocity -1.5.",,RN-SRD-12-5
+RN-48-2,,"Overrides AI() to rotate the long axis to atan2(velocityY, velocityX) whenever the particle is moving, keeping the streak aligned with travel as drag bends the path.",,RN-SRD-12-5
+RN-49,getRenderScale,,Rendering-CODE.csv:getRenderScale,RN-SRD-13
+RN-49-1,,"Returns the current render scale - canvas pixels per screen (CSS) pixel. It starts at 1, bindRenderResolution sets it from the graphics-quality setting, and world-space text objects read it for their resolution style.",,RN-SRD-13-4
+RN-50,screenSize,,Rendering-CODE.csv:screenSize,RN-SRD-13
+RN-50-1,,"Returns the viewport size in CSS pixels by dividing the scale manager's canvas width and height by the render scale - the coordinate space touch-control geometry and camera-zoom resolution are authored in, so they are identical at every quality.",,RN-SRD-13-3
+RN-51,bindRenderResolution,,Rendering-CODE.csv:bindRenderResolution,RN-SRD-13
+RN-51-1,,"Replaces Phaser's RESIZE mode, which can only render at CSS pixel size: switches the scale manager to NONE mode, sizes the canvas to the CSS size times the resolved render scale, compensates with zoom, and keeps the CSS size in sync. Returns apply and unbind handles; apply re-reads the setting so a render-quality-changed event re-sizes a running game immediately, and unbind removes the resize listener.",,RN-SRD-13-2
+RN-51-2,,"Resolves the render scale from the graphics-quality setting: auto means medium on mobile and high on desktop, and each level caps canvas pixels per screen pixel - low 1, medium 1.5, high 2 - at the device pixel ratio, never below 1.",,RN-SRD-13-1

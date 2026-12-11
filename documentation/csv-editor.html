@@ -161,7 +161,7 @@ tr.flashrow td{animation:rowflash 2.4s ease-out}
       <span id="filepath">—</span>
       <span id="chip" class="chip"></span>
       <span id="dims"></span>
-      <span id="ordChip" class="chip" style="display:none" title="Sub-IDs (e.g. SRD-01-1) are shown grouped under their parent (SRD-01) and sorted by sub-number. Display only — the CSV on disk keeps its own row order.">auto-ordered</span>
+      <span id="ordChip" class="chip" style="display:none" title="Sub-IDs (e.g. AC-SRD-01-1) are shown grouped under their parent (AC-SRD-01) and sorted by sub-number. Display only — the CSV on disk keeps its own row order.">auto-ordered</span>
       <span class="spacer"></span>
       <div class="seg">
         <button id="btnTable" class="on" title="Spreadsheet view">Table</button>
@@ -175,7 +175,7 @@ tr.flashrow td{animation:rowflash 2.4s ease-out}
     </div>
     <div id="gridWrap"></div>
     <div id="cardsWrap"></div>
-    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document tree, away from SRD · orange ← = links going up the tree, toward SRD (click an arrow: jump to it, right-click: list them) · saving a file auto-creates its reverse links in the targets · sub-IDs (SRD-01-1) are shown grouped under their parent and sorted by number — display only, the CSV keeps its own order</div>
+    <div id="hint">Alt+arrows move between cells · Ctrl+S saves · Ctrl+Z undo (outside cells) · hover a row number or column header for its controls · green dot = loaded from disk · green → = links going down the document tree, away from SRD · orange ← = links going up the tree, toward SRD (click an arrow: jump to it, right-click: list them) · saving a file auto-creates its reverse links in the targets · sub-IDs (AC-SRD-01-1) are shown grouped under their parent and sorted by number — display only, the CSV keeps its own order</div>
   </main>
 </div>
 <div id="linkMenu"></div>
@@ -453,7 +453,7 @@ function updateChip(){
 
 /* ---------- Auto-ordering (display only) ----------
    A row whose first-column ID extends a parent ID that exists in the same
-   file (e.g. SRD-01-1 under SRD-01, AC-21-3 under AC-21) is grouped under
+   file (e.g. AC-SRD-01-1 under AC-SRD-01, AC-21-3 under AC-21) is grouped under
    that parent in DISPLAY order, sorted numerically by sub-number (ties keep
    file order). Parent/anchor rows keep the file's own order, so full IDs
    never need renumbering when the file changes. The CSV on disk is never

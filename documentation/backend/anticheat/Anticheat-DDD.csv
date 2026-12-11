@@ -1,106 +1,106 @@
 ComponentID,ComponentName,Description,LinkedCODE,LinkedSRD
-AC-01,WaveService.start_wave,,Anticheat-CODE.csv:WaveService.start_wave,SRD-01;SRD-14
-AC-01-1,,"Issues the one-time wave validation token at the PREVIOUS wave's completion, before the intermission, so the intermission cannot expire it.",,SRD-01-1
-AC-01-2,,Rejects a wave number that doesn't match the live save's current wave before any write; auto-creates player stats if missing.,,SRD-01-2;SRD-01-3
-AC-01-3,,"Rolls the whole wave server-side (spawn plan, per-enemy fragments, bonus) and the upgrade offer; copies saved between-waves bundle buffs onto the token so a reload keeps them; returns token + offers + wave plan + authoritative wallet + pending buffs.",,SRD-01-5;SRD-01-6
-AC-01-4,,"""On starting a new run, retires any stale active analytics run left over from a deleted save and opens a fresh GameRun; abandoned runs keep their snapshots for analysis."",",,SRD-14-2
-AC-02,WaveService.complete_wave,,Anticheat-CODE.csv:WaveService.complete_wave,SRD-02;SRD-03
-AC-02-1,,"Main anti-cheat entry point. Atomically consumes the token with find-one-and-mark-used filtering on used=False and unexpired, closing the TOCTOU race where two concurrent submissions could both pass.",,SRD-02-1
-AC-02-2,,"Rejects missing/unknown tokens, expired or reused tokens, and tokens issued to a different user.",,SRD-02-2;SRD-02-3;SRD-02-4;SRD-02-5
-AC-02-3,,"Builds the BuffTimeline from the token's bundle_buffs ledger plus the client's wave_start_frame, then runs upgrade-legitimacy, fire-rate, damage, movement, kill-count, and enemy-type validations.",,SRD-03-1;SRD-03-2
-AC-02-4,,Any flag causes _flag_wave; a clean wave credits planned-kill fragments and persists the validated post-wave state.,,SRD-10-2;SRD-13-1
-AC-03,WaveService.reroll_upgrades,,Anticheat-CODE.csv:WaveService.reroll_upgrades,SRD-04;SRD-14
-AC-03-1,,Charges the fixed server-side REROLL_PRICE (never client-sent) through the guarded wallet write; a wallet conflict returns 409.,,SRD-04-5
-AC-03-2,,"Re-rolls the offer WITHOUT variant pity, so a player who doesn't want the guaranteed variant can reroll into an ordinary offer; appends the new offer to the token's offers_rolled.",,SRD-04-4;SRD-04-6
-AC-03-3,,"""Accumulates reroll count and commons spent on the token in the same atomic update (matched by exact token string) that appends the new offer; a stale or missing reroll token logs and skips, never blocking a paid reroll."",",,SRD-14-5
-AC-04,WaveService._roll_upgrades,,Anticheat-CODE.csv:WaveService._roll_upgrades,SRD-04
-AC-04-1,,"Rolls offers from the available pool: excludes curses, visual effects, starting upgrades, and anything can_apply_upgrade rejects for the player's current upgrades/attack type.",,SRD-04-2;SRD-04-3
-AC-04-2,,"Variant pity: only on the wave-start roll at VARIANT_PITY_WAVE (10), a player owning none of their attack type's variants gets an offer made entirely of them.",,SRD-04-4
-AC-04-3,,"Selection is rarity-weighted with duplicate avoidance (duplicates only if stackable), bounded by a max attempts cap.",,SRD-04-1
-AC-05,WaveService._pick_rarity,,Anticheat-CODE.csv:WaveService._pick_rarity,SRD-04
-AC-05-1,,Picks an offer rarity using the active difficulty's per-wave rarity weights.,,SRD-04-1
-AC-06,WaveService._weighted_rarity_choice,,Anticheat-CODE.csv:WaveService._weighted_rarity_choice,SRD-04
-AC-06-1,,Cumulative-weight random pick over a rarity->probability dict; falls back to common if weights don't sum past the roll.,,SRD-04-1
-AC-07,WaveService._sum_stat_modifiers,,Anticheat-CODE.csv:WaveService._sum_stat_modifiers,SRD-07
+AC-01,WaveService.start_wave,,Anticheat-CODE.csv:WaveService.start_wave,AC-SRD-01;AC-SRD-14
+AC-01-1,,"Issues the one-time wave validation token at the PREVIOUS wave's completion, before the intermission, so the intermission cannot expire it.",,AC-SRD-01-1
+AC-01-2,,Rejects a wave number that doesn't match the live save's current wave before any write; auto-creates player stats if missing.,,AC-SRD-01-2;AC-SRD-01-3
+AC-01-3,,"Rolls the whole wave server-side (spawn plan, per-enemy fragments, bonus) and the upgrade offer; copies saved between-waves bundle buffs onto the token so a reload keeps them; returns token + offers + wave plan + authoritative wallet + pending buffs.",,AC-SRD-01-5;AC-SRD-01-6
+AC-01-4,,"""On starting a new run, retires any stale active analytics run left over from a deleted save and opens a fresh GameRun; abandoned runs keep their snapshots for analysis."",",,AC-SRD-14-2
+AC-02,WaveService.complete_wave,,Anticheat-CODE.csv:WaveService.complete_wave,AC-SRD-02;AC-SRD-03
+AC-02-1,,"Main anti-cheat entry point. Atomically consumes the token with find-one-and-mark-used filtering on used=False and unexpired, closing the TOCTOU race where two concurrent submissions could both pass.",,AC-SRD-02-1
+AC-02-2,,"Rejects missing/unknown tokens, expired or reused tokens, and tokens issued to a different user.",,AC-SRD-02-2;AC-SRD-02-3;AC-SRD-02-4;AC-SRD-02-5
+AC-02-3,,"Builds the BuffTimeline from the token's bundle_buffs ledger plus the client's wave_start_frame, then runs upgrade-legitimacy, fire-rate, damage, movement, kill-count, and enemy-type validations.",,AC-SRD-03-1;AC-SRD-03-2
+AC-02-4,,Any flag causes _flag_wave; a clean wave credits planned-kill fragments and persists the validated post-wave state.,,AC-SRD-10-2;AC-SRD-13-1
+AC-03,WaveService.reroll_upgrades,,Anticheat-CODE.csv:WaveService.reroll_upgrades,AC-SRD-04;AC-SRD-14
+AC-03-1,,Charges the fixed server-side REROLL_PRICE (never client-sent) through the guarded wallet write; a wallet conflict returns 409.,,AC-SRD-04-5
+AC-03-2,,"Re-rolls the offer WITHOUT variant pity, so a player who doesn't want the guaranteed variant can reroll into an ordinary offer; appends the new offer to the token's offers_rolled.",,AC-SRD-04-4;AC-SRD-04-6
+AC-03-3,,"""Accumulates reroll count and commons spent on the token in the same atomic update (matched by exact token string) that appends the new offer; a stale or missing reroll token logs and skips, never blocking a paid reroll."",",,AC-SRD-14-5
+AC-04,WaveService._roll_upgrades,,Anticheat-CODE.csv:WaveService._roll_upgrades,AC-SRD-04
+AC-04-1,,"Rolls offers from the available pool: excludes curses, visual effects, starting upgrades, and anything can_apply_upgrade rejects for the player's current upgrades/attack type.",,AC-SRD-04-2;AC-SRD-04-3
+AC-04-2,,"Variant pity: only on the wave-start roll at VARIANT_PITY_WAVE (10), a player owning none of their attack type's variants gets an offer made entirely of them.",,AC-SRD-04-4
+AC-04-3,,"Selection is rarity-weighted with duplicate avoidance (duplicates only if stackable), bounded by a max attempts cap.",,AC-SRD-04-1
+AC-05,WaveService._pick_rarity,,Anticheat-CODE.csv:WaveService._pick_rarity,AC-SRD-04
+AC-05-1,,Picks an offer rarity using the active difficulty's per-wave rarity weights.,,AC-SRD-04-1
+AC-06,WaveService._weighted_rarity_choice,,Anticheat-CODE.csv:WaveService._weighted_rarity_choice,AC-SRD-04
+AC-06-1,,Cumulative-weight random pick over a rarity->probability dict; falls back to common if weights don't sum past the roll.,,AC-SRD-04-1
+AC-07,WaveService._sum_stat_modifiers,,Anticheat-CODE.csv:WaveService._sum_stat_modifiers,AC-SRD-07
 AC-07-1,,Sums stat-modifier effects of the owned upgrade list to derive the player's expected stats used as validation ceilings.,,
-AC-08,WaveService.max_health_delta,,Anticheat-CODE.csv:WaveService.max_health_delta,SRD-13
-AC-08-1,,"Computes the health change caused by a purchase or intermission pickup purely from the old vs new upgrade lists, never client-reported.",,SRD-13-3
-AC-09,WaveService._calculate_player_stats_from_upgrades,,Anticheat-CODE.csv:WaveService._calculate_player_stats_from_upgrades,SRD-07
+AC-08,WaveService.max_health_delta,,Anticheat-CODE.csv:WaveService.max_health_delta,AC-SRD-13
+AC-08-1,,"Computes the health change caused by a purchase or intermission pickup purely from the old vs new upgrade lists, never client-reported.",,AC-SRD-13-3
+AC-09,WaveService._calculate_player_stats_from_upgrades,,Anticheat-CODE.csv:WaveService._calculate_player_stats_from_upgrades,AC-SRD-07
 AC-09-1,,"Derives expected player stats (speed, damage, etc.) from owned upgrades for the validation ceilings.",,
-AC-10,WaveService._calculate_dash_stats_from_upgrades,,Anticheat-CODE.csv:WaveService._calculate_dash_stats_from_upgrades,SRD-07
-AC-10-1,,"Derives dash charge count, cooldown, duration, and speed from owned upgrades for movement validation.",,SRD-07-4
-AC-11,WaveService._try_consume_dash_bursts,,Anticheat-CODE.csv:WaveService._try_consume_dash_bursts,SRD-07
-AC-11-1,,"Simulates the dash-charge queue forward through time during movement validation instead of checking intervals in isolation, so a cheater cannot reset the charge assumption every interval.",,SRD-07-2
-AC-11-2,,Unused time of a burst near a sample boundary carries into the next interval without costing a second charge.,,SRD-07-3
-AC-12,WaveService._bundle_grant_cap,,Anticheat-CODE.csv:WaveService._bundle_grant_cap,SRD-11
-AC-12-1,,"Per-wave cap on bundle buff grants, scaled by difficulty, enforced against the token's bundle_buffs ledger.",,SRD-11-3
-AC-13,WaveService._unspent_bundle_grants,,Anticheat-CODE.csv:WaveService._unspent_bundle_grants,SRD-11
+AC-10,WaveService._calculate_dash_stats_from_upgrades,,Anticheat-CODE.csv:WaveService._calculate_dash_stats_from_upgrades,AC-SRD-07
+AC-10-1,,"Derives dash charge count, cooldown, duration, and speed from owned upgrades for movement validation.",,AC-SRD-07-4
+AC-11,WaveService._try_consume_dash_bursts,,Anticheat-CODE.csv:WaveService._try_consume_dash_bursts,AC-SRD-07
+AC-11-1,,"Simulates the dash-charge queue forward through time during movement validation instead of checking intervals in isolation, so a cheater cannot reset the charge assumption every interval.",,AC-SRD-07-2
+AC-11-2,,Unused time of a burst near a sample boundary carries into the next interval without costing a second charge.,,AC-SRD-07-3
+AC-12,WaveService._bundle_grant_cap,,Anticheat-CODE.csv:WaveService._bundle_grant_cap,AC-SRD-11
+AC-12-1,,"Per-wave cap on bundle buff grants, scaled by difficulty, enforced against the token's bundle_buffs ledger.",,AC-SRD-11-3
+AC-13,WaveService._unspent_bundle_grants,,Anticheat-CODE.csv:WaveService._unspent_bundle_grants,AC-SRD-11
 AC-13-1,,Counts how many bundle buff grants remain unspent on a token so pickups cannot be double-claimed.,,
-AC-14,WaveService._pending_buff_grants,,Anticheat-CODE.csv:WaveService._pending_buff_grants,SRD-11
-AC-14-1,,Materializes saved between-waves bundle buffs onto a new token so a reload between waves keeps them.,,SRD-01-6;SRD-11-4
-AC-15,WaveService.collect_upgrade_bundle,,Anticheat-CODE.csv:WaveService.collect_upgrade_bundle,SRD-11
-AC-15-1,,"Mid-wave bundle pickup: rolls buffs server-side (never client-chosen) and records each grant on the token's bundle_buffs ledger with granted_frame, duration, stats, and queued flag.",,SRD-11-1;SRD-11-2
-AC-15-2,,Enforces the grant cap and persists between-waves pickups so reloads keep them; wave completion clears them.,,SRD-11-3;SRD-11-4
-AC-16,WaveService._pick_bundle_buff,,Anticheat-CODE.csv:WaveService._pick_bundle_buff,SRD-11
-AC-16-1,,"Selects which buff a bundle drop grants from the server-side whitelist, drawing from curse or normal pools per the drop's rules.",,SRD-11-1
-AC-17,WaveService._bound_grant_frame,,Anticheat-CODE.csv:WaveService._bound_grant_frame,SRD-11
-AC-17-1,,"Clamps a client-reported grant frame into the valid wave frame range so a lie can only move windows, never lengthen them.",,SRD-11-5
-AC-18,WaveService._calculate_max_damage_per_hit,,Anticheat-CODE.csv:WaveService._calculate_max_damage_per_hit,SRD-06
-AC-18-1,,"Computes the maximum legitimate per-hit damage from owned upgrades plus the projectile data file, used as the damage validation ceiling.",,SRD-06-2
-AC-19,WaveService._calculate_max_hits_per_shot,,Anticheat-CODE.csv:WaveService._calculate_max_hits_per_shot,SRD-06
-AC-19-1,,"Computes the maximum number of hits one shot can legitimately land (pierce, pellets, chains), bounding reported hits against shots fired.",,SRD-06-5
-AC-20,WaveService._validate_fire_rate,,Anticheat-CODE.csv:WaveService._validate_fire_rate,SRD-05
-AC-20-1,,"Validates that consecutive weapon discharges respect the active projectile's fire cooldown, resolved from attack type plus owned variant upgrades.",,SRD-05-1
-AC-20-2,,Fire-rate buffs active over the shot's frame range (per the buff timeline) lower the effective cooldown.,,SRD-05-2
-AC-21,WaveService._validate_damage,,Anticheat-CODE.csv:WaveService._validate_damage,SRD-06
-AC-21-1,,Buckets reported hits by the projectile's buff signature (stamped by the client at fire time); each bucket's buffs must overlap on the timeline for the hit's frames.,,SRD-06-3
-AC-21-2,,Each bucket's per-hit ceiling uses the timeline's buff-filtered stat query; dot damage gets its own ceiling from the buckets' dotOnHit defs; total hits are bounded by shots fired in those ranges.,,SRD-06-2;SRD-06-4;SRD-06-5
-AC-21-3,,"""Reported total damage below 80% of the expected minimum for the wave (from enemy counts and difficulty) is flagged with the deviation percent."",",,SRD-06-1
-AC-22,WaveService._validate_movement,,Anticheat-CODE.csv:WaveService._validate_movement,SRD-07
-AC-22-1,,"Validates player movement frame-by-frame in a single forward pass simulating the dash-charge queue, allowing legitimate dash bursts over the walk-speed baseline.",,SRD-07-1;SRD-07-2
-AC-22-2,,Walk speed per interval includes any granted move-speed buff active in it; dash speed does not read buffs. Tolerance is 2% for honest sampling/rounding noise.,,SRD-07-1;SRD-07-4
-AC-22-3,,Overage past walk tolerance must be paid by the simulated dash-charge queue; a burst's unused time carries into the next interval.,,SRD-07-3
-AC-23,WaveService._validate_kills,,Anticheat-CODE.csv:WaveService._validate_kills,SRD-08
-AC-23-1,,Checks reported kill count against the real per-wave spawn count plus scheduled boss spawns plus a small margin for enemies left over from the previous wave.,,SRD-08-1
-AC-23-2,,"Accounts for enemies that split on death (e.g. Octogon spawns 2 squares) as real, separately-killable enemies.",,SRD-08-2
-AC-24,WaveService._validate_enemy_types,,Anticheat-CODE.csv:WaveService._validate_enemy_types,SRD-09
-AC-24-1,,"Checks every reported enemy death type could actually spawn on this wave: min_wave gating applies, and boss-only types are restricted to boss waves.",,SRD-09-1
-AC-25,WaveService._credit_planned_kills,,Anticheat-CODE.csv:WaveService._credit_planned_kills,SRD-10
-AC-25-1,,"Pays fragments only for planned kills: a reported planned-kill index pays at most once, and only while a reported death of its planned type remains to match it.",,SRD-10-1;SRD-10-2
-AC-25-2,,"Rejected indices produce a medium flag that is recorded but never blocking, since the credit is exact and trimming loses nothing.",,SRD-10-3
-AC-26,WaveService._flag_wave,,Anticheat-CODE.csv:WaveService._flag_wave,SRD-12
-AC-26-1,,"Saves a FlaggedWave record for admin review with the highest severity among the wave's flags, plus the submitted vs expected data.",,SRD-12-1
-AC-26-2,,Any critical-severity flag triggers an automatic ban.,,SRD-12-2
-AC-27,WaveService._update_player_stats_after_wave,,Anticheat-CODE.csv:WaveService._update_player_stats_after_wave,SRD-13
-AC-27-1,,"Updates persistent player stats (highest wave, kills, etc.) only after a wave passes validation.",,SRD-13-1
-AC-28,WaveService._save_game_state,,Anticheat-CODE.csv:WaveService._save_game_state,SRD-13
-AC-28-1,,"Persists the validated post-wave state: authoritative wallet, upgrades, health, bundle pickups, and the snapshot the next wave's token reuses on reload.",,SRD-13-2
-AC-29,WaveService._record_wave_snapshot,,Anticheat-CODE.csv:WaveService._record_wave_snapshot,SRD-14
-AC-29-1,,"Appends a WaveSnapshot (damage, kills, accuracy inputs, economy, upgrades, enemy health pool, anti-cheat flag context) to the append-only GameRun document for balancing analytics.",,SRD-14-1
-AC-29-2,,"""Finalizes the run on a death submission: final wave, ended_at, and denormalized totals. GameRun documents are never deleted."",",,SRD-14-3
-AC-29-3,,"""Analytics are fail-open and inclusive: a missing run logs and skips without failing the wave, and snapshots are recorded on flagged waves too, never filtered."",",,SRD-14-4
-AC-30,BuffTimeline.from_grants,,Anticheat-CODE.csv:BuffTimeline.from_grants,SRD-11
-AC-30-1,,Builds the validation timeline from the token's bundle_buffs ledger plus the client's wave_start_frame; grants are added in start order.,,SRD-11-6
-AC-30-2,,"A queued grant (picked up between waves) starts on the wave's start frame, bounded to [latest queued granted_frame, last_frame], so a lie only moves windows, never lengthens them.",,SRD-11-2;SRD-11-5
-AC-30-3,,"Returns the timeline, the start frame used, and any flags for invalid buff defs.",,SRD-11-6
-AC-31,BuffTimeline.validate_buff,,Anticheat-CODE.csv:BuffTimeline.validate_buff,SRD-11
-AC-31-1,,"Checks one grant and adds it to the timeline, mirroring the client's BuffContainer.add: reapplying a non-stacking buff keeps the later end, a stacking one adds time, maxDuration caps remaining time, and stat values keep the larger magnitude.",,SRD-11-6
+AC-14,WaveService._pending_buff_grants,,Anticheat-CODE.csv:WaveService._pending_buff_grants,AC-SRD-11
+AC-14-1,,Materializes saved between-waves bundle buffs onto a new token so a reload between waves keeps them.,,AC-SRD-01-6;AC-SRD-11-4
+AC-15,WaveService.collect_upgrade_bundle,,Anticheat-CODE.csv:WaveService.collect_upgrade_bundle,AC-SRD-11
+AC-15-1,,"Mid-wave bundle pickup: rolls buffs server-side (never client-chosen) and records each grant on the token's bundle_buffs ledger with granted_frame, duration, stats, and queued flag.",,AC-SRD-11-1;AC-SRD-11-2
+AC-15-2,,Enforces the grant cap and persists between-waves pickups so reloads keep them; wave completion clears them.,,AC-SRD-11-3;AC-SRD-11-4
+AC-16,WaveService._pick_bundle_buff,,Anticheat-CODE.csv:WaveService._pick_bundle_buff,AC-SRD-11
+AC-16-1,,"Selects which buff a bundle drop grants from the server-side whitelist, drawing from curse or normal pools per the drop's rules.",,AC-SRD-11-1
+AC-17,WaveService._bound_grant_frame,,Anticheat-CODE.csv:WaveService._bound_grant_frame,AC-SRD-11
+AC-17-1,,"Clamps a client-reported grant frame into the valid wave frame range so a lie can only move windows, never lengthen them.",,AC-SRD-11-5
+AC-18,WaveService._calculate_max_damage_per_hit,,Anticheat-CODE.csv:WaveService._calculate_max_damage_per_hit,AC-SRD-06
+AC-18-1,,"Computes the maximum legitimate per-hit damage from owned upgrades plus the projectile data file, used as the damage validation ceiling.",,AC-SRD-06-2
+AC-19,WaveService._calculate_max_hits_per_shot,,Anticheat-CODE.csv:WaveService._calculate_max_hits_per_shot,AC-SRD-06
+AC-19-1,,"Computes the maximum number of hits one shot can legitimately land (pierce, pellets, chains), bounding reported hits against shots fired.",,AC-SRD-06-5
+AC-20,WaveService._validate_fire_rate,,Anticheat-CODE.csv:WaveService._validate_fire_rate,AC-SRD-05
+AC-20-1,,"Validates that consecutive weapon discharges respect the active projectile's fire cooldown, resolved from attack type plus owned variant upgrades.",,AC-SRD-05-1
+AC-20-2,,Fire-rate buffs active over the shot's frame range (per the buff timeline) lower the effective cooldown.,,AC-SRD-05-2
+AC-21,WaveService._validate_damage,,Anticheat-CODE.csv:WaveService._validate_damage,AC-SRD-06
+AC-21-1,,Buckets reported hits by the projectile's buff signature (stamped by the client at fire time); each bucket's buffs must overlap on the timeline for the hit's frames.,,AC-SRD-06-3
+AC-21-2,,Each bucket's per-hit ceiling uses the timeline's buff-filtered stat query; dot damage gets its own ceiling from the buckets' dotOnHit defs; total hits are bounded by shots fired in those ranges.,,AC-SRD-06-2;AC-SRD-06-4;AC-SRD-06-5
+AC-21-3,,"""Reported total damage below 80% of the expected minimum for the wave (from enemy counts and difficulty) is flagged with the deviation percent."",",,AC-SRD-06-1
+AC-22,WaveService._validate_movement,,Anticheat-CODE.csv:WaveService._validate_movement,AC-SRD-07
+AC-22-1,,"Validates player movement frame-by-frame in a single forward pass simulating the dash-charge queue, allowing legitimate dash bursts over the walk-speed baseline.",,AC-SRD-07-1;AC-SRD-07-2
+AC-22-2,,Walk speed per interval includes any granted move-speed buff active in it; dash speed does not read buffs. Tolerance is 2% for honest sampling/rounding noise.,,AC-SRD-07-1;AC-SRD-07-4
+AC-22-3,,Overage past walk tolerance must be paid by the simulated dash-charge queue; a burst's unused time carries into the next interval.,,AC-SRD-07-3
+AC-23,WaveService._validate_kills,,Anticheat-CODE.csv:WaveService._validate_kills,AC-SRD-08
+AC-23-1,,Checks reported kill count against the real per-wave spawn count plus scheduled boss spawns plus a small margin for enemies left over from the previous wave.,,AC-SRD-08-1
+AC-23-2,,"Accounts for enemies that split on death (e.g. Octogon spawns 2 squares) as real, separately-killable enemies.",,AC-SRD-08-2
+AC-24,WaveService._validate_enemy_types,,Anticheat-CODE.csv:WaveService._validate_enemy_types,AC-SRD-09
+AC-24-1,,"Checks every reported enemy death type could actually spawn on this wave: min_wave gating applies, and boss-only types are restricted to boss waves.",,AC-SRD-09-1
+AC-25,WaveService._credit_planned_kills,,Anticheat-CODE.csv:WaveService._credit_planned_kills,AC-SRD-10
+AC-25-1,,"Pays fragments only for planned kills: a reported planned-kill index pays at most once, and only while a reported death of its planned type remains to match it.",,AC-SRD-10-1;AC-SRD-10-2
+AC-25-2,,"Rejected indices produce a medium flag that is recorded but never blocking, since the credit is exact and trimming loses nothing.",,AC-SRD-10-3
+AC-26,WaveService._flag_wave,,Anticheat-CODE.csv:WaveService._flag_wave,AC-SRD-12
+AC-26-1,,"Saves a FlaggedWave record for admin review with the highest severity among the wave's flags, plus the submitted vs expected data.",,AC-SRD-12-1
+AC-26-2,,Any critical-severity flag triggers an automatic ban.,,AC-SRD-12-2
+AC-27,WaveService._update_player_stats_after_wave,,Anticheat-CODE.csv:WaveService._update_player_stats_after_wave,AC-SRD-13
+AC-27-1,,"Updates persistent player stats (highest wave, kills, etc.) only after a wave passes validation.",,AC-SRD-13-1
+AC-28,WaveService._save_game_state,,Anticheat-CODE.csv:WaveService._save_game_state,AC-SRD-13
+AC-28-1,,"Persists the validated post-wave state: authoritative wallet, upgrades, health, bundle pickups, and the snapshot the next wave's token reuses on reload.",,AC-SRD-13-2
+AC-29,WaveService._record_wave_snapshot,,Anticheat-CODE.csv:WaveService._record_wave_snapshot,AC-SRD-14
+AC-29-1,,"Appends a WaveSnapshot (damage, kills, accuracy inputs, economy, upgrades, enemy health pool, anti-cheat flag context) to the append-only GameRun document for balancing analytics.",,AC-SRD-14-1
+AC-29-2,,"""Finalizes the run on a death submission: final wave, ended_at, and denormalized totals. GameRun documents are never deleted."",",,AC-SRD-14-3
+AC-29-3,,"""Analytics are fail-open and inclusive: a missing run logs and skips without failing the wave, and snapshots are recorded on flagged waves too, never filtered."",",,AC-SRD-14-4
+AC-30,BuffTimeline.from_grants,,Anticheat-CODE.csv:BuffTimeline.from_grants,AC-SRD-11
+AC-30-1,,Builds the validation timeline from the token's bundle_buffs ledger plus the client's wave_start_frame; grants are added in start order.,,AC-SRD-11-6
+AC-30-2,,"A queued grant (picked up between waves) starts on the wave's start frame, bounded to [latest queued granted_frame, last_frame], so a lie only moves windows, never lengthens them.",,AC-SRD-11-2;AC-SRD-11-5
+AC-30-3,,"Returns the timeline, the start frame used, and any flags for invalid buff defs.",,AC-SRD-11-6
+AC-31,BuffTimeline.validate_buff,,Anticheat-CODE.csv:BuffTimeline.validate_buff,AC-SRD-11
+AC-31-1,,"Checks one grant and adds it to the timeline, mirroring the client's BuffContainer.add: reapplying a non-stacking buff keeps the later end, a stacking one adds time, maxDuration caps remaining time, and stat values keep the larger magnitude.",,AC-SRD-11-6
 AC-31-2,,"The ledger is server-written with bounded frames, so the only rejection left is a buff id with no definition (medium flag).",,
-AC-32,BuffTimeline.together,,Anticheat-CODE.csv:BuffTimeline.together,SRD-06
-AC-32-1,,Returns the frame ranges where every listed buff was active simultaneously; empty if any of them was never granted. Used to check a damage bucket's signature.,,SRD-06-3
-AC-33,BuffTimeline.apply,,Anticheat-CODE.csv:BuffTimeline.apply,SRD-06
+AC-32,BuffTimeline.together,,Anticheat-CODE.csv:BuffTimeline.together,AC-SRD-06
+AC-32-1,,Returns the frame ranges where every listed buff was active simultaneously; empty if any of them was never granted. Used to check a damage bucket's signature.,,AC-SRD-06-3
+AC-33,BuffTimeline.apply,,Anticheat-CODE.csv:BuffTimeline.apply,AC-SRD-06
 AC-33-1,,Returns the highest value a stat reaches at any frame in a range using the client's formula (base + sum-add) x (1 + sum-mult).,,
 AC-33-2,,"Only positive values count, so a ceiling never shrinks because of a debuff; an optional buff_ids filter limits the query to one bucket's signature because server windows run slightly long.",,
-AC-34,WaveValidationToken.create_token_string,,Anticheat-CODE.csv:WaveValidationToken.create_token_string,SRD-02
-AC-34-1,,"Generates the token string as a SHA-256 hash of user id, wave number, a 16-byte random nonce, and the issue timestamp, so tokens are unique and unguessable.",,SRD-02-5
-AC-35,WaveValidationToken.create_for_wave,,Anticheat-CODE.csv:WaveValidationToken.create_for_wave,SRD-01
-AC-35-1,,"Builds the token document: expected player stats, allowed and offered upgrades, wave plan, expiry, bundle-grant carryover count, and the bundle_buffs ledger.",,SRD-01-4;SRD-03-1
-AC-35-2,,Seeds offers_rolled with the wave's opening offer (wallet snapshot and prices included); rerolls append theirs after it.,,SRD-01-4;SRD-01-5;SRD-03-2;SRD-04-6
-AC-36,WaveValidationToken.is_valid,,Anticheat-CODE.csv:WaveValidationToken.is_valid,SRD-02
-AC-36-1,,True only when the token is unused and unexpired.,,SRD-02-2;SRD-02-3
-AC-37,WaveValidationToken.mark_used,,Anticheat-CODE.csv:WaveValidationToken.mark_used,SRD-02
-AC-37-1,,Sets used and used_at so the token cannot be replayed.,,SRD-02-1
-AC-38,FlaggedWave (model),,Anticheat-CODE.csv:FlaggedWave (model),SRD-12
-AC-38-1,,"Document stored in flagged_waves: user, wave number, highest severity, list of flag reasons, and the submitted vs expected data for admin review. Kept as anti-cheat history even after account cleanup.",,SRD-12-1;SRD-12-3
-AC-39,FlagReason (model),,Anticheat-CODE.csv:FlagReason (model),SRD-12
-AC-39-1,,"One flag reason: category, severity (low/medium/high/critical), description, and expected vs actual values.",,SRD-12-1
+AC-34,WaveValidationToken.create_token_string,,Anticheat-CODE.csv:WaveValidationToken.create_token_string,AC-SRD-02
+AC-34-1,,"Generates the token string as a SHA-256 hash of user id, wave number, a 16-byte random nonce, and the issue timestamp, so tokens are unique and unguessable.",,AC-SRD-02-5
+AC-35,WaveValidationToken.create_for_wave,,Anticheat-CODE.csv:WaveValidationToken.create_for_wave,AC-SRD-01
+AC-35-1,,"Builds the token document: expected player stats, allowed and offered upgrades, wave plan, expiry, bundle-grant carryover count, and the bundle_buffs ledger.",,AC-SRD-01-4;AC-SRD-03-1
+AC-35-2,,Seeds offers_rolled with the wave's opening offer (wallet snapshot and prices included); rerolls append theirs after it.,,AC-SRD-01-4;AC-SRD-01-5;AC-SRD-03-2;AC-SRD-04-6
+AC-36,WaveValidationToken.is_valid,,Anticheat-CODE.csv:WaveValidationToken.is_valid,AC-SRD-02
+AC-36-1,,True only when the token is unused and unexpired.,,AC-SRD-02-2;AC-SRD-02-3
+AC-37,WaveValidationToken.mark_used,,Anticheat-CODE.csv:WaveValidationToken.mark_used,AC-SRD-02
+AC-37-1,,Sets used and used_at so the token cannot be replayed.,,AC-SRD-02-1
+AC-38,FlaggedWave (model),,Anticheat-CODE.csv:FlaggedWave (model),AC-SRD-12
+AC-38-1,,"Document stored in flagged_waves: user, wave number, highest severity, list of flag reasons, and the submitted vs expected data for admin review. Kept as anti-cheat history even after account cleanup.",,AC-SRD-12-1;AC-SRD-12-3
+AC-39,FlagReason (model),,Anticheat-CODE.csv:FlagReason (model),AC-SRD-12
+AC-39-1,,"One flag reason: category, severity (low/medium/high/critical), description, and expected vs actual values.",,AC-SRD-12-1

@@ -97,8 +97,8 @@ PARENT COMPONENT ROWS — ID  AC-<nn>   (e.g. AC-01)
   LinkedCODE     required. Explicit down-link to that function:
                  Anticheat-CODE.csv:WaveService.start_wave
   LinkedSRD      up-link(s) to the requirement(s) this component serves.
-                 Bare SRD IDs; multiple values semicolon-separated:
-                 SRD-01;SRD-14
+                 Bare SRD requirement IDs; multiple values
+                 semicolon-separated: AC-SRD-01;AC-SRD-14
 
   In Anticheat there is exactly one parent per CODE row (39 = 39), and
   every parent's ComponentName matches its LinkedCODE target exactly.
@@ -110,8 +110,9 @@ CHILD ROWS — ID  AC-<nn>-<m>   (e.g. AC-01-1)
                  sentences.
   LinkedCODE     empty — children reach the code only through their
                  parent.
-  LinkedSRD      bare SRD IDs, normally the child requirement that mirrors
-                 this child (AC-01-1 <-> SRD-01-1); semicolon-separated
+  LinkedSRD      bare SRD requirement IDs, normally the child
+                 requirement that mirrors this child
+                 (AC-01-1 <-> AC-SRD-01-1); semicolon-separated
                  when several.
 
 Every row — parent or child — must carry at least one outgoing link
@@ -124,7 +125,7 @@ Anticheat counts: 105 rows = 39 parents + 66 children.
 ------------------
 Header:  RequirementID,Title,Description,LinkedDDD,LinkedSVTC
 
-PARENT REQUIREMENT ROWS — ID  SRD-<nn>   (e.g. SRD-01)
+PARENT REQUIREMENT ROWS — ID  AC-SRD-<nn>   (e.g. AC-SRD-01)
 
   Title        required. Short name, e.g. "Wave Token Issuance".
   Description  empty on parent rows.
@@ -138,7 +139,7 @@ PARENT REQUIREMENT ROWS — ID  SRD-<nn>   (e.g. SRD-01)
                landing in a TBD cell yields e.g. "TBD;SVTC-01"; the
                editor ignores the TBD token.
 
-CHILD REQUIREMENT ROWS — ID  SRD-<nn>-<m>   (e.g. SRD-01-1)
+CHILD REQUIREMENT ROWS — ID  AC-SRD-<nn>-<m>   (e.g. AC-SRD-01-1)
 
   Title        empty.
   Description  required. One testable statement per row, full sentences.
@@ -146,8 +147,11 @@ CHILD REQUIREMENT ROWS — ID  SRD-<nn>-<m>   (e.g. SRD-01-1)
                the child that implements this requirement.
   LinkedSVTC   empty until tests exist.
 
-ID prefixes: SRD rows always use the literal "SRD-" prefix; DDD rows use
-the feature-specific prefix ("AC-" for Anticheat).
+ID prefixes: SRD rows use the feature-specific DDD prefix plus the
+tier marker — "<PFX>-SRD-" ("AC-SRD-" for Anticheat), e.g. AC-SRD-07-5;
+DDD rows use the bare feature prefix ("AC-" for Anticheat). The -SRD-
+infix keeps requirement IDs distinct from component IDs and names the
+feature at a glance.
 
 Anticheat counts: 67 rows = 14 parents + 53 children.
 
@@ -156,11 +160,11 @@ Anticheat counts: 67 rows = 14 parents + 53 children.
 ---------------------
 A link cell holds one or more targets separated by semicolons, no spaces:
 
-    SRD-01;SRD-14
+    AC-SRD-01;AC-SRD-14
 
 Two target forms:
 
-  BARE ID        SRD-01
+  BARE ID        AC-SRD-01
                  Resolved through the column name: LinkedSRD -> sibling
                  <prefix>-SRD.csv, LinkedDDD -> <prefix>-DDD.csv, and so
                  on. Used for DDD<->SRD traffic.
@@ -173,10 +177,10 @@ Convention per link column (Anticheat reference; SVTC rows pending):
 
     CODE.LinkedDDD    explicit   Anticheat-DDD.csv:AC-01
     DDD.LinkedCODE    explicit   Anticheat-CODE.csv:WaveService.start_wave
-    DDD.LinkedSRD     bare       SRD-01
+    DDD.LinkedSRD     bare       AC-SRD-01
     SRD.LinkedDDD     bare       AC-01
     SRD.LinkedSVTC    bare / TBD / empty — holds SVTC back-links
-    SVTC.LinkedSRD    bare       SRD-01
+    SVTC.LinkedSRD    bare       AC-SRD-01
     SVTC.LinkedSVTP   bare       (no rows yet)
 
 Special values:
