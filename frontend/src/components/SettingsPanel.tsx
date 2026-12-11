@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { clearPerfFlag } from '../game/core/PerfStats'
-import { SETTINGS_DEFAULTS } from '../game/core/SettingsStorage'
+import { SETTINGS_DEFAULTS, type GraphicsQuality } from '../game/core/SettingsStorage'
+import { EventBus } from '../game/core/EventBus'
 import KeybindSettings from './KeybindSettings'
+
+const QUALITY_OPTIONS: GraphicsQuality[] = ['auto', 'low', 'medium', 'high']
 
 interface Settings {
   musicVolume: number
@@ -14,8 +17,10 @@ interface Settings {
    */
   brightness: number
   fullscreen: boolean
+  graphicsQuality: GraphicsQuality
   showFPS: boolean
   showDiagnostics: boolean
+  autoFire: boolean
   screenShake: boolean
   showEnemyHealthBar: boolean
   showEnemyHealthNumber: boolean
@@ -51,6 +56,8 @@ export default function SettingsPanel({ onBack, backLabel, className }: Settings
     if (key === 'showFPS' || key === 'showDiagnostics') clearPerfFlag()
     setSettings(newSettings)
     localStorage.setItem('gameSettings', JSON.stringify(newSettings))
+    // Applies live if a game is running behind the pause menu
+    if (key === 'graphicsQuality') EventBus.emit('render-quality-changed')
   }
 
   /**
@@ -130,6 +137,25 @@ export default function SettingsPanel({ onBack, backLabel, className }: Settings
         </div>
         */}
         <div className="flex justify-between items-center py-2 border-t border-gray-700">
+          <span className="text-gray-300">Graphics Quality</span>
+          <div className="flex gap-1">
+            {QUALITY_OPTIONS.map(quality => (
+              <button
+                key={quality}
+                onClick={() => updateSetting('graphicsQuality', quality)}
+                aria-pressed={settings.graphicsQuality === quality}
+                className={`px-2 py-1 text-xs capitalize border rounded transition-colors ${
+                  settings.graphicsQuality === quality
+                    ? 'border-polygon-primary text-polygon-primary'
+                    : 'border-gray-600 text-gray-400 hover:border-gray-400 hover:text-white'
+                }`}
+              >
+                {quality}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex justify-between items-center py-2 border-t border-gray-700">
           <span className="text-gray-300">Show FPS</span>
           <button
             onClick={() => updateSetting('showFPS', !settings.showFPS)}
@@ -164,6 +190,22 @@ export default function SettingsPanel({ onBack, backLabel, className }: Settings
             </button>
           </div>
         )}
+        <div className="flex justify-between items-center py-2 border-t border-gray-700">
+          <span className="text-gray-300">Auto Fire</span>
+          <button
+            onClick={() => updateSetting('autoFire', !settings.autoFire)}
+            aria-pressed={settings.autoFire}
+            className={`w-12 h-6 rounded-full transition-colors ${
+              settings.autoFire ? 'bg-polygon-primary' : 'bg-gray-600'
+            }`}
+          >
+            <div
+              className={`w-5 h-5 bg-white rounded-full transition-transform ${
+                settings.autoFire ? 'translate-x-6' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
         {/*
         <div className="flex justify-between items-center py-2 border-t border-gray-700">
           <span className="text-gray-300">Screen Shake</span>

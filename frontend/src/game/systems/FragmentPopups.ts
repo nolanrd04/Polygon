@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { EventBus } from '../core/EventBus'
+import { getRenderScale } from '../core/RenderResolution'
 import { FRAGMENT_COLORS, FRAGMENT_TIERS, fragmentPolygon, type FragmentCounts } from './FragmentBudget'
 
 const POOL_SIZE = 24
@@ -80,6 +81,8 @@ export class FragmentPopups {
       entry.label.setVisible(visible)
       if (!visible) return
       if (shown.length > 0) cursor += ENTRY_GAP
+      // Pooled labels can outlive a quality change
+      if (entry.label.style.resolution !== getRenderScale()) entry.label.setResolution(getRenderScale())
       entry.label.setText(`+${counts[tier].toLocaleString()}`)
       entry.icon.setPosition(cursor + ICON_RADIUS, 0)
       entry.label.setPosition(cursor + ICON_RADIUS * 2 + ICON_GAP, 0)

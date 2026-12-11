@@ -2040,14 +2040,15 @@ class WaveService:
 
         difficulty = get_difficulty(existing_save.difficulty_id)
 
-        # Shop purchases for this wave already live in upgrade_history with
-        # their wave number (select_upgrade writes them at buy time), and
-        # existing_save was read before this completion appended anything -
-        # so filtering by wave gives exactly this wave's shop buys, never
-        # this wave's bundle/milestone grants (those are newly_recorded).
-        purchased_entries = [
+        # existing_save was read before this completion appended anything, so
+        # this wave's history holds only shop buys (with a cost_paid) and
+        # between-waves bundle pickups (free, no cost_paid). Mid-wave bundle
+        # and milestone grants are in newly_recorded.
+        wave_entries = [
             e for e in existing_save.upgrade_history if e.wave_number == wave_number
         ]
+        purchased_entries = [e for e in wave_entries if e.cost_paid is not None]
+        intermission_pickups = [e.upgrade_id for e in wave_entries if e.cost_paid is None]
         fragments_spent = empty_wallet()
         auto_converted = empty_wallet()
         for e in purchased_entries:
@@ -2123,7 +2124,7 @@ class WaveService:
                 for offer in (token.offers_rolled if token else [])
             ],
             upgrades_purchased=[e.upgrade_id for e in purchased_entries],
-            upgrades_obtained_free=newly_recorded,
+            upgrades_obtained_free=intermission_pickups + newly_recorded,
             flag_count=len(flags),
             highest_flag_severity=highest_flag_severity
         )

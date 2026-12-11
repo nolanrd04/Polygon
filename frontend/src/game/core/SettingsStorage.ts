@@ -2,13 +2,18 @@
 // as live getters so gameplay code always sees the current value without
 // needing to be told when a setting changes.
 
+/** 'auto' picks a level by device - see RenderResolution. */
+export type GraphicsQuality = 'auto' | 'low' | 'medium' | 'high'
+
 interface StoredSettings {
+  graphicsQuality?: GraphicsQuality
   musicVolume?: number
   sfxVolume?: number
   showEnemyHealthBar?: boolean
   showEnemyHealthNumber?: boolean
   showFPS?: boolean
   showDiagnostics?: boolean
+  autoFire?: boolean
   brightness?: number
 }
 
@@ -27,8 +32,10 @@ export const SETTINGS_DEFAULTS = {
   /** 10% ambient - matches MainScene's authored BASE_AMBIENT of 0.10. */
   brightness: 10,
   fullscreen: false,
+  graphicsQuality: 'auto' as GraphicsQuality,
   showFPS: false,
   showDiagnostics: false,
+  autoFire: false,
   screenShake: true,
   showEnemyHealthBar: true,
   showEnemyHealthNumber: true
@@ -47,6 +54,9 @@ function getSettingsFromStorage(): StoredSettings | null {
 }
 
 export const SETTINGS = {
+  get graphicsQuality(): GraphicsQuality {
+    return getSettingsFromStorage()?.graphicsQuality ?? SETTINGS_DEFAULTS.graphicsQuality
+  },
   get showEnemyHealthBar(): boolean {
     return getSettingsFromStorage()?.showEnemyHealthBar ?? SETTINGS_DEFAULTS.showEnemyHealthBar
   },
@@ -72,6 +82,9 @@ export const SETTINGS = {
    */
   get showDiagnostics(): boolean {
     return getSettingsFromStorage()?.showDiagnostics ?? SETTINGS_DEFAULTS.showDiagnostics
+  },
+  get autoFire(): boolean {
+    return getSettingsFromStorage()?.autoFire ?? SETTINGS_DEFAULTS.autoFire
   },
   /**
    * Ambient light level the player asked for, 0.05-1.0 (SettingsPage stores it
