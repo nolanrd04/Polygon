@@ -358,12 +358,15 @@ export class ExplosiveBullet extends Projectile {
   private particleTimer: number = 0
   /** Tick of the last explosion, used to collapse collide+death into one. */
   private lastExplosionTime: number = -1
+  private glowSprite1?: Phaser.GameObjects.Sprite
+  private glowSprite2?: Phaser.GameObjects.Sprite
   SetDefaults(): void {
     this.damage = 10
     this.speed = 350
     this.size = 7
     this.pierce = 1
-    this.color = 0xff4400
+    this.color = 0xff7d03
+    //this.color = COLORS.bullet
     this.knockback = 75
     this.spawnSound = 'bullet_shot'
     this.hitEnemyCooldown = 250
@@ -374,7 +377,7 @@ export class ExplosiveBullet extends Projectile {
   AI(): void {
     // this.velocityX *= 0.993
     // this.velocityY *= 0.993
-    if (this.particleTimer % 8 === 0) {
+    if (this.particleTimer % 4 === 0) {
       let color: number = this.color
       let colorNum = Phaser.Math.Between(0, 2)
       if (colorNum === 0)
@@ -382,14 +385,14 @@ export class ExplosiveBullet extends Projectile {
         color = 0xffff00
       }
 
-      Particle.NewParticle(SparkParticle, this.positionX + Phaser.Math.Between(-5, 5), this.positionY + Phaser.Math.Between(-5, 5), 0, 0, {
+      Particle.NewParticle(SparkParticle, this.positionX + Phaser.Math.Between(-10, 10), this.positionY + Phaser.Math.Between(-10, 10), 0, 0, {
         timeLeft: 300,
         color: color,
         rotation: this.rotation,
         radius: 1.5,
       })
     }
-    if (this.particleTimer % 16 === 0) {
+    if (this.particleTimer % 8 === 0) {
       Particle.NewParticle(SmokeParticle, this.positionX, this.positionY, this.velocityX * 0.5, this.velocityY * 0.5, {
         timeLeft: 400,
         color: 0x555555,
@@ -446,6 +449,40 @@ export class ExplosiveBullet extends Projectile {
       return false
     }
     return true
+  }
+
+  PreDraw(): boolean {
+    this.swapToCustomCircle({ fillAlpha: 0.5, radius: this.size * 1.5 })
+
+    if (!this.glowSprite1) 
+    {
+      const circle = TextureGenerator.getOrCreateCircle(this.scene, {
+        radius: this.size,
+        fillColor: COLORS.bullet,
+        fillAlpha: 1.0
+      })
+
+      this.glowSprite1 = this.scene.add.sprite(0, 0, circle)
+        .setScale(TextureGenerator.getDisplayScale())
+        .setAlpha(0.7)
+        .setDepth(-1)
+      this.container.addAt(this.glowSprite1, 0) // behind the main sprite
+    }
+
+    if (!this.glowSprite2) {
+      const circle = TextureGenerator.getOrCreateCircle(this.scene, {
+        radius: this.size * 0.7,
+        fillColor: COLORS.bullet,
+        fillAlpha: 1.0
+      })
+
+      this.glowSprite2 = this.scene.add.sprite(0, 0, circle)
+        .setScale(TextureGenerator.getDisplayScale())
+        .setAlpha(1)
+        .setDepth(-1)
+      this.container.addAt(this.glowSprite2, 0) // behind the main sprite
+    }
+  return false
   }
 
   PostDraw(): void {

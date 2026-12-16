@@ -12,10 +12,11 @@ const UPDATE_NOTES: UpdateNote[] = [
   {
     version: 'v0.3.2',
     date: '',
-    title: 'QoL and bug fixes. Visual Improvements.',
+    title: 'QoL and bug fixes. Visual Improvements. Enemy changes.',
     changes: [
       'Fixed analytics for free upgrades.',
       'Added an auto-fire setting.',
+      'Changed visuals for explosive bullets.',
     ]
   },
   {
