@@ -15,7 +15,7 @@ export class SuperPentagonExplosionDetonation extends Projectile {
     this.size = 8
     this.pierce = 99999
     this.color = 0xf74f25
-    this.timeLeft = 3100 // milliseconds
+    this.timeLeft = 600 // milliseconds
   }
 
   private lerpColor(colorA: number, colorB: number, t: number): number {

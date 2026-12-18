@@ -360,6 +360,7 @@ export class ExplosiveBullet extends Projectile {
   private lastExplosionTime: number = -1
   private glowSprite1?: Phaser.GameObjects.Sprite
   private glowSprite2?: Phaser.GameObjects.Sprite
+  private whiteCoreSprite?: Phaser.GameObjects.Sprite
   SetDefaults(): void {
     this.damage = 10
     this.speed = 350
@@ -481,6 +482,20 @@ export class ExplosiveBullet extends Projectile {
         .setAlpha(1)
         .setDepth(-1)
       this.container.addAt(this.glowSprite2, 0) // behind the main sprite
+    }
+
+    // Small pure-white core, added last so it sits on top of the main sprite.
+    if (!this.whiteCoreSprite) {
+      const circle = TextureGenerator.getOrCreateCircle(this.scene, {
+        radius: this.size * 0.5,
+        fillColor: 0xffffff,
+        fillAlpha: 1.0
+      })
+
+      this.whiteCoreSprite = this.scene.add.sprite(0, 0, circle)
+        .setScale(TextureGenerator.getDisplayScale())
+        .setAlpha(1)
+      this.container.add(this.whiteCoreSprite) // on top of the main sprite
     }
   return false
   }

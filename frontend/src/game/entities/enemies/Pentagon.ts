@@ -1,12 +1,16 @@
 import { Particle, SparkParticle } from '../particles'
 import { Enemy } from './Enemy'
-import { FIXED_STEP_MS } from '../../core/GameConfig'
+// import { FIXED_STEP_MS } from '../../core/GameConfig'
 import { LightingSystem } from '../../systems/LightingSystem'
-import { LightingIntensityID } from '../../data/ID'
+import { PentagonRocket } from '../projectiles/enemy_projectiles/PentagonRocket'
+import { SoundID, LightingIntensityID } from '../../data/ID'
+import { getDefaultVolume } from '../../core/AudioRegistry'
 
 export class Pentagon extends Enemy {
   static fragmentWeight = 1.5
 
+  // -------- OLD -------- //
+  /*
   private teleportX: number = 0
   private teleportY: number = 0
   private hasTeleportLocation: boolean = false
@@ -18,10 +22,17 @@ export class Pentagon extends Enemy {
   private teleportStartScale = 0.7
   private isTeleporting: boolean = false
   private teleportStartTime: number = 0
+  */
+ 
+  private distanceToPlayer: number = 0
+  private lastFireTime: number = 0
+  private fireCooldown: number = 1500 // milliseconds
+  private particleCooldown: number = 250
+  private lastParticleTime: number = 0
 
   SetDefaults(): void {
-    this.health = 550
-    this.speed = 63
+    this.health = 250
+    this.speed = 45
     this.damage = 80
     this.sides = 5
     this.radius = 20
@@ -29,8 +40,67 @@ export class Pentagon extends Enemy {
     this.speedCap = 6.5
     this.knockbackResistance = 0.8
     this.bundleDropChance = 0.0 // use difficulty drop chance
+    this.speedCap = 1.5
   }
 
+  AI(_playerX: number, _playerY: number): void {
+    const now = this.scene.time.now
+
+    // Move Towards player when out of range.
+    this.distanceToPlayer = Phaser.Math.Distance.Between(this.x, this.y, _playerX, _playerY)
+
+    if (this.distanceToPlayer <= 450)
+    {
+      // In range - stop moving and shoot
+      this.velocityX = 0
+      this.velocityY = 0
+
+      // Check fire cooldown
+      if (now - this.lastFireTime >= this.fireCooldown) {
+        this.lastFireTime = now
+
+        // One rocket from the center (SuperTriangle fires from each corner;
+        // the Pentagon has no corner-launch spread).
+        const projectile = new PentagonRocket()
+        projectile.SetDefaults()
+        // Scale damage based on the enemy's damage stat
+        projectile.damage = this.damage * 0.25
+
+        const scene = this.scene as any
+        scene.spawnProjectile(projectile, this.x, this.y, _playerX, _playerY, 'enemy', this.id)
+
+        // all sound calls should have this check to prevent "sound stacking"
+        //
+        if (this.scene.sound.isPlaying(SoundID.EnemyShoot1))
+        {
+          this.scene.sound.stopByKey(SoundID.EnemyShoot1)
+        }
+        this.scene.sound.play(SoundID.EnemyShoot1, { volume: getDefaultVolume(SoundID.EnemyShoot1) })
+        //
+      }
+    }
+
+    // animate some particles
+    if (now - this.lastParticleTime >= this.particleCooldown) {
+      this.lastParticleTime = now
+      Particle.NewParticle(SparkParticle,
+        this.x + Phaser.Math.Between(-10, 10),
+        this.y + Phaser.Math.Between(-10, 10),
+        0,
+        -30, // always up
+        {
+          radius: Phaser.Math.Between(1, 3),
+          color: this.color,
+          additive: true,
+          alpha: Phaser.Math.FloatBetween(0.3, 0.9),
+        }
+        )
+    }
+  }
+
+  // --------------- OLD ----------------- // 
+  // -------- CHANGED IN V 0.3.2 --------- //
+  /* <---- delete this line to restore old logic
   AI(_playerX: number, _playerY: number): void
   {
     const distance = Phaser.Math.Distance.Between(this.x, this.y, _playerX, _playerY)
@@ -134,6 +204,7 @@ export class Pentagon extends Enemy {
    * leaves this.color alone (Enemy.takeDamage), so the light will not strobe white
    * on every hit.
    */
+  
   PostDraw(): void {
     LightingSystem.AddLight(this.x, this.y, this.color, LightingIntensityID.Entity * this.radius / 35)
   }

@@ -360,6 +360,13 @@ export abstract class Enemy implements BuffHost {
   }
 
   /**
+   * Called once after spawn, after position, container, physics body and the
+   * first render frame are all set up. Use for spawn-time state like initial
+   * distances, spawn effects, or choosing an initial heading.
+   */
+  OnSpawn(): void {}
+
+  /**
    * Called before AI each frame.
    * Return false to skip the AI() call this frame.
    */
@@ -695,6 +702,10 @@ export abstract class Enemy implements BuffHost {
     // Initial draw (calls PreDraw/Draw/PostDraw)
     this._renderFrame()
     this.drawHealthBar()
+
+    // Everything (position, container, body, first frame) is set up: fire the
+    // one-time spawn hook. Mirrors Projectile._spawn -> OnSpawn().
+    this.OnSpawn()
 
     return this.container
   }

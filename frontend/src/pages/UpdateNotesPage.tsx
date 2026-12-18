@@ -12,11 +12,18 @@ const UPDATE_NOTES: UpdateNote[] = [
   {
     version: 'v0.3.2',
     date: '',
-    title: 'QoL and bug fixes. Visual Improvements. Enemy changes.',
+    title: 'Huge Enemy + Balance changes. QoL and bug fixes. Visual Improvements.',
     changes: [
       'Fixed analytics for free upgrades.',
       'Added an auto-fire setting.',
       'Changed visuals for explosive bullets.',
+      'Changed the pentagon/super pentagon and hexagon/super hexagon to have a different AI style. See below.',
+      ' 1. Pentagon now moves slower and shoots a fast-moving, explosive projectile when in range. No longer teleports.',
+      ' 2. Super Pentagon now moves slower and shoots a fast-moving, explosive projectile. No longer teleports. When in range, it will speed up towards the player, and denonate on death. Will charge the player when below 50% health.',
+      ' 3. The hexagon will now move slowly away from the player when its shield is broken.',
+      ' 4. The super hexagon now moves significantly slower and shoots its projectiles always. Now, it provides shields to the nearest 6 enemies in range and those enemies gain an 80% damage reduction. Breaking the super hexagon\'s shield will remove the shields from those enemies.',
+      ' 5. Hexagon base health reduced from 800 -> 300.',
+      'Changed waves to account for the new enemy changes.',
     ]
   },
   {

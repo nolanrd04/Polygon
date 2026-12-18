@@ -5,12 +5,12 @@ import { ARROW_HEAD_IDS } from '../../entities/enemies/ArrowHead/ArrowHeadConfig
  * Per-wave enemy counts. Fallback formula applies for waves not listed.
  */
 const ENEMY_COUNTS: Record<number, number> = {
-  1: 30, 2: 35, 3: 30, 4: 40, 5: 40,
-  6: 60, 7: 45, 8: 50, 9: 60, 10: 40,
-  11: 70, 12: 80, 13: 100, 14: 100, 15: 85,
-  16: 90, 17: 80, 18: 100, 19: 100, 20: 80,
-  21: 110, 22: 115, 23: 120, 24: 120, 25: 125, 
-  26: 125, 27: 125, 28: 125, 29: 130, 30: 100
+  1: 20, 2: 30, 3: 20, 4: 30, 5: 30,
+  6: 35, 7: 40, 8: 35, 9: 40, 10: 40,
+  11: 50, 12: 55, 13: 50, 14: 55, 15: 60,
+  16: 65, 17: 70, 18: 75, 19: 80, 20: 80,
+  21: 90, 22: 95, 23: 90, 24: 90, 25: 90, 
+  26: 85, 27: 95, 28: 85, 29: 90, 30: 100
 }
 
 /**
@@ -21,25 +21,22 @@ const SPAWN_WEIGHTS: Record<number, EnemySpawnWeight[]> = {
   1: [{ type: 'triangle', weight: 100 }],
   2: [{ type: 'triangle', weight: 100 }],
   // introduce square
-  3: [{ type: 'triangle', weight: 70 }, { type: 'square', weight: 30 }],
-  4: [{ type: 'triangle', weight: 60 }, { type: 'square', weight: 40 }],
+  3: [{ type: 'triangle', weight: 80 }, { type: 'square', weight: 20 }],
+  4: [{ type: 'triangle', weight: 70 }, { type: 'square', weight: 30 }],
   // introduce super triange, the first projectile based enemy
   5: [{ type: 'triangle', weight: 60 }, { type: 'square', weight: 30 }, { type: 'super_triangle', weight: 10 }],
-  6: [{ type: 'triangle', weight: 60 }, { type: 'square', weight: 30 }, { type: 'super_triangle', weight: 10 }],
+  6: [{ type: 'triangle', weight: 50 }, { type: 'square', weight: 35 }, { type: 'super_triangle', weight: 15 }],
   // introduce pentagon
-  7: [{ type: 'triangle', weight: 40 }, { type: 'square', weight: 25 }, { type: 'super_triangle', weight: 20 }, { type: 'pentagon', weight: 15 }],
+  7: [{ type: 'triangle', weight: 50 }, { type: 'square', weight: 35 }, { type: 'super_triangle', weight: 10 }, { type: 'pentagon', weight: 5 }],
+  8: [{ type: 'triangle', weight: 45 }, { type: 'square', weight: 30 }, { type: 'super_triangle', weight: 15 }, { type: 'pentagon', weight: 10 }],
   // introduce diamond
-  8: [
-    { type: 'triangle', weight: 40 }, { type: 'square', weight: 15 }, { type: 'super_triangle', weight: 20 }, 
-    { type: 'pentagon', weight: 10 }, { type: 'diamond', weight: 15 }],
-
   9: [
-    { type: 'triangle', weight: 30 }, { type: 'square', weight: 20 }, { type: 'super_triangle', weight: 20 }, 
-    { type: 'pentagon', weight: 15 }, { type: 'diamond', weight: 15 }],
+    { type: 'triangle', weight: 40 }, { type: 'square', weight: 20 }, { type: 'super_triangle', weight: 15 }, 
+    { type: 'pentagon', weight: 10 }, { type: 'diamond', weight: 15 }],
   // BOSS WAVE
   10: [
-    { type: 'triangle', weight: 30 }, { type: 'square', weight: 20 }, { type: 'super_triangle', weight: 20 }, 
-    { type: 'pentagon', weight: 15 }, { type: 'diamond', weight: 15 }],
+    { type: 'triangle', weight: 40 }, { type: 'square', weight: 20 }, { type: 'super_triangle', weight: 15 }, 
+    { type: 'pentagon', weight: 10 }, { type: 'diamond', weight: 15 }],
   // introduce hexagon
   11: [
     { type: 'triangle', weight: 15 }, { type: 'square', weight: 20 }, { type: 'super_triangle', weight: 20 }, 
@@ -51,28 +48,28 @@ const SPAWN_WEIGHTS: Record<number, EnemySpawnWeight[]> = {
   // introduce octogon
   13: [
     { type: 'square', weight: 30 }, { type: 'super_triangle', weight: 20 }, { type: 'pentagon', weight: 15 },
-    { type: 'diamond', weight: 20 }, { type: 'hexagon', weight: 5 }, { type: 'octogon', weight: 10 }],
+    { type: 'diamond', weight: 20 }, { type: 'hexagon', weight: 10 }, { type: 'octogon', weight: 5 }],
 
   14: [
     { type: 'square', weight: 25 }, { type: 'super_triangle', weight: 20 }, { type: 'pentagon', weight: 15 },
-    { type: 'diamond', weight: 15 }, { type: 'hexagon', weight: 10 }, { type: 'octogon', weight: 15 }],
+    { type: 'diamond', weight: 20 }, { type: 'hexagon', weight: 10 }, { type: 'octogon', weight: 10 }],
   // introduce super square, start prioritizing super variants
   15: [
     { type: 'triangle', weight: 20 }, { type: 'square', weight: 35 }, { type: 'super_triangle', weight: 15 },
     { type: 'octogon', weight: 5 }, { type: 'super_square', weight: 25 }],
 
   16: [
-    { type: 'square', weight: 40 }, { type: 'super_triangle', weight: 15 }, { type: 'octogon', weight: 10 },
-    { type: 'super_square', weight: 35 }],
+    { type: 'square', weight: 20 }, { type: 'super_triangle', weight: 15 }, { type: 'octogon', weight: 10 },
+    { type: 'diamond', weight: 20 }, { type: 'super_square', weight: 35 }],
 
   17: [
-    { type: 'square', weight: 20 }, { type: 'super_triangle', weight: 10 }, { type: 'pentagon', weight: 5 }, { type: 'diamond', weight: 15 },
-    { type: 'hexagon', weight: 10 }, { type: 'octogon', weight: 15 }, { type: 'super_square', weight: 25 }],
+    { type: 'square', weight: 20 }, { type: 'super_triangle', weight: 15 }, { type: 'pentagon', weight: 5 }, { type: 'diamond', weight: 15 },
+    { type: 'hexagon', weight: 10 }, { type: 'octogon', weight: 10 }, { type: 'super_square', weight: 25 }],
 
   // introduce super pentagon
   18: [
-    { type: 'triangle', weight: 10 }, { type: 'pentagon', weight: 15 }, { type: 'super_triangle', weight: 10 }, { type: 'diamond', weight: 25 },
-    { type: 'hexagon', weight: 10 }, { type: 'octogon', weight: 10 }, { type: 'super_square', weight: 10 }, { type: 'super_pentagon', weight: 10 }],
+    { type: 'triangle', weight: 15 }, { type: 'pentagon', weight: 15 }, { type: 'super_triangle', weight: 10 }, { type: 'diamond', weight: 25 },
+    { type: 'hexagon', weight: 10 }, { type: 'octogon', weight: 5 }, { type: 'super_square', weight: 10 }, { type: 'super_pentagon', weight: 10 }],
 
   19: [
     { type: 'pentagon', weight: 15 }, { type: 'super_triangle', weight: 15 }, { type: 'diamond', weight: 25 }, { type: 'hexagon', weight: 10 },
@@ -81,55 +78,56 @@ const SPAWN_WEIGHTS: Record<number, EnemySpawnWeight[]> = {
   // BOSS WAVE
   20: [
     { type: 'pentagon', weight: 15 }, { type: 'super_triangle', weight: 20 }, { type: 'diamond', weight: 25 }, { type: 'hexagon', weight: 10 },
-    { type: 'octogon', weight: 10 }, { type: 'super_square', weight: 10 }, { type: 'super_pentagon', weight: 10 }],
+    { type: 'octogon', weight: 5 }, { type: 'super_square', weight: 15 }, { type: 'super_pentagon', weight: 10 }],
 
   21: [
-    { type: 'pentagon', weight: 5 }, { type: 'super_triangle', weight: 10 }, { type: 'diamond', weight: 30 },
-    { type: 'octogon', weight: 10 }, { type: 'super_square', weight: 10 }, { type: 'super_pentagon', weight: 35 }],
+    { type: 'pentagon', weight: 10 }, { type: 'super_triangle', weight: 15 }, { type: 'diamond', weight: 30 },
+    { type: 'octogon', weight: 10 }, { type: 'super_square', weight: 10 }, { type: 'super_pentagon', weight: 25 }],
 
     // introduce super hexagon
   22: [
-    { type: 'super_triangle', weight: 15 }, { type: 'diamond', weight: 20 }, { type: 'octogon', weight: 10 },
-    { type: 'super_square', weight: 15 }, { type: 'super_pentagon', weight: 25 }, { type: 'super_hexagon', weight: 15 }],
+    { type: 'super_triangle', weight: 20 }, { type: 'diamond', weight: 25 }, { type: 'octogon', weight: 10 },
+    { type: 'super_square', weight: 20 }, { type: 'super_pentagon', weight: 20 }, { type: 'super_hexagon', weight: 5 }],
 
   23: [
-    { type: 'super_triangle', weight: 10 }, { type: 'diamond', weight: 20 }, { type: 'octogon', weight: 15 },
-    { type: 'super_square', weight: 15 }, { type: 'super_pentagon', weight: 20 }, { type: 'super_hexagon', weight: 20 }],
+    { type: 'super_triangle', weight: 15 }, { type: 'diamond', weight: 23 }, { type: 'octogon', weight: 10 },
+    { type: 'super_square', weight: 20 }, { type: 'super_pentagon', weight: 25 }, { type: 'super_hexagon', weight: 7 }],
 
     //maybe remove 23 or 24 later on.
   24: [
-    { type: 'diamond', weight: 20 }, { type: 'octogon', weight: 20 }, { type: 'super_square', weight: 20 },
-    { type: 'super_pentagon', weight: 20 }, { type: 'super_hexagon', weight: 20 }],
+    { type: 'diamond', weight: 30 }, { type: 'octogon', weight: 10 }, { type: 'super_square', weight: 25 },
+    { type: 'super_pentagon', weight: 15 }, { type: 'super_hexagon', weight: 5 }, {type: 'square', weight: 15}],
 
     // introduce super octogon
   25: [
-    { type: 'diamond', weight: 15 }, { type: 'octogon', weight: 10 }, { type: 'super_square', weight: 20 },
-    { type: 'super_pentagon', weight: 15 }, { type: 'super_hexagon', weight: 10 }, {type: 'super_octogon', weight: 10}, {type: 'square', weight: 20}],
+    { type: 'diamond', weight: 23 }, { type: 'octogon', weight: 10 }, { type: 'super_square', weight: 20 },
+    { type: 'super_pentagon', weight: 15 }, { type: 'super_hexagon', weight: 7 }, {type: 'super_octogon', weight: 5}, {type: 'square', weight: 20}],
 
   26: [
-    {type: 'square', weight: 15 }, { type: 'diamond', weight: 25 }, { type: 'super_square', weight: 15}, {type: 'super_pentagon', weight: 15}, 
-    {type: 'super_hexagon', weight: 10}, {type: 'octogon', weight: 10}, {type: 'super_octogon', weight: 10}],
+    {type: 'square', weight: 15 }, { type: 'diamond', weight: 25 }, { type: 'super_square', weight: 15}, {type: 'super_pentagon', weight: 10}, 
+    {type: 'super_hexagon', weight: 5}, {type: 'octogon', weight: 10}, {type: 'super_octogon', weight: 10}, { type: 'triangle', weight: 10 }],
 
   27: [
-    {type: 'super_triangle', weight: 10 }, {type: 'super_square', weight: 20}, {type: 'super_pentagon', weight: 20}, 
-    {type: 'super_hexagon', weight: 20}, {type: 'super_octogon', weight: 15}, {type: 'diamond', weight: 15}],
+    {type: 'super_triangle', weight: 20 }, {type: 'super_square', weight: 20}, {type: 'super_pentagon', weight: 20}, 
+    {type: 'super_hexagon', weight: 5}, {type: 'super_octogon', weight: 15}, {type: 'diamond', weight: 20}],
 
+    // introduce super diamond
   28: [
     {type: 'triangle', weight: 5 }, {type: 'super_triangle', weight: 10}, {type: 'super_square', weight: 10}, {type: 'pentagon', weight: 5}, // 30
-    {type: 'diamond', weight: 15 }, {type: 'hexagon', weight: 10 }, {type: 'octogon', weight: 10}, {type: 'super_hexagon', weight: 10}, // 45 + 30 = 75
-    {type: 'super_octogon', weight: 5}, {type: 'super_diamond', weight: 10}, // 15 + 75 = 90
+    {type: 'diamond', weight: 15 }, {type: 'hexagon', weight: 10 }, {type: 'octogon', weight: 10}, {type: 'super_hexagon', weight: 5}, // 45 + 25 = 70
+    {type: 'super_octogon', weight: 5}, {type: 'super_diamond', weight: 15}, // 20 + 70 = 90
     {type: 'square', weight: 10}], // 10 + 90 = 100
 
   29: [
     {type: 'pentagon', weight: 5}, {type: 'hexagon', weight: 10}, {type: 'octogon', weight: 5}, //20
-    {type: 'diamond', weight: 15 }, { type: 'super_triangle', weight: 10}, {type: 'super_square', weight: 5}, // 35 + 20 = 55
-    {type: 'super_pentagon', weight: 15}, {type: 'super_hexagon', weight: 10}, {type: 'super_octogon', weight: 5}, // 30 + 55 = 85
+    {type: 'diamond', weight: 18 }, { type: 'super_triangle', weight: 10}, {type: 'super_square', weight: 5}, // 35 + 20 = 55
+    {type: 'super_pentagon', weight: 15}, {type: 'super_hexagon', weight: 7}, {type: 'super_octogon', weight: 5}, // 30 + 55 = 85
     {type: 'super_diamond', weight: 15 }], // 15 + 85 = 100
 
   30: [ // boss wave
-    {type: 'triangle', weight: 5}, {type: 'square', weight: 10},  {type: 'diamond', weight: 15}, // 30
+    {type: 'triangle', weight: 10}, {type: 'square', weight: 10},  {type: 'diamond', weight: 15}, // 30
     {type: 'super_triangle', weight: 15}, {type: 'super_square', weight: 10}, {type: 'super_pentagon', weight: 10}, // 35
-    {type: 'super_hexagon', weight: 10}, {type: 'super_octogon', weight: 5}, {type: 'super_diamond', weight: 20} // 35
+    {type: 'super_hexagon', weight: 5}, {type: 'super_octogon', weight: 5}, {type: 'super_diamond', weight: 20} // 35
   ]
   
   
@@ -140,12 +138,12 @@ const FALLBACK_WEIGHTS: EnemySpawnWeight[] = [
   { type: 'square', weight: 7 }, // 10
   { type: 'pentagon', weight: 5 }, // 15
   { type: 'hexagon', weight: 10 },
-  { type: 'diamond', weight: 10 }, // 35
-  { type: 'octogon', weight: 10 }, // 45
-  { type: 'super_triangle', weight: 10 }, // 55
-  { type: 'super_square', weight: 10 }, // 65 
-  { type: 'super_pentagon', weight: 10 }, // 75
-  { type: 'super_hexagon', weight: 10 }, // 85
+  { type: 'diamond', weight: 15 }, // 40
+  { type: 'octogon', weight: 10 }, // 50
+  { type: 'super_triangle', weight: 10 }, // 60
+  { type: 'super_square', weight: 10 }, // 70 
+  { type: 'super_pentagon', weight: 10 }, // 80
+  { type: 'super_hexagon', weight: 5 }, // 85
   { type: 'super_octogon', weight: 5 }, // 90
   { type: 'super_diamond', weight: 10 } // 100
 ]

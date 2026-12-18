@@ -897,6 +897,24 @@
         }
       ]
     },
+    "support_shield": {
+      "id": "support_shield",
+      "name": "Support Shield",
+      "description": "-80% damage taken",
+      "appliesTo": [
+        "enemy"
+      ],
+      "isDebuff": false,
+      "stacking": false,
+      "rarity": "rare",
+      "stats": [
+        {
+          "stat": "damageTaken",
+          "value": -0.8,
+          "isMultiplier": true
+        }
+      ]
+    },
     "toughness_1": {
       "id": "toughness_1",
       "name": "Toughness 1",

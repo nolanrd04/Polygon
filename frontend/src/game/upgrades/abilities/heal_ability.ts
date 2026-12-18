@@ -7,7 +7,7 @@ import { getDefaultVolume } from '../../../game/core/AudioRegistry'
 
 export const HealAbilityDef: UpgradeDef = {
   id: "heal_ability",
-  name: "Field Repair",
+  name: "Heal",
   description: "Press X to restore 10% of max health",
   rarity: RarityID.Common,
   upgradeType: UpgradeTypeID.Ability,

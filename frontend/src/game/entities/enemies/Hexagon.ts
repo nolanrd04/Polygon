@@ -2,6 +2,7 @@ import { Enemy } from './Enemy'
 import { LightingSystem } from '../../systems/LightingSystem'
 import { LightingIntensityID } from '../../data/ID'
 import { TextureGenerator } from '../../utils/TextureGenerator'
+import { Particle, SparkParticle } from '../particles'
 
 /**
  * Hexagon enemy - tanky boss-like enemy with shield ability.
@@ -16,9 +17,11 @@ export class Hexagon extends Enemy {
   private shieldRechargeDelay: number = 5000 // Time before shield can recharge after breaking
   private lastShieldBreakTime: number = 0
   private shieldSprite: Phaser.GameObjects.Sprite | null = null
+  private particleCooldown: number = 125
+  private lastParticleTime: number = 0
 
   SetDefaults(): void {
-    this.health = 800
+    this.health = 300
     this.speed = 52
     this.damage = 100
     this.sides = 6
@@ -52,6 +55,42 @@ export class Hexagon extends Enemy {
     if (!this.shielded && this.shieldHealth <= 0 && now - this.lastShieldBreakTime > this.shieldRechargeDelay) {
       this.activateShield()
     }
+
+    if (!this.shielded && now - this.lastParticleTime >= this.particleCooldown) 
+    {
+      this.lastParticleTime = now
+      Particle.NewParticle(SparkParticle,
+              this.x + Phaser.Math.Between(-this.radius, this.radius),
+              this.y + Phaser.Math.Between(-this.radius, this.radius),
+              0,
+              -30, // always up
+              {
+                radius: Phaser.Math.Between(1, 3),
+                color: 0x00ffff,
+                additive: true,
+                alpha: Phaser.Math.FloatBetween(0.3, 0.9),
+              }
+      )
+    }
+
+  }
+
+  moveTowards(targetX: number, targetY: number): void {
+
+    if (this.shielded) {
+      return super.moveTowards(targetX, targetY)
+    }
+    const angle = Phaser.Math.Angle.Between(this.x, this.y, targetX, targetY)
+    const targetVelX = -Math.cos(angle) * this.speed * 1.25
+    const targetVelY = -Math.sin(angle) * this.speed * 1.25
+
+    // Lerp velocity for smooth movement (0.15 = smoothing factor)
+    const smoothing = 0.15
+    this.velocityX = Phaser.Math.Linear(this.velocityX, targetVelX, smoothing)
+    this.velocityY = Phaser.Math.Linear(this.velocityY, targetVelY, smoothing)
+
+    // Lerp rotation for smooth turning
+    this.rotation = Phaser.Math.Angle.RotateTo(this.rotation, angle + Math.PI / 2, 0.1)
   }
 
   OnHit(_damage: number, _source: any): boolean {

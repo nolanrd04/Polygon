@@ -254,4 +254,5 @@ export const enum BuffID {
   PoisonTippedRounds3 = 'poison_tipped_rounds_3',
   PoisonTippedRounds4 = 'poison_tipped_rounds_4',
   PoisonTippedRounds5 = 'poison_tipped_rounds_5',
+  SupportShield = 'support_shield',
 }
