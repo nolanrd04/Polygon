@@ -746,7 +746,7 @@
   },
   "heal_ability": {
     "id": "heal_ability",
-    "name": "Field Repair",
+    "name": "Heal",
     "description": "Press X to restore 10% of max health",
     "rarity": "common",
     "type": "ability",
