@@ -32,7 +32,7 @@ The single source of truth for all runtime game state. Both the Phaser scene (sy
 | `fragments` | `FragmentCounts` | The wallet: a count per tier (common to legendary) for buying upgrades, rerolling and converting. See `systems/FragmentBudget.ts` |
 | `kills` | `number` | Total enemies killed |
 | `polygonSides` | `number` | Player polygon sides (3 = triangle, evolves over time) |
-| `unlockedAttacks` | `string[]` | Attack types available to the player |
+| `unlockedAttacks` | `string[]` | Attack types that exist for the player (server-derived, currently always `['bullet']`). Not the equipped attack, use `getEquippedAttackType()` |
 | `isDead` | `boolean` | Permanently set on death; prevents saves and kill tracking after death |
 
 ### Key methods
@@ -56,6 +56,10 @@ The single source of truth for all runtime game state. Both the Phaser scene (sy
 | `getDeathState()` | Returns the frozen `{ wave, kills }` captured at death, or `null` |
 | `generateProjectileId()` | Returns a unique auto-incrementing projectile ID |
 | `addProjectile(p)` / `removeProjectile(id)` / `getProjectile(id)` / `getAllProjectiles()` | Projectile registry (O(1) Map-based) |
+
+### getEquippedAttackType()
+
+Exported helper in `GameManager.ts`: returns `sessionStorage.selectedAttack` (set on `AttackSelectPage`) or `'bullet'`. This is the attack equipped for the run, the same value `MainScene` builds the `Player` from, and what the backend filters pools against (`game_save.current_attack_type`). `UpgradeSystem.canApply` (`specificAttackType`) and the variant-pity roll in `WaveValidation` use it. Do not read `unlockedAttacks[0]` for this.
 
 ### Death-state freezing
 

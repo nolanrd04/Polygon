@@ -528,6 +528,13 @@ export abstract class Enemy implements BuffHost {
     const effectiveAmount = Math.max(1, afterArmor * this.buffStat(BuffStatID.DamageTaken, 1))
     this.health -= effectiveAmount
     this.drawHealthBar()
+    EventBus.emit('damage-popup', {
+      amount: effectiveAmount,
+      target: 'enemy',
+      dot: false,
+      x: this.x,
+      y: this.y - this.radius * this.scale - 6,
+    })
 
     // Flash white using sprite tint
     this.sprite.setTint(0xffffff)
@@ -595,6 +602,7 @@ export abstract class Enemy implements BuffHost {
   protected takeBuffDamage(amount: number): boolean {
     this.health -= amount
     EventBus.emit('damage-dealt', { amount, source: 'dot', signature: '' })
+    EventBus.emit('damage-popup', { amount, target: 'enemy', dot: true, x: this.x, y: this.y, entity: this })
     if (this.health <= 0) {
       this._die()
       return true

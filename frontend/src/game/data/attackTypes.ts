@@ -12,7 +12,7 @@ export const ATTACK_INFO: Record<AttackType, {
   },
   laser: {
     name: 'Laser',
-    description: 'Instant hitscan beam that pierces through enemies.'
+    description: 'Hitscan beam that pierces through enemies and gets weaker as it travels.'
   },
   zapper: {
     name: 'Zapper',

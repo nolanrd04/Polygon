@@ -10,8 +10,22 @@ interface UpdateNote {
 // Add new updates at the top of this array
 const UPDATE_NOTES: UpdateNote[] = [
   {
-    version: 'v0.3.2',
+    version: 'v0.3.3',
     date: '',
+    title: 'Major Update: New Attack Type, Server Changes, and More',
+    changes: [
+      'Added a new attack type: LASER. It is a hitscan, multi-pierce attack with higher damage but lower attack speed.',
+      'Added multiple upgrades for the laser to play around with. VARIANTS NOT YET ADDED. Wave 10+ may be difficult without variants.',
+      'Added dynamic upgrade field management for easy upgrade modificaiton.',
+      'Updated server-side validation to support multiple attack types, hitscan attacks, and dynamic fire rates.',
+      'Planned out laser variants.',
+      'Damage numbers show how much damage is being done to the player and enemies. Damage numbers can be toggled in the settings menu.',
+      'TODO: controller support?',
+    ]
+  },
+  {
+    version: 'v0.3.2',
+    date: '2026-12-18',
     title: 'Huge Enemy + Balance changes. QoL and bug fixes. Visual Improvements.',
     changes: [
       'Fixed analytics for free upgrades.',

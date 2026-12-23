@@ -1,5 +1,5 @@
 import axios from '../../config/axios'
-import { GameManager } from '../core/GameManager'
+import { GameManager, getEquippedAttackType } from '../core/GameManager'
 import { getAllUpgrades, getUpgrade } from '../upgrades'
 import { UpgradeSystem } from '../systems/upgrades'
 import { NormalDifficulty } from '../systems/difficulty/Normal'
@@ -127,7 +127,7 @@ export class WaveValidationService {
     // dependentOn. An attack type with no pool, or one whose picks all
     // filtered out, falls through to the ordinary roll below.
     if (allowVariantPity && wave === VARIANT_PITY_WAVE) {
-      const attackType = GameManager.getState().playerStats.unlockedAttacks[0] || 'bullet'
+      const attackType = getEquippedAttackType()
       const pityPool = VARIANT_PITY_POOL[attackType] ?? []
       if (pityPool.length > 0 && !pityPool.some(id => UpgradeSystem.hasUpgrade(id))) {
         const forced = validUpgrades.filter((u: any) => pityPool.includes(u.id))
@@ -233,7 +233,8 @@ export class WaveValidationService {
 
       const response = await axios.post('/api/waves/start', {
         wave_number: waveNumber,
-        seed: seed
+        seed: seed,
+        attack_type: getEquippedAttackType()
       }, {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -244,6 +245,13 @@ export class WaveValidationService {
 
       this.waveToken = response.data.token
       this.offeredUpgrades = response.data.offered_upgrades
+
+      // Keep the client's attack selection aligned with the server's save: a
+      // new run persists what was picked here, and a reload recovers it after
+      // sessionStorage was lost with the tab.
+      if (response.data.attack_type) {
+        sessionStorage.setItem('selectedAttack', response.data.attack_type)
+      }
       this.waveStartTime = Date.now()
       this.frameCount = 0
       this.frameSamples = []

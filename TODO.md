@@ -20,6 +20,9 @@
 
 ## Attacks
 - [ ] **Laser:** slower hitscan-based projectile
+- [ ] Laser variant: **hyper-focus**: 50% chance for X number of lasers to target the mouse cursor. Upgrades include increase chance and number of lasers, fire rate, and maybe more.
+- [ ] Laser variant: **Constant Beam:**: Lasers stay out constantly and exponentially consume energy the longer they stay out. Not shooting restores energy. The longer they stay out the more damage they do. Upgrades include min/max possible damage, energy upgrades, and maybe more.
+- [ ] Laser variant: **Spectrum of Light**: Beams gain different buffs depending on their wavelength (distance traveled). Upgrades include increases the buffs.
 -  [ ] **Zapper**: slower chain-damaging and high-veloctiy projectile
 - [ ] Zapper (**variant: lightning rod**: *still shoots out normal bolts but for each polygon side, the same number of nearest enemies get shocked by a chain reaction lightning bolt*; **-> lord of thunder**: *lightning bolts now have a 50% chance to spawn but attack 3x as fast, and one will periodically spawn on the player to attack enemies nearby.*; -> **mjolnir**: *a lightning-charged hammer now circles the player and zaps nearby enemies. Hammer colisions spawn multiple thunderbolts.*)
 

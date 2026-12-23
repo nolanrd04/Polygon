@@ -65,8 +65,8 @@ Only the burst itself lives here. Dash cooldown, charge count and charge timers 
 | `shoot(targetX, targetY)` | Checks cooldown, then spawns projectiles from every polygon vertex, each pointing in the direction that vertex faces. Multishot from upgrades spawns multiple projectiles per vertex with spread. |
 | `spawnProjectile(sx, sy, tx, ty)` | Selects the correct class (`Bullet` / variant, `Laser`, `Zapper`, `Flame`, `Spinner`), instantiates it, applies upgrade modifiers, then calls `scene.spawnProjectile()`. |
 | `getBulletVariantClass()` | Reads active variant from `UpgradeSystem.getVariant('bullet')` and returns the corresponding class. |
-| `applyUpgradeModifiers(projectile)` | Applies additive + multiplicative modifiers from `UpgradeModifierSystem` to `damage`, `speed`, `size`, `pierce`, and `timeLeft`. Global `attack` damage modifiers are applied on top of attack-specific ones. |
-| `getCooldown()` | Returns fire cooldown per attack type: bullet 300 ms, laser 300 ms, zapper 400 ms, flamer 50 ms, spinner 1000 ms. |
+| `applyUpgradeModifiers(projectile)` | Applies additive + multiplicative modifiers from `UpgradeModifierSystem` to `damage`, `speed`, `size`, `pierce`, `timeLeft`, and `thickness` (laser only; skipped on projectiles without the field). Global `attack` damage modifiers are applied on top of attack-specific ones. |
+| Fire cooldown | There is no `getCooldown()`. `shoot()` instantiates the projectile class, reads `cooldown` from its `SetDefaults()` (bullet 300 ms, laser 750 ms), and divides it by the fire-rate buff stat. |
 
 ### Damage & Abilities
 

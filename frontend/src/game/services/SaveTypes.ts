@@ -147,6 +147,10 @@ export interface FullGameSave {
   // Ordered upgrade history
   upgrades: UpgradesSaveData
 
+  // Equipped attack for the run (the server's copy — sessionStorage dies with
+  // the browser, so resume must re-stamp it from here)
+  currentAttackType?: string
+
   // Player computed state
   playerState: PlayerStateData
 
@@ -162,6 +166,7 @@ export interface FullGameSaveBackend {
   game_stats: GameStatsDataBackend
   fragments: FragmentCounts
   upgrades: UpgradesSaveDataBackend
+  current_attack_type?: string
   player_state: PlayerStateDataBackend
   death_state: DeathFrozenStateBackend | null
   can_continue: boolean

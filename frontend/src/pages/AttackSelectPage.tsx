@@ -18,7 +18,7 @@ const ATTACK_ICONS: Record<AttackType, React.ReactNode> = {
 
 const ATTACK_COLORS: Record<AttackType, string> = {
   bullet: 'border-green-500 hover:bg-green-900/30 text-green-500',
-  laser: 'border-cyan-500 hover:bg-cyan-900/30 text-cyan-500',
+  laser: 'border-red-500 hover:bg-red-900/30 text-red-500',
   zapper: 'border-yellow-500 hover:bg-yellow-900/30 text-yellow-500',
   flamer: 'border-orange-500 hover:bg-orange-900/30 text-orange-500',
   controller: 'border-blue-500 hover:bg-blue-900/30 text-blue-500',
@@ -31,7 +31,7 @@ const ATTACK_COLORS: Record<AttackType, string> = {
 
 const ATTACK_SELECTED_COLORS: Record<AttackType, string> = {
   bullet: 'border-green-400 bg-green-900/50 text-green-400',
-  laser: 'border-cyan-400 bg-cyan-900/50 text-cyan-400',
+  laser: 'border-red-400 bg-red-900/50 text-red-400',
   zapper: 'border-yellow-400 bg-yellow-900/50 text-yellow-400',
   flamer: 'border-orange-400 bg-orange-900/50 text-orange-400',
   spinner: 'border-purple-400 bg-purple-900/50 text-purple-400',
@@ -47,7 +47,7 @@ export default function AttackSelectPage() {
   const [selectedAttack, setSelectedAttack] = useState<AttackType>('bullet')
   
   // Only bullet is implemented for now
-  const implementedAttacks: Set<AttackType> = new Set(['bullet'])
+  const implementedAttacks: Set<AttackType> = new Set(['bullet', 'laser'])
 
   const attacks = Object.entries(ATTACK_INFO) as [AttackType, typeof ATTACK_INFO[AttackType]][]
 

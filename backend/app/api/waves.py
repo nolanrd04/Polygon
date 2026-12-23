@@ -18,6 +18,12 @@ router = APIRouter()
 class WaveStartRequest(BaseModel):
     wave_number: int = Field(..., ge=1)
     seed: int = Field(...)
+    # The attack type picked on the run's Attack Select page. Stored when the
+    # wave-1 save is created; once a run exists its saved attack type wins
+    # (attacks change only with a new run). The response echoes the effective
+    # attack type so a reload that lost sessionStorage gets it back. Defaults
+    # 'bullet' so older clients keep starting waves unchanged.
+    attack_type: str = "bullet"
 
 
 class WaveStartResponse(BaseModel):
@@ -30,6 +36,9 @@ class WaveStartResponse(BaseModel):
     fragments: Dict[str, int]
     # Between-waves bundle buffs already saved, held until the wave starts.
     pending_buffs: List["BundleBuffRollOut"] = Field(default_factory=list)
+    # The run's effective attack type (see WaveStartRequest.attack_type) -
+    # gates which specificAttackType upgrades the server offers.
+    attack_type: str = "bullet"
 
 
 class FrameSample(BaseModel):
@@ -197,11 +206,12 @@ async def start_wave(
     wave_service = WaveService(db)
 
     try:
-        token, offered_upgrades, wave_plan, wallet, pending_buffs = await wave_service.start_wave(
+        token, offered_upgrades, wave_plan, wallet, pending_buffs, attack_type = await wave_service.start_wave(
             user_id=current_user.id,
             username=current_user.username,
             wave_number=request.wave_number,
-            seed=request.seed
+            seed=request.seed,
+            attack_type=request.attack_type
         )
 
         expires_in = int((token.expires_at - datetime.utcnow()).total_seconds())
@@ -212,7 +222,8 @@ async def start_wave(
             offered_upgrades=offered_upgrades,
             wave_plan=wave_plan,
             fragments=wallet,
-            pending_buffs=[BundleBuffRollOut(**b) for b in pending_buffs]
+            pending_buffs=[BundleBuffRollOut(**b) for b in pending_buffs],
+            attack_type=attack_type
         )
     except ValueError as e:
         raise HTTPException(
@@ -336,7 +347,9 @@ async def select_upgrade(
         )
 
     # Check if can apply (using current upgrades from game save)
-    if not can_apply_upgrade(request.upgrade_id, game_save.current_upgrades):
+    # attack_type must be passed explicitly: the signature's "bullet" default
+    # would reject every non-bullet attackType upgrade.
+    if not can_apply_upgrade(request.upgrade_id, game_save.current_upgrades, game_save.current_attack_type):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot apply this upgrade (dependencies not met or max stacks reached)"

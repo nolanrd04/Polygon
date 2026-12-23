@@ -113,7 +113,10 @@ def parse_frontend_defs() -> dict[str, dict]:
         category_dir = UPGRADES_DIR / category
         if not category_dir.exists():
             continue
-        for ts_file in sorted(category_dir.glob("*.ts")):
+        # One layer of grouping subfolders (e.g. effects/laser_only/) counts
+        # as the same category - mirrors the registry glob in
+        # frontend/src/game/upgrades/index.ts.
+        for ts_file in sorted(category_dir.rglob("*.ts")):
             text = ts_file.read_text()
             for def_match in re.finditer(r"export const \w+Def\s*:\s*UpgradeDef\s*=\s*", text):
                 brace_start = text.index("{", def_match.end())

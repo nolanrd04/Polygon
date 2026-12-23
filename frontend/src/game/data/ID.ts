@@ -33,6 +33,7 @@ export const enum UpgradeTargetID {
   Attack = 'attack',
   Bullet = 'bullet',
   Player = 'player',
+  Laser = 'laser',
 }
 
 /** Which field on the target class a stat_modifier upgrade changes. */
@@ -58,6 +59,9 @@ export const enum UpgradeStatID {
   MinimumPellets               = 'minPellets',
   MaximumPellets               = 'maxPellets',
   HitEnemyDamageReduction      = 'hitEnemyDamageReduction', 
+  LaserThickness               = 'thickness',
+  Cooldown                     = 'cooldown',
+  DamageRange                  = 'damageRange',
 }
 
 export const enum UpgradeVariantID {
@@ -198,6 +202,11 @@ export const enum IconID {
   Hourglass = 'hourglass',
   Buckshot = 'buckshot',
   Homing = 'homing',
+
+  Luminance = 'luminance',
+  WiderLens = 'wider_lens',
+  FastFlash = 'fast_flash',
+  Frequency = 'frequency',
 }
 
 /** Every buff and debuff — one file per id under game/buffs/. */

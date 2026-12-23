@@ -107,7 +107,7 @@ export const COLORS = {
     hexagon: 0x44ffff
   },
   bullet: 0x00ff88,
-  laser: 0x00ffff,
+  laser: 0xff0000,
   zapper: 0xffff00,
   flamer: 0xff6600
 }

@@ -1,6 +1,14 @@
 import { UpgradeTargetID, UpgradeStatID } from '../../data/ID'
 
 /**
+ * Lets dynamic stat writes stay type-checked: once this passes, obj[key]
+ * really is a number and obj is safe to index with any string key.
+ */
+function isNumericOn(obj: object, key: string): obj is Record<string, number> {
+  return key in obj && typeof (obj as Record<string, unknown>)[key] === 'number'
+}
+
+/**
  * Manages stat modifiers from upgrades.
  * Modifiers are additive or multiplicative changes to stats.
  */
@@ -90,6 +98,26 @@ class UpgradeModifierSystemClass {
     const multiplicative = this.getMultiplicativeModifier(target, stat)
 
     return (baseValue + additive) * (1 + multiplicative)
+  }
+
+  /**
+   * Generic application: every modifier registered for `target` whose stat
+   * name matches a numeric field on `obj` gets applied - additive pass first,
+   * then multiplicative, giving the same (base + additive) * (1 + multiplicative)
+   * as applyModifiers for each field. Adding a moddable stat therefore never
+   * requires touching a read site's field list.
+   *
+   * Call exactly once per fresh instance; a second call on a live object
+   * compounds. Persistent targets (player, enemies) must reset to baseline
+   * first if their lifecycle allows re-application.
+   */
+  applyTo(target: UpgradeTargetID, obj: object): void {
+    for (const [stat, additive] of this.getAllAdditiveModifiers(target)) {
+      if (isNumericOn(obj, stat)) obj[stat] += additive
+    }
+    for (const [stat, multiplier] of this.getAllMultiplicativeModifiers(target)) {
+      if (isNumericOn(obj, stat)) obj[stat] *= 1 + multiplier
+    }
   }
 
   /**

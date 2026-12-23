@@ -152,6 +152,7 @@ async def load_full_game(
         game_stats=game_stats,
         fragments=save.wallet,
         upgrades=upgrades,
+        current_attack_type=getattr(save, 'current_attack_type', None) or "bullet",
         player_state=player_state,
         death_state=death_state,
         can_continue=can_continue,

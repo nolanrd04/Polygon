@@ -254,6 +254,7 @@ class FullGameSaveResponse(BaseModel):
     game_stats: GameStatsResponse
     fragments: Dict[str, int]
     upgrades: UpgradesResponse
+    current_attack_type: str = "bullet"
     player_state: PlayerStateResponse
     death_state: Optional[DeathFrozenState]
     can_continue: bool

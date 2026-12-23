@@ -104,6 +104,26 @@ export class CollisionManager {
     // Check if this projectile already hit this enemy (for pierce)
     if (!projectile._canHitEnemy(enemy.id)) return
 
+    this.applyProjectileHit(projectile, enemy)
+
+    // Record hit (handles pierce logic and may destroy projectile)
+    projectile._recordHit(enemy.id)
+  }
+
+  /**
+   * Resolves one landed hit: OnHitNPC veto, damage multiplier, upgrade/buff
+   * modify-hit hooks, takeDamage with penetration, wave-validation event,
+   * on-hit effects, DoT application, kill award, knockback.
+   *
+   * Called by the arcade overlap handler and by hitscan projectiles (see
+   * Laser), which resolve collisions geometrically and never fire overlap
+   * events - hit-level logic belongs here so both paths get it. Pierce
+   * bookkeeping (_canHitEnemy/_recordHit) stays per-path with the caller.
+   */
+  applyProjectileHit(
+    projectile: import('../entities/projectiles/Projectile').Projectile,
+    enemy: Enemy
+  ): void {
     // Check if projectile wants to handle damage
     const shouldApplyCollisionDamage = projectile.OnHitNPC(enemy)
 
@@ -143,8 +163,6 @@ export class CollisionManager {
       awardPlayerKill(enemy)
     }
 
-    // Record hit (handles pierce logic and may destroy projectile)
-    projectile._recordHit(enemy.id)
     // Apply knockback to enemy
     if (projectile.knockback > 0) {
       const baseKnockback = projectile.knockback

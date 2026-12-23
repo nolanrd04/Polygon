@@ -50,6 +50,19 @@ export interface GameEvents {
   'buff-state-update': BuffSlotState[]
   'keybinds-changed': void  // Keybinds.ts wrote new bindings; MainScene rebinds keys
   'render-quality-changed': void  // SettingsPanel; MainScene resizes the canvas
+  'damage-popup': DamagePopupPayload
+}
+
+// Floating damage number over the hit entity. Normal hits use x/y directly;
+// DoT ticks carry `entity` so the popup can accumulate per entity and float
+// from its live position when the total flushes.
+export interface DamagePopupPayload {
+  amount: number
+  target: 'player' | 'enemy'
+  dot: boolean
+  x: number
+  y: number
+  entity?: { x: number; y: number; radius: number; scale: number }
 }
 
 type EventCallback<T = void> = T extends void ? () => void : (data: T) => void

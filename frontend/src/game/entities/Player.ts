@@ -18,6 +18,7 @@ import { TextureGenerator } from '../utils/TextureGenerator'
 import { LightingSystem } from '../systems/LightingSystem'
 import { waveValidation } from '../services/WaveValidation'
 import { getDefaultVolume } from '../core/AudioRegistry'
+import { EventBus } from '../core/EventBus'
 
 /**
  * The player character - a polygon that can move and shoot projectiles.
@@ -296,6 +297,9 @@ export class Player extends Phaser.GameObjects.Container implements BuffHost {
     const ProjectileClass = this.getActiveProjectileClass()
     const cooldownProbe = new ProjectileClass()
     cooldownProbe.SetDefaults()
+    // The probe takes modifiers too, so cooldown-targeting upgrades (e.g.
+    // fast_flash) gate firing — no live projectile exists at this point.
+    this.applyUpgradeModifiers(cooldownProbe)
     const fireRate = this.buffStats.apply(BuffStatID.FireRate, 1)
     if (now - this.lastFireTime < cooldownProbe.cooldown / Math.max(0.1, fireRate)) return
 
@@ -454,30 +458,23 @@ export class Player extends Phaser.GameObjects.Container implements BuffHost {
    * Apply all active upgrade modifiers to a projectile.
    */
   private applyUpgradeModifiers(projectile: Projectile): void {
-    // AttackType ('bullet' | 'laser' | 'zapper' | 'flamer' | 'spinner') is wider than
-    // UpgradeTargetID today (only 'bullet' has upgrades so far) — cast since this loop
-    // is generic over whatever attack type the player currently has equipped.
+    // AttackType strings ('bullet' | 'laser' | ...) match their UpgradeTargetID
+    // values, so equipped-attack upgrades can target either name.
     const target = this.attackType as unknown as UpgradeTargetID
 
-    const stats = [UpgradeStatID.Speed, UpgradeStatID.Size, UpgradeStatID.Pierce, UpgradeStatID.TimeLeft] as const
+    // Generic: applies every modifier registered for this target whose stat
+    // name is a numeric field on the projectile — new moddable fields need no
+    // change here (see UpgradeModifierSystem.applyTo).
+    UpgradeModifierSystem.applyTo(target, projectile)
 
-    for (const stat of stats) {
-      if (stat in projectile && typeof (projectile as any)[stat] === 'number') {
-        const baseValue = (projectile as any)[stat]
-        const modifiedValue = UpgradeModifierSystem.applyModifiers(target, stat, baseValue)
-        ;(projectile as any)[stat] = modifiedValue
-      }
-    }
-
-    // Damage resolves fully here too (equipped-attack-specific, e.g.
-    // bullet_damage_*, then the universal "attack" bonus, e.g. damage_*) —
+    // Only the universal "attack"-target damage pool (damage_*) is applied
+    // here; the equipped-attack pool landed in applyTo above. From here on,
     // the projectile's own damage is final from this point on. Secondary
     // projectiles a hit spawns (e.g. BulletExplosion) never go through this
     // path and never read this value; they resolve their own damage
     // entirely through their own upgrade hooks. This is what lets
     // CollisionManager treat every projectile uniformly at hit time instead
     // of needing to know which kind of projectile it's looking at.
-    projectile.damage = UpgradeModifierSystem.applyModifiers(target, UpgradeStatID.Damage, projectile.damage)
     projectile.damage = UpgradeModifierSystem.applyModifiers(UpgradeTargetID.Attack, UpgradeStatID.Damage, projectile.damage)
   }
 
@@ -508,6 +505,16 @@ export class Player extends Phaser.GameObjects.Container implements BuffHost {
 
     // Track damage for perfect wave detection
     waveValidation.recordDamageTaken(modifiedAmount)
+
+    if (modifiedAmount > 0) {
+      EventBus.emit('damage-popup', {
+        amount: modifiedAmount,
+        target: 'player',
+        dot: false,
+        x: this.x,
+        y: this.y - this.radius * this.scale - 6,
+      })
+    }
 
     // Flash red
     this.DrawWithColor(0xff0000)
@@ -574,6 +581,7 @@ export class Player extends Phaser.GameObjects.Container implements BuffHost {
     } else if (perTick < 0) {
       GameManager.takeDamage(-perTick)
       waveValidation.recordDamageTaken(-perTick)
+      EventBus.emit('damage-popup', { amount: -perTick, target: 'player', dot: true, x: this.x, y: this.y, entity: this })
     }
   }
 

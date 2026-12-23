@@ -1,5 +1,5 @@
 import { EventBus } from '../../core/EventBus'
-import { GameManager } from '../../core/GameManager'
+import { GameManager, getEquippedAttackType } from '../../core/GameManager'
 import { UpgradeEffectSystem } from './UpgradeEffectSystem'
 import { UpgradeModifierSystem } from './UpgradeModifierSystem'
 import { UpgradeTargetID, UpgradeTypeID } from '../../data/ID'
@@ -115,9 +115,7 @@ class UpgradeSystemClass {
     if (!def.stackable && stacks > 0) return false
 
     if (def.specificAttackType) {
-      const state = GameManager.getState()
-      const currentAttackType = state.playerStats.unlockedAttacks[0] || 'bullet'
-      if (def.specificAttackType !== currentAttackType) return false
+      if (def.specificAttackType !== getEquippedAttackType()) return false
     }
 
     return true

@@ -77,14 +77,18 @@ class WaveService:
         user_id: ObjectId,
         username: str,
         wave_number: int,
-        seed: int
-    ) -> Tuple[WaveValidationToken, List[Dict[str, Any]], WavePlan, Wallet, List[Dict[str, Any]]]:
+        seed: int,
+        attack_type: str = "bullet"
+    ) -> Tuple[WaveValidationToken, List[Dict[str, Any]], WavePlan, Wallet, List[Dict[str, Any]], str]:
         """
         Start a new wave - generate token, roll upgrades and the wave plan.
 
         Returns:
-            (validation_token, offered_upgrades, wave_plan, wallet, pending_buffs)
+            (validation_token, offered_upgrades, wave_plan, wallet, pending_buffs, attack_type)
             pending_buffs: saved between-waves bundle buffs, for the client to re-queue.
+            attack_type: the run's effective attack type - the request's when this
+            call creates the save, the save's afterwards (attacks change only
+            with a new run).
         """
         # Get player stats (create if doesn't exist)
         player_stats = await self.player_stats_repo.find_by_user_id(user_id)
@@ -97,6 +101,10 @@ class WaveService:
 
         # Get current game save to check current upgrades
         game_save = await self.game_save_repo.find_by_user_id(user_id)
+        # A live save owns its attack type; the request's value only matters for
+        # the save this call is about to create (wave 1). Offer rolls and the
+        # response both use this effective value.
+        effective_attack_type = game_save.current_attack_type if game_save else attack_type
         # A live save only starts its own current wave. Rejected before any
         # write, so a wrong wave number can't replace the saved offer or plan.
         if game_save and game_save.can_continue and wave_number != game_save.current_wave:
@@ -126,7 +134,7 @@ class WaveService:
             # Roll new upgrades (first time starting this wave)
             offered_upgrades = roll_offer_discounts(self._roll_upgrades(
                 current_upgrades=current_upgrades,
-                attack_type=game_save.current_attack_type if game_save else "bullet",
+                attack_type=effective_attack_type,
                 wave_number=wave_number,
                 difficulty=difficulty,
                 allow_variant_pity=True
@@ -211,7 +219,8 @@ class WaveService:
                 current_kills=0,
                 current_upgrades=list(STARTING_UPGRADES),
                 offered_upgrades=offered_upgrade_objs,
-                unlocked_attacks=["bullet"]
+                unlocked_attacks=["bullet"],
+                current_attack_type=attack_type
             )
             await self.game_save_repo.create(new_save)
             print(f"Created new game save for user {user_id} at wave 1 with offered upgrades")
@@ -230,7 +239,7 @@ class WaveService:
             ))
             print(f"Created new game run for user {user_id}")
 
-        return token, offered_upgrades, wave_plan, wallet, (game_save.pending_bundle_buffs if game_save else [])
+        return token, offered_upgrades, wave_plan, wallet, (game_save.pending_bundle_buffs if game_save else []), effective_attack_type
 
     async def complete_wave(
         self,
@@ -366,7 +375,8 @@ class WaveService:
         attack_type = game_save.current_attack_type if game_save else "bullet"
         active_projectile = resolve_active_projectile(attack_type, authorized_upgrades_used)
         fire_rate_flags = self._validate_fire_rate(
-            shots_fired, wave_data.get("shot_frames", []), active_projectile, buff_timeline
+            shots_fired, wave_data.get("shot_frames", []), active_projectile,
+            attack_type, authorized_upgrades_used, buff_timeline
         )
         print(f"Fire rate validation flags: {len(fire_rate_flags)}")
         flags.extend(fire_rate_flags)
@@ -381,6 +391,7 @@ class WaveService:
             wave_data.get("hits", {}),
             wave_data.get("dot_damage", 0),
             authorized_upgrades_used,
+            attack_type,
             len(shots_fired),
             wave_data.get("shot_frames", []),
             buff_timeline
@@ -1187,18 +1198,21 @@ class WaveService:
         elapsed_s = max(0.0, (datetime.utcnow() - token_created_at).total_seconds())
         return max(0, min(client_frame, int(elapsed_s * LOGIC_HZ) + LOGIC_HZ))
 
-    def _calculate_max_damage_per_hit(self, current_upgrades: List[str]) -> Dict[str, float]:
+    def _calculate_max_damage_per_hit(
+        self, current_upgrades: List[str], attack_type: str
+    ) -> Dict[str, float]:
         """
         Max legitimate damage for a single primary hit and a single explosion
         hit, from owned upgrades. Mirrors CollisionManager.ts's damage
         pipeline, which applies two independent modifier pools in sequence:
 
-        1. A "bullet"-target pool (bullet_damage_*: flat, e.g. "+1 bullet
-           damage"; shattered_bullet_* curses) - this is the primary hit's OWN
-           damage, and is NOT applied to explosions (CollisionManager gates it
-           on `projectile.damageSource !== 'explosion'` - explosions already
-           got their own damage from the modifyExplosion hook below, and
-           re-adding the primary's own bullet-specific bonus would double it).
+        1. An attack-type-target pool (bullet_damage_* under target "bullet",
+           laser_damage_* under "laser"; shattered_bullet_* curses) - this is
+           the primary hit's OWN damage, and is NOT applied to explosions
+           (CollisionManager gates it on `projectile.damageSource !==
+           'explosion'` - explosions already got their own damage from the
+           modifyExplosion hook below, and re-adding the primary's own
+           attack-specific bonus would double it).
         2. An "attack"-target pool (damage_*: percent, genuinely universal -
            no attack-type restriction on purchase; damage_reduc_* curses) -
            applied to BOTH the primary hit and the explosion, since this one
@@ -1223,43 +1237,62 @@ class WaveService:
         its own 'primary' hit (BuckshotPellet never overrides
         Projectile.damageSource), so the per-hit ceiling must reflect the
         per-pellet damage, not the pre-split buckshot_bullets base.
-        NOTE: Currently assumes bullet attack type, like _validate_damage.
+
+        The attack-type-targeted pool is keyed by attack_type itself
+        (bullet_damage_* under "bullet", laser_damage_* under "laser"), so
+        each attack type only credits its own upgrades. The laser's per-hit
+        distance falloff and pierce-reduction multipliers (Laser.ts) are both
+        <= 1, so the resolved damage above is already the per-hit ceiling.
+        This includes the laser's bounced segments (reflection_*) and its
+        re-hits of an already-hit enemy: a bounce adds no damage multiplier
+        of its own, falloff measures cumulative path length across segments,
+        and the pierce-reduction multiplier compounds across every hit the
+        shot lands (re-hits included), so bounces and re-hits can only lower
+        a hit, never raise it above the straight-beam ceiling.
         """
-        active_projectile = resolve_active_projectile("bullet", current_upgrades)
+        active_projectile = resolve_active_projectile(attack_type, current_upgrades)
         primary_base = get_base_damage(active_projectile)
 
-        flat_bullet, percent_bullet = self._sum_stat_modifiers(current_upgrades, "bullet", "damage")
+        flat_target, percent_target = self._sum_stat_modifiers(current_upgrades, attack_type, "damage")
         flat_attack, percent_attack = self._sum_stat_modifiers(current_upgrades, "attack", "damage")
 
-        # Flat explosion-damage upgrades follow the generic linear-sum rule
-        # (safe to route through the shared helper); percent ones don't -
-        # see the compounding note above - so they're accumulated separately.
-        flat_explosion, _ = self._sum_stat_modifiers(current_upgrades, "bullet", "explosionDamage")
-        explosion_multiplier = 1.0
-        for upgrade_id in current_upgrades:
-            upgrade = UPGRADES.get(upgrade_id)
-            if (
-                upgrade
-                and upgrade.get("type") == "stat_modifier"
-                and upgrade.get("target") == "bullet"
-                and upgrade.get("stat") == "explosionDamage"
-                and upgrade.get("isMultiplier", False)
-            ):
-                explosion_multiplier *= (1 + upgrade.get("value", 0))
-
-        max_primary = (primary_base + flat_bullet) * (1 + percent_bullet)
+        max_primary = (primary_base + flat_target) * (1 + percent_target)
         max_primary = (max_primary + flat_attack) * (1 + percent_attack)
         max_primary *= get_pellet_damage_fraction(active_projectile)
 
-        max_explosion = (get_explosion_defaults()["damage"] + flat_explosion) * explosion_multiplier
-        max_explosion = (max_explosion + flat_attack) * (1 + percent_attack)
+        # Explosion hits only exist in the bullet pipeline (explosive_bullets
+        # and explosion_on_kill are bullet-only, never offered to other attack
+        # types), so other attack types get a zero ceiling: any explosion
+        # damage they report is false by construction.
+        max_explosion = 0.0
+        if attack_type == "bullet":
+            # Flat explosion-damage upgrades follow the generic linear-sum rule
+            # (safe to route through the shared helper); percent ones don't -
+            # see the compounding note above - so they're accumulated separately.
+            flat_explosion, _ = self._sum_stat_modifiers(current_upgrades, "bullet", "explosionDamage")
+            explosion_multiplier = 1.0
+            for upgrade_id in current_upgrades:
+                upgrade = UPGRADES.get(upgrade_id)
+                if (
+                    upgrade
+                    and upgrade.get("type") == "stat_modifier"
+                    and upgrade.get("target") == "bullet"
+                    and upgrade.get("stat") == "explosionDamage"
+                    and upgrade.get("isMultiplier", False)
+                ):
+                    explosion_multiplier *= (1 + upgrade.get("value", 0))
+
+            max_explosion = (get_explosion_defaults()["damage"] + flat_explosion) * explosion_multiplier
+            max_explosion = (max_explosion + flat_attack) * (1 + percent_attack)
 
         return {
             "max_primary": max_primary,
             "max_explosion": max_explosion,
         }
 
-    def _calculate_max_hits_per_shot(self, current_upgrades: List[str]) -> int:
+    def _calculate_max_hits_per_shot(
+        self, current_upgrades: List[str], attack_type: str
+    ) -> int:
         """
         Max enemies a single cooldown-gated Player.shoot() discharge could
         legitimately hit: one projectile per polygon side (Player.ts's vertex
@@ -1268,19 +1301,35 @@ class WaveService:
         denser_shells stacks - only meaningful when buckshot_bullets is
         active, and denser_shells' purchase-time dependency already
         guarantees that), times max unique enemies each projectile can
-        pierce (base pierce from projectile data; bullet_pierce_1 stacks add
-        +1 each, up to its own maxStacks).
+        pierce (base pierce from projectile data; bullet_pierce_1 /
+        laser_pierce_* stacks add +1 each, up to their own maxStacks).
+        Pellet and pierce modifiers are summed from the attack_type's own
+        target pool. The laser's hitscan beam fits the same bound through its
+        pierce budget rather than per-enemy uniqueness: Laser.ts keeps no
+        per-enemy dedup, so a bounced segment may re-hit an enemy an earlier
+        segment already hit, but every landed hit - unique enemy or re-hit -
+        spends one charge of ONE pierce budget shared across all segments,
+        so a projectile reports at most pierce enemy hits per discharge no
+        matter how much the beam bounces (reflection_*); beam thickness only
+        decides which enemies compete for that budget. Keep the shared
+        budget in Laser.ts; it is load-bearing for this bound, not just a
+        balance choice - per-segment pierce budgets would break this ceiling
+        (bounces * pierce hits per shot). The bounce delay only skews hit
+        timestamps up to (pierce - 1) * bounceDelay behind the shot; nothing
+        here validates
+        hit timing against geometry, and the skew stays well under one laser
+        cooldown, so delayed bounce hits need no special handling.
         """
         derived_stats = self._calculate_player_stats_from_upgrades(current_upgrades)
         sides = max(3, min(12, int(derived_stats["polygon_sides"])))
 
-        active_projectile = resolve_active_projectile("bullet", current_upgrades)
+        active_projectile = resolve_active_projectile(attack_type, current_upgrades)
 
         _, base_pellets = get_pellet_range(active_projectile)
-        flat_pellets, _ = self._sum_stat_modifiers(current_upgrades, "bullet", "maxPellets")
+        flat_pellets, _ = self._sum_stat_modifiers(current_upgrades, attack_type, "maxPellets")
         pellets = base_pellets + flat_pellets
 
-        flat_pierce, _ = self._sum_stat_modifiers(current_upgrades, "bullet", "pierce")
+        flat_pierce, _ = self._sum_stat_modifiers(current_upgrades, attack_type, "pierce")
         pierce = get_base_pierce(active_projectile) + flat_pierce
 
         return int(sides * pellets * pierce)
@@ -1290,6 +1339,8 @@ class WaveService:
         shots_fired: List[float],
         shot_frames: List[int],
         projectile: str,
+        attack_type: str,
+        current_upgrades: List[str],
         buff_timeline: BuffTimeline
     ) -> List[FlagReason]:
         """
@@ -1305,9 +1356,13 @@ class WaveService:
         shot_frames places each shot on the buff timeline: a granted fire-rate
         buff divides the cooldown like Player.shoot does. Without matching
         frames no buff is credited.
+        Cooldown stat_modifier upgrades (fast_flash: flat -50ms, target
+        "laser") shorten the base like Player.shoot's modifier probe does -
+        (base + flat) * (1 + percent), no clamp, mirroring the client.
         """
         flags = []
-        cooldown_ms = get_fire_cooldown_ms(projectile)
+        flat_cd, percent_cd = self._sum_stat_modifiers(current_upgrades, attack_type, "cooldown")
+        cooldown_ms = (get_fire_cooldown_ms(projectile) + flat_cd) * (1 + percent_cd)
         base_min_gap_ms = cooldown_ms * (1 - self.FIRE_RATE_TOLERANCE)
 
         frames: List[Optional[int]] = (
@@ -1344,6 +1399,7 @@ class WaveService:
         hits: Dict[str, Dict[str, int]],
         dot_damage: int,
         upgrades_used: List[str],
+        attack_type: str,
         shot_count: int,
         shot_frames: List[int],
         buff_timeline: BuffTimeline
@@ -1354,9 +1410,10 @@ class WaveService:
         with (Projectile.buffSignature): each bucket's buffs must have been
         granted and active together, and its hits are bounded by the shots
         fired while they were. Shots without matching frames credit no buffs.
-        NOTE: Currently assumes bullet attack type. When other attack types
-        (flame, laser, spinner, zapper) are added, minimum-damage calculation
-        will need to account for their damage profiles.
+        The minimum-damage floor is enemy-health based, so it's attack-type
+        agnostic (a kill costs its HP whatever dealt it); the per-hit and
+        per-shot ceilings take attack_type and bound by that attack's own
+        upgrade pools.
         """
         flags = []
 
@@ -1386,10 +1443,10 @@ class WaveService:
         # explosion independently damages every enemy in its radius) — so the
         # ceiling is bounded by how many hits were reported and the max
         # per-hit damage the player's build could produce, not by enemy stats.
-        max_damage_per_hit = self._calculate_max_damage_per_hit(upgrades_used)
+        max_damage_per_hit = self._calculate_max_damage_per_hit(upgrades_used, attack_type)
         max_primary = max_damage_per_hit["max_primary"]
         max_explosion = max_damage_per_hit["max_explosion"]
-        max_hits_per_shot = self._calculate_max_hits_per_shot(upgrades_used)
+        max_hits_per_shot = self._calculate_max_hits_per_shot(upgrades_used, attack_type)
         tolerance = 1.2  # Same overkill margin as the floor check above.
         frames = shot_frames if len(shot_frames) == shot_count else []
 
@@ -2083,7 +2140,9 @@ class WaveService:
         # only ever consulted when hits.explosion > 0) - gate it here so a
         # build that can never actually explode doesn't get a phantom
         # explosion-damage stat.
-        max_damage = self._calculate_max_damage_per_hit(authorized_upgrades)
+        max_damage = self._calculate_max_damage_per_hit(
+            authorized_upgrades, existing_save.current_attack_type
+        )
         explosion_active = (
             "explosion_on_kill" in authorized_upgrades
             or "explosive_bullets" in authorized_upgrades

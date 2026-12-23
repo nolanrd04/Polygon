@@ -478,6 +478,7 @@ Emitters — all reach `Reach(intensity)` px, all in one flood pass:
 | `ArrowHeadHead`, `ArrowHeadPart`, `ArrowHeadTail` | `PostDraw()` | `Entity * radius / 35` |
 | **Player projectiles** | | |
 | `Bullet` | `AI()` | `Projectile * size / 5` |
+| `Laser` | `AI()` | `Projectile` (0.7), one light every 24px along the beam (`lightSpacing`), fading to 50% with the beam. Lights merge by max, so they don't stack. |
 | `HomingBullet` | `PostDraw()` | `Projectile * size / 6` |
 | `BuckshotPellet` | `PostDraw()` | `Projectile * size / 3` |
 | `ExplosiveBullet` | `PostDraw()` | `Explosion * size / 7` |

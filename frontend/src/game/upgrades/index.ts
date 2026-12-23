@@ -15,8 +15,14 @@ export interface UpgradeEntry {
   ctor: new (def: UpgradeDef) => Upgrade
 }
 
+// Upgrades live directly in a category folder or in one layer of grouping
+// subfolder (e.g. effects/laser_only/). One def + one class per file still
+// applies at both depths. scripts/upgrade_defs_sync.py scans the same depths.
 const modules = import.meta.glob(
-  './{stat_modifiers,effects,variants,visual_effects,abilities,curses}/*.ts',
+  [
+    './{stat_modifiers,effects,variants,visual_effects,abilities,curses}/*.ts',
+    './{stat_modifiers,effects,variants,visual_effects,abilities,curses}/*/*.ts',
+  ],
   { eager: true }
 ) as Record<string, Record<string, unknown>>
 

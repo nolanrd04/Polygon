@@ -14,8 +14,8 @@ The five attack types are:
 
 | ID | Name | Description |
 |----|------|-------------|
-| `bullet` | Bullet | Rapid-fire projectiles. Supports multishot, pierce, homing, explosive, and heavy variants. The only fully implemented attack type. |
-| `laser` | Laser | Instant hitscan beam that pierces enemies. |
+| `bullet` | Bullet | Rapid-fire projectiles. Supports multishot, pierce, homing, explosive, and heavy variants. Fully implemented. |
+| `laser` | Laser | Hitscan beam that pierces enemies and gets weaker as it travels. Selectable. |
 | `zapper` | Zapper | Chain lightning that jumps between nearby enemies. |
 | `flamer` | Flamer | Continuous cone of fire for close-range crowd control. |
 | `spinner` | Spinner | Deploys a spinning blade hitbox around the player. |

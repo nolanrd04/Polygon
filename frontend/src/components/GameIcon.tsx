@@ -5,7 +5,7 @@ import { GiDeathSkull, GiSmallFire, GiStarsStack, GiUpgrade, GiSnowflake2, GiBur
   GiHealthNormal, GiBellShield, GiShield, GiMineExplosion, GiBouncingSword, GiShieldReflect, GiFangs, GiCannonShot, GiPiercedBody, GiHeavyBullets,
   GiSupersonicBullet, GiSilverBullet, GiSpeedometer, GiFeatheredWing, GiShotgunRounds, GiShatter, GiRocketThruster, GiRadialBalance, GiFireflake,
   GiFireBomb, GiHealthIncrease, GiHealthCapsule, GiHeartWings, GiEyeTarget, GiPiercingSword, GiHeartPlus, GiInfinity, GiShieldImpact, GiSandsOfTime,
-  GiSunRadiations, GiHumanTarget
+  GiSunRadiations, GiHumanTarget, GiExplosionRays, GiMicroscopeLens, GiForwardSun, GiAmplitude,
  } from 'react-icons/gi'
 import { IconID } from '../game/data/ID'
 
@@ -64,6 +64,10 @@ const ICONS: Record<IconID, IconType> = {
   [IconID.Hourglass]: GiSandsOfTime,
   [IconID.Buckshot]: GiSunRadiations,
   [IconID.Homing]: GiHumanTarget,
+  [IconID.Luminance]: GiExplosionRays,
+  [IconID.WiderLens]: GiMicroscopeLens,
+  [IconID.FastFlash]: GiForwardSun,
+  [IconID.Frequency]: GiAmplitude,
 }
 
 export default function GameIcon({ icon, fallback, className, style }: {

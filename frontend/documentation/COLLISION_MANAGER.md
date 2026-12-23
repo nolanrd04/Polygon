@@ -31,16 +31,22 @@ Immediately calls `setupCollisions()` which registers six physics relationships:
 
 ### Player projectile → Enemy
 
-`handleProjectileEnemyCollision(projectileContainer, enemyContainer)`
+`handleProjectileEnemyCollision(projectileContainer, enemyContainer)` does the pierce bookkeeping around `applyProjectileHit()`:
 
 1. Extracts the `Projectile` and `Enemy` instances from the container data store.
 2. Checks `projectile._canHitEnemy(enemy.id)` — skips if the hit cooldown hasn't elapsed.
-3. Calls `UpgradeEffectSystem.onProjectileHit(projectile, enemy)` to trigger effects (e.g. lifesteal).
-4. Calls `projectile.OnHitNPC(enemy)` — if it returns `false`, damage is suppressed. No shipped projectile currently returns `false`.
-5. If damage is applied: `damage × damageMultiplier`, then `UpgradeSystem.dispatchModifyHitEnemy` followed by the player's buff `modifyHitEnemy` (and later `onHitEnemy`, upgrades then buffs), calls `enemy.takeDamage(finalDamage, undefined, projectile.penetration)` so the projectile's armor penetration applies to this hit, emits `damage-dealt` (with `damageSource` and `buffSignature`). If the enemy survived, `dispatchProjectileHit(projectile, enemy)` runs the `onProjectileHit` of every buff stamped on the projectile at fire time (see [BUFFS.md](BUFFS.md#projectile-stamps)).
-6. If the enemy dies: calls `awardPlayerKill(enemy)` (`systems/KillRewards.ts`) — `GameManager.addKill()`, paying the enemy's planned `fragments` (wallet, popup, and `planIndex` reported to the server), `UpgradeSystem.dispatchOnEnemyKilled(enemy)`, and `enemy.DropBundles()`. Debuff kills go through the same function (see [BUFFS.md](BUFFS.md#damage-over-time)).
-7. Calls `projectile._recordHit(enemy.id)` — increments pierce count; destroys if exhausted.
-8. Applies knockback to the enemy if `projectile.knockback > 0` (also run through `UpgradeModifierSystem`).
+3. Calls `applyProjectileHit(projectile, enemy)` (steps below).
+4. Calls `projectile._recordHit(enemy.id)` — increments pierce count; destroys if exhausted.
+
+#### `applyProjectileHit(projectile, enemy)`
+
+Resolves one landed hit. It is public because hitscan projectiles (see `Laser` in [PROJECTILE.md](PROJECTILE.md#laser)) resolve collisions geometrically, never fire overlap events, and call it directly. Pierce bookkeeping (`_canHitEnemy` / `_recordHit`) stays with the caller. The steps:
+
+1. Calls `UpgradeEffectSystem.onProjectileHit(projectile, enemy)` to trigger effects (e.g. lifesteal).
+2. Calls `projectile.OnHitNPC(enemy)` — if it returns `false`, damage is suppressed. No shipped projectile currently returns `false`.
+3. If damage is applied: `damage × damageMultiplier`, then `UpgradeSystem.dispatchModifyHitEnemy` followed by the player's buff `modifyHitEnemy` (and later `onHitEnemy`, upgrades then buffs), calls `enemy.takeDamage(finalDamage, undefined, projectile.penetration)` so the projectile's armor penetration applies to this hit, emits `damage-dealt` (with `damageSource` and `buffSignature`). If the enemy survived, `dispatchProjectileHit(projectile, enemy)` runs the `onProjectileHit` of every buff stamped on the projectile at fire time (see [BUFFS.md](BUFFS.md#projectile-stamps)).
+4. If the enemy dies: calls `awardPlayerKill(enemy)` (`systems/KillRewards.ts`) — `GameManager.addKill()`, paying the enemy's planned `fragments` (wallet, popup, and `planIndex` reported to the server), `UpgradeSystem.dispatchOnEnemyKilled(enemy)`, and `enemy.DropBundles()`. Debuff kills go through the same function (see [BUFFS.md](BUFFS.md#damage-over-time)).
+5. Applies knockback to the enemy if `projectile.knockback > 0` (also run through `UpgradeModifierSystem`).
 
 ### Enemy projectile → Player
 

@@ -35,7 +35,7 @@ Lets the player choose their starting weapon before a new game. Displays all fiv
 
 **Attack types:** `bullet`, `laser`, `zapper`, `flamer`, `spinner`.
 
-Currently only `bullet` is implemented and selectable; the others display "COMING SOON" and are disabled.
+Currently `bullet` and `laser` are implemented and selectable (`implementedAttacks`); the rest display "COMING SOON" and are disabled.
 
 On confirm, stores `sessionStorage.selectedAttack = <type>` and navigates to `/game`. `MainScene` reads this value when spawning the `Player`.
 

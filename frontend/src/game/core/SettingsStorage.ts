@@ -11,6 +11,7 @@ interface StoredSettings {
   sfxVolume?: number
   showEnemyHealthBar?: boolean
   showEnemyHealthNumber?: boolean
+  showDamageNumbers?: boolean
   showFPS?: boolean
   showDiagnostics?: boolean
   autoFire?: boolean
@@ -38,7 +39,8 @@ export const SETTINGS_DEFAULTS = {
   autoFire: false,
   screenShake: true,
   showEnemyHealthBar: true,
-  showEnemyHealthNumber: true
+  showEnemyHealthNumber: true,
+  showDamageNumbers: true
 }
 
 function getSettingsFromStorage(): StoredSettings | null {
@@ -62,6 +64,10 @@ export const SETTINGS = {
   },
   get showEnemyHealthNumber(): boolean {
     return getSettingsFromStorage()?.showEnemyHealthNumber ?? SETTINGS_DEFAULTS.showEnemyHealthNumber
+  },
+  /** Floating damage numbers over hit entities (normal hits and DoT totals). */
+  get showDamageNumbers(): boolean {
+    return getSettingsFromStorage()?.showDamageNumbers ?? SETTINGS_DEFAULTS.showDamageNumbers
   },
   /** Music volume as a 0-1 scale factor (SettingsPage stores it as 0-100). */
   get musicVolume(): number {

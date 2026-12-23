@@ -88,6 +88,20 @@ class SaveManagerClass {
   }
 
   /**
+   * Rollback counterpart of recordUpgradePurchase: drops the most recent
+   * entry for the id. Used when the backend rejects a purchase so the local
+   * history matches the ledger.
+   */
+  unrecordUpgradePurchase(upgradeId: string): void {
+    for (let i = this.upgradeHistory.length - 1; i >= 0; i--) {
+      if (this.upgradeHistory[i].upgradeId === upgradeId) {
+        this.upgradeHistory.splice(i, 1)
+        return
+      }
+    }
+  }
+
+  /**
    * Get the current upgrade history (ordered by purchase time).
    */
   getUpgradeHistory(): UpgradesSaveData {
@@ -241,6 +255,7 @@ class SaveManagerClass {
             waveNumber: u.wave_number
           }))
         },
+        currentAttackType: data.current_attack_type ?? 'bullet',
         playerState: {
           currentHealth: data.player_state.current_health,
           currentMaxHealth: data.player_state.current_max_health,
@@ -294,6 +309,11 @@ class SaveManagerClass {
    * Call this after loadFullGame() to apply the state to GameManager.
    */
   restoreGameState(savedData: FullGameSave): void {
+    // sessionStorage doesn't survive a browser restart, so the equipped attack
+    // comes back from the server's copy (MainScene/GamePage would otherwise
+    // default the resumed run to bullet). Runs before Phaser creates the scene.
+    sessionStorage.setItem('selectedAttack', savedData.currentAttackType ?? 'bullet')
+
     // Set the wave number
     GameManager.setWave(savedData.gameStats.currentWave)
 

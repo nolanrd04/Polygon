@@ -4,8 +4,8 @@ Upgrades are modifications purchased during gameplay — simple stat increases, 
 
 ## Overview
 
-- **Upgrade files**: `frontend/src/game/upgrades/` — one file per upgrade (83), organized by type
-- **Registry**: `frontend/src/game/upgrades/index.ts` auto-registers every file in the category folders via `import.meta.glob` — `UPGRADE_REGISTRY` maps `id → { def, ctor }`
+- **Upgrade files**: `frontend/src/game/upgrades/` — one file per upgrade (85), organized by type
+- **Registry**: `frontend/src/game/upgrades/index.ts` auto-registers every file in the category folders, or in one layer of grouping subfolder (e.g. `effects/laser_only/`), via `import.meta.glob`. `scripts/upgrade_defs_sync.py` scans the same depths — `UPGRADE_REGISTRY` maps `id → { def, ctor }`
 - **Base class**: `Upgrade` (`frontend/src/game/upgrades/Upgrade.ts`) — declarative `UpgradeDef` + overridable engine hooks
 - **Engine**: `frontend/src/game/systems/upgrades/` — ledger, replay, hook dispatch, stat channels (see its README for engine internals)
 
@@ -96,6 +96,30 @@ Some effects can't work that way because the *reaction* genuinely differs per en
 - The check-and-react code must live in the entity classes the effect is actually about (here: `Projectile` subclasses) — never hardcoded into unrelated generic infrastructure like `CollisionManager`. Generic infrastructure should stay ignorant of specific upgrade ids; it just calls the hook and respects what it returns.
 - Not every effect upgrade needs this — reach for it only when a single centralized check can't express the behavior. Most effects should still stay centralized (simpler, one place to read).
 
+### Laser-only upgrades
+
+`effects/laser_only/` holds upgrades gated with `specificAttackType: AttackTypeID.Laser`:
+
+| ID | Rarity | Notes |
+|----|--------|-------|
+| `reflection_1` | Rare | `ricochet` effect, +1 per stack, max 2 stacks |
+| `reflection_2` | Epic | Same effect, max 3 stacks. Needs `reflection_1` ×1 and `polygon_upgrade` ×2 |
+| `reflection_3` | Legendary | Same effect, max 2 stacks. Needs `reflection_2` ×1 and `polygon_upgrade` ×4 |
+
+The bullet `ricochet` upgrade is now gated to `AttackTypeID.Bullet`. `Laser.OnSpawn()` reads the `ricochet` effect total as its bounce charge pool (`bouncesRemaining`), so the beam reflects off obstacles and re-casts; bounced segments may re-hit enemies already hit by an earlier segment, each re-hit spending another pierce charge from the shared budget. See [PROJECTILE.md § Laser](PROJECTILE.md#laser).
+
+`stat_modifiers/laser_only/` holds the laser's stat upgrades (`targetClass: UpgradeTargetID.Laser`, `specificAttackType: AttackTypeID.Laser`):
+
+| ID | Rarity | Effect |
+|----|--------|--------|
+| `laser_damage_1` – `laser_damage_5` | Common – Legendary | Additive laser damage: +1.35, +5.4, +10.8, +21.6, +47.25. Unlimited stacks (`maxStacks: 99999`). Icon `IconID.Luminance`, name "Luminance" |
+| `wider_lens_1` | Uncommon | +0.5 beam `thickness`, max 3 stacks |
+| `wider_lens_2` | Rare | +1 `thickness`, max 2 stacks. Needs `wider_lens_1` ×2 |
+
+**Damage tier values are a percentage of the class's base damage**, so every attack type scales as the same multiple of its own base DPS. The bullet's tiers (+1, +4, +8, +16, +35 on a base of 10) are 10%, 40%, 80%, 160% and 350%; the laser's shipped values are 9%, 36%, 72%, 144% and 315% of its base 15, i.e. 0.9× the bullet's percentages (a deliberate tuning choice). Costs and rarities match the bullet's. Use the same rule for future classes: tier value = tier % × the class's base damage. Flat bonuses copied from the bullet would scale the laser worse, because it has a higher base damage and a slower cooldown (750 ms vs 300 ms).
+
+`thickness` is applied by `Player.applyUpgradeModifiers()` through the `UpgradeStatID.LaserThickness` entry in its stat list. A stat modifier on a field not in that list is silently ignored, so add a new stat there when you introduce one. Beam width and hit width are the same value; see [PROJECTILE.md § Laser](PROJECTILE.md#laser).
+
 ### On-demand abilities
 
 An ability is an upgrade the player *triggers*, not one that just applies. It needs no special-casing anywhere in the engine: add an `activation` block to the def and override `onActivate`.
@@ -130,7 +154,7 @@ All declared on the def and enforced by `UpgradeSystem.canApply(def)`:
 - `tier` / `upgradesTo` — linear progression chains (vampirism 1→2→3)
 - `dependentOn: DependencyGroup[]` — every group must be satisfied (AND across groups); within a group, `count` of `ids` must be owned (OR/threshold, default 1). An id can require a minimum stack count instead of plain ownership: `{ id: 'damage_1', minStacks: 3 }`. Example: triple_dash needs `[{ ids: ['double_dash'] }]`
 - `incompatibleWith` — mutual exclusion (homing vs. explosive bullets)
-- `specificAttackType` — offer only for the matching equipped attack
+- `specificAttackType` — offer only for the matching equipped attack (compared against `getEquippedAttackType()`, see [CORE.md](CORE.md#getequippedattacktype)). Used by `ricochet` (bullet) and the `laser_only/` upgrades
 - `replaces` (variants) — purchasing evicts the replaced variant's instances from the ledger, then replays
 - `starting: true` — granted at run start by `UpgradeSystem.grantStartingUpgrades()` instead of bought, and excluded from every offer and bundle pool on both sides. It still enters the ledger like a purchase, so other upgrades can `dependentOn` it (`heal_ability` → the five heal upgrades). See [ABILITY_SYSTEM.md](ABILITY_SYSTEM.md#starting-true--permanent-never-offered-abilities)
 - `activation` — makes the upgrade an on-demand ability (see above)

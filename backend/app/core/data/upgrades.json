@@ -716,6 +716,21 @@
       "buckshot_bullets"
     ]
   },
+  "fast_flash": {
+    "id": "fast_flash",
+    "name": "Fast Flash",
+    "description": "Increases laser fire rate",
+    "rarity": "epic",
+    "type": "stat_modifier",
+    "cost": 10,
+    "target": "laser",
+    "stat": "cooldown",
+    "value": -50,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 3,
+    "tier": 1
+  },
   "fragility_1": {
     "id": "fragility_1",
     "name": "Fragility 1",
@@ -1026,6 +1041,127 @@
       }
     ]
   },
+  "intensity_1": {
+    "id": "intensity_1",
+    "name": "Intensity I",
+    "description": "+25 laser range effectiveness",
+    "rarity": "uncommon",
+    "type": "stat_modifier",
+    "cost": 60,
+    "target": "laser",
+    "stat": "damageRange",
+    "value": 25,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 4,
+    "tier": 1,
+    "upgradesTo": "intensity_2"
+  },
+  "intensity_2": {
+    "id": "intensity_2",
+    "name": "Intensity II",
+    "description": "+50 laser range effectiveness",
+    "rarity": "rare",
+    "type": "stat_modifier",
+    "cost": 20,
+    "target": "laser",
+    "stat": "damageRange",
+    "value": 50,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 2,
+    "tier": 2,
+    "upgradesTo": "intensity_3",
+    "dependentOn": [
+      {
+        "ids": [
+          {
+            "id": "intensity_1",
+            "minStacks": 2
+          }
+        ]
+      },
+      {
+        "ids": [
+          {
+            "id": "polygon_upgrade",
+            "minStacks": 1
+          }
+        ]
+      }
+    ]
+  },
+  "intensity_3": {
+    "id": "intensity_3",
+    "name": "Intensity III",
+    "description": "+75 laser range effectiveness",
+    "rarity": "epic",
+    "type": "stat_modifier",
+    "cost": 10,
+    "target": "laser",
+    "stat": "damageRange",
+    "value": 75,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 2,
+    "tier": 3,
+    "upgradesTo": "intensity_4",
+    "dependentOn": [
+      {
+        "ids": [
+          {
+            "id": "intensity_2",
+            "minStacks": 2
+          }
+        ]
+      },
+      {
+        "ids": [
+          {
+            "id": "polygon_upgrade",
+            "minStacks": 1
+          }
+        ]
+      }
+    ]
+  },
+  "intensity_4": {
+    "id": "intensity_4",
+    "name": "Intensity IV",
+    "description": "+100 laser range effectiveness",
+    "rarity": "legendary",
+    "type": "stat_modifier",
+    "cost": 5,
+    "target": "laser",
+    "stat": "damageRange",
+    "value": 100,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": false,
+    "maxStacks": 1,
+    "tier": 4,
+    "dependentOn": [
+      {
+        "ids": [
+          {
+            "id": "intensity_3",
+            "minStacks": 2
+          }
+        ]
+      },
+      {
+        "ids": [
+          {
+            "id": "polygon_upgrade",
+            "minStacks": 2
+          }
+        ]
+      }
+    ]
+  },
   "knockback_1": {
     "id": "knockback_1",
     "name": "Knockback Boost",
@@ -1075,6 +1211,164 @@
     "maxStacks": 2,
     "incompatibleWith": [
       "homing_bullets"
+    ]
+  },
+  "laser_damage_1": {
+    "id": "laser_damage_1",
+    "name": "Luminance",
+    "description": "+1.35 laser damage",
+    "rarity": "common",
+    "type": "stat_modifier",
+    "cost": 100,
+    "target": "laser",
+    "stat": "damage",
+    "value": 1.35,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 99999
+  },
+  "laser_damage_2": {
+    "id": "laser_damage_2",
+    "name": "Luminance",
+    "description": "+5.4 laser damage",
+    "rarity": "uncommon",
+    "type": "stat_modifier",
+    "cost": 60,
+    "target": "laser",
+    "stat": "damage",
+    "value": 5.4,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 99999
+  },
+  "laser_damage_3": {
+    "id": "laser_damage_3",
+    "name": "Luminance",
+    "description": "+10.8 laser damage",
+    "rarity": "rare",
+    "type": "stat_modifier",
+    "cost": 20,
+    "target": "laser",
+    "stat": "damage",
+    "value": 10.8,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 99999
+  },
+  "laser_damage_4": {
+    "id": "laser_damage_4",
+    "name": "Luminance",
+    "description": "+21.6 laser damage",
+    "rarity": "epic",
+    "type": "stat_modifier",
+    "cost": 10,
+    "target": "laser",
+    "stat": "damage",
+    "value": 21.6,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 99999
+  },
+  "laser_damage_5": {
+    "id": "laser_damage_5",
+    "name": "Luminance",
+    "description": "+47.25 laser damage",
+    "rarity": "legendary",
+    "type": "stat_modifier",
+    "cost": 5,
+    "target": "laser",
+    "stat": "damage",
+    "value": 47.25,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 99999
+  },
+  "laser_pierce_1": {
+    "id": "laser_pierce_1",
+    "name": "Piercing Shot I",
+    "description": "Lasers pierce +1 enemy",
+    "rarity": "rare",
+    "type": "stat_modifier",
+    "cost": 20,
+    "target": "laser",
+    "stat": "pierce",
+    "value": 1,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 2,
+    "tier": 1,
+    "upgradesTo": "laser_pierce_2"
+  },
+  "laser_pierce_2": {
+    "id": "laser_pierce_2",
+    "name": "Piercing Shot II",
+    "description": "Lasers pierce +1 enemy",
+    "rarity": "epic",
+    "type": "stat_modifier",
+    "cost": 10,
+    "target": "laser",
+    "stat": "pierce",
+    "value": 1,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 2,
+    "tier": 2,
+    "upgradesTo": "laser_pierce_3",
+    "dependentOn": [
+      {
+        "ids": [
+          {
+            "id": "polygon_upgrade",
+            "minStacks": 1
+          }
+        ]
+      },
+      {
+        "ids": [
+          {
+            "id": "laser_pierce_1",
+            "minStacks": 1
+          }
+        ]
+      }
+    ]
+  },
+  "laser_pierce_3": {
+    "id": "laser_pierce_3",
+    "name": "Piercing Shot III",
+    "description": "Lasers pierce +1 enemy",
+    "rarity": "legendary",
+    "type": "stat_modifier",
+    "cost": 5,
+    "target": "laser",
+    "stat": "pierce",
+    "value": 1,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 2,
+    "tier": 3,
+    "dependentOn": [
+      {
+        "ids": [
+          {
+            "id": "polygon_upgrade",
+            "minStacks": 2
+          }
+        ]
+      },
+      {
+        "ids": [
+          {
+            "id": "laser_pierce_2",
+            "minStacks": 1
+          }
+        ]
+      }
     ]
   },
   "longer_shells": {
@@ -1232,6 +1526,81 @@
     "stackable": true,
     "maxStacks": 9
   },
+  "reflection_1": {
+    "id": "reflection_1",
+    "name": "Reflection I",
+    "description": "Laser beams reflect off surfaces +1 times.",
+    "rarity": "rare",
+    "type": "effect",
+    "cost": 20,
+    "effect": "ricochet",
+    "effectValue": 1,
+    "stackable": true,
+    "maxStacks": 2,
+    "attackType": "laser"
+  },
+  "reflection_2": {
+    "id": "reflection_2",
+    "name": "Reflection II",
+    "description": "Laser beams reflect off surfaces +1 times.",
+    "rarity": "epic",
+    "type": "effect",
+    "cost": 10,
+    "effect": "ricochet",
+    "effectValue": 1,
+    "stackable": true,
+    "maxStacks": 3,
+    "dependentOn": [
+      {
+        "ids": [
+          {
+            "id": "reflection_1",
+            "minStacks": 1
+          }
+        ]
+      },
+      {
+        "ids": [
+          {
+            "id": "polygon_upgrade",
+            "minStacks": 2
+          }
+        ]
+      }
+    ],
+    "attackType": "laser"
+  },
+  "reflection_3": {
+    "id": "reflection_3",
+    "name": "Reflection III",
+    "description": "Laser beams reflect off surfaces +1 times.",
+    "rarity": "legendary",
+    "type": "effect",
+    "cost": 5,
+    "effect": "ricochet",
+    "effectValue": 1,
+    "stackable": true,
+    "maxStacks": 2,
+    "dependentOn": [
+      {
+        "ids": [
+          {
+            "id": "reflection_2",
+            "minStacks": 1
+          }
+        ]
+      },
+      {
+        "ids": [
+          {
+            "id": "polygon_upgrade",
+            "minStacks": 4
+          }
+        ]
+      }
+    ],
+    "attackType": "laser"
+  },
   "regeneration": {
     "id": "regeneration",
     "name": "Auto Repair",
@@ -1261,7 +1630,8 @@
           "bullet_pierce_1"
         ]
       }
-    ]
+    ],
+    "attackType": "bullet"
   },
   "shattered_bullet_1": {
     "id": "shattered_bullet_1",
@@ -1524,6 +1894,46 @@
           {
             "id": "polygon_upgrade",
             "minStacks": 3
+          }
+        ]
+      }
+    ]
+  },
+  "wider_lens_1": {
+    "id": "wider_lens_1",
+    "name": "Wider Lens I",
+    "description": "+0.5 laser width",
+    "rarity": "uncommon",
+    "type": "stat_modifier",
+    "cost": 60,
+    "target": "laser",
+    "stat": "thickness",
+    "value": 0.5,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 3
+  },
+  "wider_lens_2": {
+    "id": "wider_lens_2",
+    "name": "Wider Lens II",
+    "description": "+1 laser width",
+    "rarity": "rare",
+    "type": "stat_modifier",
+    "cost": 20,
+    "target": "laser",
+    "stat": "thickness",
+    "value": 1,
+    "isMultiplier": false,
+    "attackType": "laser",
+    "stackable": true,
+    "maxStacks": 2,
+    "dependentOn": [
+      {
+        "ids": [
+          {
+            "id": "wider_lens_1",
+            "minStacks": 2
           }
         ]
       }

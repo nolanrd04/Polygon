@@ -109,7 +109,34 @@ The default projectile. Small, fast, green-tinted circles. Multishot and pierce 
 
 **File:** `Laser.ts`
 
-High-speed thin beam. Uses `usesCustomRendering = true` to draw a line with a glow using Phaser `Graphics` rather than a circle sprite.
+Hitscan beam: it never travels (`speed = 0`) and its body is disabled in `OnSpawn()`, so the arcade overlap path never fires for it. All damage is resolved geometrically in `castBeam()`. With the `ricochet` effect (the `reflection_*` upgrades, see [UPGRADES.md](UPGRADES.md#laser-only-upgrades)) the beam reflects off obstacles and re-casts; without it, one straight shot.
+
+Each `castBeam()` pass is one segment:
+
+1. Casts a ray from the current origin (the muzzle, or the previous bounce point) along the beam direction, up to the remaining range or the world edge (`distanceToRectEdge`). `range` (1600) is shared across **all** segments — `pathUsed` accumulates and the beam dies when it runs out.
+2. Clips the ray at the nearest obstacle. It reads the invisible static circle hitboxes in `mapManager.getObstacles()` (the drawn graphics have no body and are skipped), and remembers that obstacle's center for the reflection.
+3. Collects every enemy whose hit circle (`radius × scale × hitboxSize`, plus half the red core width, `thickness × coreWidthMult / 2`) touches the clipped ray, sorts them nearest-first, and hits up to the remaining pierce budget. The hit width therefore equals the visible red core, not just `thickness`.
+4. Each hit goes through `scene.collisionManager.applyProjectileHit(this, enemy)` ([COLLISION_MANAGER.md](COLLISION_MANAGER.md#applyprojectilehitprojectile-enemy)), so it gets the same upgrade/buff/DoT/wave-validation handling as a moving projectile, then spends one charge of the pierce budget. Pierce bookkeeping is done by hand here (`currentPierceCount++` per hit) — the laser never calls `_canHitEnemy`/`_recordHit`, because `_recordHit` auto-destroys the projectile and would pop the beam mid-fade instead of letting the last segment play out.
+5. If the pierce is spent (or the pierce multiplier hits its floor) with more enemies still in line, the segment is cut to the far edge of the last enemy hit, so the beam visibly stops there instead of drawing through the rest.
+6. A segment that actually reached an obstacle (not trimmed by enemies), with a reflection charge left and pierce remaining, bounces. `OnSpawn()` reads the charge pool from the Ricochet effect total (`bouncesRemaining`; each `reflection_*` stack adds 1). The obstacle touch itself costs one pierce and bursts sparks at the touch point; after a `bounceDelay` (50 ms) charge, the direction reflects off the obstacle circle's surface normal and `castBeam()` re-casts from 1 px off the surface. A touch that spends the last pierce ends the beam without spending a charge — it was never a reflection.
+
+Phases run `casting → waiting (charge) → casting → … → done`, driven from `AI()`. `timeLeft` is the worst case (`segmentFade + bounceDelay × pierce`) so the container outlives the final segment's fade silently. `castBeam()` is separate from `OnSpawn()` so a future sustained-beam variant can re-cast on a tick.
+
+**Re-hits are allowed.** There is no per-enemy dedup across segments: an enemy already hit by one segment can be hit again by a later bounced segment (e.g. an enemy sitting against a wall takes the beam coming in *and* going out — wall-adjacent targets are the Reflection burst combo). One enemy can still only be hit once *per segment* (the scan visits each enemy once), and consecutive hits are always separated by the 50 ms bounce charge, never instant. The pierce budget is the only limiter, and it is load-bearing for online wave validation: every landed hit — unique enemy or re-hit — spends one charge, so a beam reports at most `pierce` enemy hits per shot no matter how much it bounces (bound documented in the backend's `_calculate_max_hits_per_shot`).
+
+**Damage per hit** is `baseDamage × falloff × pierceMult`, scaled from the base each hit (never compounded on `this.damage`):
+- `falloff` drops linearly from 100% to `minDamage` (30%) at `damageRange` (400 px), measured along **cumulative path length** across all segments — the beam does not regain energy at a bounce. Past `damageRange`, everything takes flat `minDamage`.
+- `pierceMult` is `(1 - pierceDamageReduction)^i` with `i` the global count of hits this shot has already landed (20% less per hit: 100%, 80%, 64%, 51%). It compounds across segments and across re-hits, so a bounce-back re-hit is always the weaker hit. Hitting stops once it falls below `minPierceMultiplier` (5%).
+
+**Rendering:** the visible beam is only a flourish: `usesCustomRendering = true`. Each live segment is stored in world coords (`BeamSegment`: endpoints, `bornAt`, and a `fromMuzzle` flag — index can't tell you which end behind the player once earlier segments have dropped) and `Draw()` converts them around the muzzle. The container keeps the fire angle for the tail seam trick: the muzzle segment starts `tailDepthForThickness()` px behind the muzzle so the player's polygon hides the seam and the beam reads as growing out of the ship. Each segment draws three layered `Graphics` lines — a glow (`glowWidthMult` 2.5 × `thickness` at 0.65 alpha), a red core (`coreWidthMult` 1.5, also the hit width), and a white center (`whiteWidthMult` 0.5) — closed by a dome cap (filled circles matching each stroke width) at the segment end; bounce junctions get a bead, the muzzle end gets no cap. Every segment fades linearly from full alpha to 0 over its own `segmentFade` (250 ms) and `AI()` drops it when done, so segments vanish independently.
+
+**Lighting:** `AI()` adds a point light every `lightSpacing` (24 px) along every live segment at `lightIntensity` (`LightingIntensityID.Projectile`), fading with the segment; only the muzzle segment lights the tail behind the player. While a bounce charges, a flare light grows at the touch point. Lights merge by max, so overlaps don't stack. See [LIGHTING.md](LIGHTING.md).
+
+**Knockback:** `knockback = 3`, applied by `CollisionManager` like any projectile, so the Knockback Boost upgrades work. The push direction is from the muzzle (`positionX/Y`) toward the enemy, not along the beam, so enemies off to the side of the beam get pushed diagonally.
+
+Defaults: damage 15, pierce 4, cooldown 750 ms, thickness 3, range 1600, `damageRange` 400, `segmentFade` 250 ms, `bounceDelay` 50 ms, color `COLORS.laser` (red, `0xff0000`). `timeLeft` is derived in `OnSpawn()` (worst-case above), not a flat default.
+
+**Upgrades that change it:** `Player.applyUpgradeModifiers()` applies `thickness` modifiers (the `wider_lens_*` upgrades) before `OnSpawn()` runs, so the hit test and drawing both use the widened beam. The `reflection_*` upgrades feed `bouncesRemaining` — actual bounce count is `min(bouncesRemaining, pierce)`, since the shared pierce budget caps bouncing from the other side. See [UPGRADES.md](UPGRADES.md#laser-only-upgrades).
 
 ### Zapper
 

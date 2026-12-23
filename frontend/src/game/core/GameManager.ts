@@ -51,6 +51,20 @@ const BASE_PLAYER_STATS = {
   polygonSides: 3
 } as const
 
+/**
+ * The attack type equipped for the current run: written to sessionStorage by
+ * the AttackSelect page, and re-stamped there by SaveManager.restoreGameState
+ * on resume (sessionStorage dies with the browser; the server's
+ * `current_attack_type` is the durable copy). MainScene builds the Player from
+ * the same value. Do NOT read `playerStats.unlockedAttacks[0]` for this —
+ * that list is derived server-side and currently always ['bullet'], so it
+ * answers "what exists", not "what is equipped". Mirrors the backend, which
+ * filters pools against game_save.current_attack_type.
+ */
+export function getEquippedAttackType(): string {
+  return sessionStorage.getItem('selectedAttack') || 'bullet'
+}
+
 class GameManagerClass {
   // Initialize with default starting state
   private state: GameState = {

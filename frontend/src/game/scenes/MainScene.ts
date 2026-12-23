@@ -13,6 +13,7 @@ import { AttackType } from '../data/attackTypes'
 import { Projectile } from '../entities/projectiles/Projectile'
 import { Particle } from '../entities/particles/Particle'
 import { UpgradeSystem } from '../systems/upgrades'
+import { validateStatModifierDefs } from '../systems/upgrades/UpgradeDefValidation'
 import { TextureGenerator } from '../utils/TextureGenerator'
 import { bindRenderResolution, getRenderScale, screenSize } from '../core/RenderResolution'
 import { waveValidation } from '../services/WaveValidation'
@@ -30,6 +31,7 @@ import { getBuffEntry } from '../buffs'
 import { BUNDLE_BUFF_DROPS, rollDrop, type BundleBuffDrop, type BundleBuffRoll, type BundleBuffRollContext } from '../buffs/bundleDrops'
 import { awardPlayerKill } from '../systems/KillRewards'
 import { FragmentPopups } from '../systems/FragmentPopups'
+import { DamagePopups } from '../systems/DamagePopups'
 import { planPayment, rollStartingFragments, totalFragments } from '../systems/FragmentBudget'
 import { SETTINGS } from '../core/SettingsStorage'
 import { MoveAction, getBoundKeys } from '../core/Keybinds'
@@ -56,6 +58,7 @@ export class MainScene extends Phaser.Scene {
   private upgradeMenuOpen: boolean = false
   private touchControls!: TouchControlManager
   private fragmentPopups!: FragmentPopups
+  private damagePopups!: DamagePopups
 
   /** Screen-pixel layer for scene-owned HUD text (currently the death message). */
   private screenUI!: ScreenSpaceLayer
@@ -133,6 +136,9 @@ export class MainScene extends Phaser.Scene {
       abilities: AbilitySystem,
     })
 
+    // Load-time guard for stat_modifier defs with bad field names
+    validateStatModifierDefs()
+
     // Make camera follow player smoothly with pixel rounding to prevent jitter
     // roundPixels: true forces full pixel rounding to eliminate sub-pixel jitter
     // Higher lerp values (0.5) = tighter follow
@@ -162,6 +168,7 @@ export class MainScene extends Phaser.Scene {
     this.enemyManager = new EnemyManager(this, NormalDifficulty)
     this.waveManager = new WaveManager(this, this.enemyManager, NormalDifficulty)
     this.fragmentPopups = new FragmentPopups(this)
+    this.damagePopups = new DamagePopups(this)
     this.collisionManager = new CollisionManager(
       this,
       this.player,
@@ -570,6 +577,7 @@ export class MainScene extends Phaser.Scene {
       this.scale.off('resize', this.applyCameraZoom, this)
       this.screenUI?.destroy()
       this.fragmentPopups?.destroy()
+      this.damagePopups?.destroy()
       AbilitySystem.unbind()
     })
 
@@ -1157,7 +1165,12 @@ export class MainScene extends Phaser.Scene {
       const result = await waveValidation.selectUpgrade(upgradeId, currentWave)
 
       if (!result.success) {
-        console.warn('Backend rejected upgrade selection - possible desync')
+        // Roll the local apply back so an unrecorded upgrade can't linger in
+        // the ledger and flag every later wave completion as unauthorized.
+        console.warn('Backend rejected upgrade selection - rolling back')
+        UpgradeSystem.removeOne(upgradeId)
+        GameManager.removeLastAppliedUpgrade(upgradeId)
+        SaveManager.unrecordUpgradePurchase(upgradeId)
         return false
       }
 
