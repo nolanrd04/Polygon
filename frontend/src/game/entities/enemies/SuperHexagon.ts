@@ -158,12 +158,12 @@ export class SuperHexagon extends Enemy {
         const scene = this.scene as Phaser.Scene & { spawnProjectile: Function }
         scene.spawnProjectile(proj, this.x, this.y, _playerX, _playerY, 'enemy', this.id)
 
-        if (this.scene.sound.isPlaying(SoundID.EnemyShoot1))
+        if (this.scene.sound.isPlaying(SoundID.HexagonLaser))
         {
-          this.scene.sound.stopByKey(SoundID.EnemyShoot1)
+          this.scene.sound.stopByKey(SoundID.HexagonLaser)
         }
           
-          this.scene.sound.play(SoundID.EnemyShoot1, { volume:  getDefaultVolume(SoundID.EnemyShoot1) })
+        this.scene.sound.play(SoundID.HexagonLaser, { volume:  getDefaultVolume(SoundID.HexagonLaser) })
       }
   }
 

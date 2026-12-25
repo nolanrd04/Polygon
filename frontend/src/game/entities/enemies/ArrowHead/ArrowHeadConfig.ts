@@ -530,6 +530,17 @@ export const ArrowHeadConfig = {
     deathStaggerMs: 70,
     /** Particles emitted by each part as it dissolves. */
     deathBurst: { min: 5, max: 9 },
+    /**
+     * White outline pulse fired when the head starts moving fast (charge or
+     * far re-approach). It travels down the chain: each part starts
+     * `staggerMs` after the one ahead of it.
+     */
+    movePulse: {
+      staggerMs: 25,
+      fadeInMs: 60,
+      fadeOutMs: 180,
+      peakAlpha: 1,
+    },
   },
 
   /**

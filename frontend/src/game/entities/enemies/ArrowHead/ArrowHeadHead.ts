@@ -140,7 +140,7 @@ export class ArrowHeadHead extends ArrowHeadPart {
       this.chargeUntil = now + chargeDurationFor(range, this.speed)
       // Measured from the end of the charge, so a long one doesn't overlap the next.
       this.nextChargeAt = this.chargeUntil + charge.intervalMs
-      charging = true
+      charging = true   
       // this.PlaySound(SoundID.BossDash)
     }
     /* -------------------------- */
@@ -194,8 +194,17 @@ export class ArrowHeadHead extends ArrowHeadPart {
       this.FireVolley(playerX, playerY)
     }
 
+    /* ----------SOUNDS---------- */
+    if (!this.scene.sound.isPlaying(SoundID.ArrowHeadMove) && (charging || far))
+    {
+      this.scene.sound.play(SoundID.ArrowHeadMove, { volume:  getDefaultVolume(SoundID.ArrowHeadMove) })
+      this.PulseChainOutline()
+    }
     this.EmitAmbientParticles()
+    this.UpdateOutlinePulse() // the head never runs FollowLeader
     this.UpdateChain(playerX, playerY)
+
+
   }
   
   PostDraw(): void {
@@ -533,6 +542,19 @@ export class ArrowHeadHead extends ArrowHeadPart {
       this.scene.sound.stopByKey(sound)
     }
     this.scene.sound.play(sound, { volume: getDefaultVolume(sound) })
+  }
+
+  /** White outline pulse that starts at the head and travels down the tail. */
+  private PulseChainOutline(): void {
+    const pulse = ArrowHeadConfig.fx.movePulse
+    this.PulseOutline(0)
+    let part = this.follower
+    let index = 1
+    let guard = 0
+    while (part && guard++ < 256) {
+      part.PulseOutline(pulse.staggerMs * index++)
+      part = part.follower
+    }
   }
 
   /** Grow-in on spawn, covering the spawn immunity window. */

@@ -4,10 +4,11 @@ import type { Enemy } from '../../enemies'
 import { COLORS, WORLD_WIDTH, WORLD_HEIGHT } from '../../../core/GameConfig'
 import { LightingSystem } from '../../../systems/LightingSystem'
 import { UpgradeEffectSystem } from '../../../systems/upgrades'
-import { LightingIntensityID, UpgradeEffectID } from '../../../data/ID'
+import { LightingIntensityID, UpgradeEffectID, SoundID } from '../../../data/ID'
 import { Particle } from '../../particles/Particle'
 import { SparkParticle } from '../../particles/BasicParticles'
 import type { MainScene } from '../../../scenes/MainScene'
+import { getDefaultVolume } from '../../../../game/core/AudioRegistry'
 
 /** One straight run of beam, in world coords, fading on its own clock. */
 interface BeamSegment {
@@ -127,6 +128,7 @@ export class Laser extends Projectile {
     this.cooldown = 750
     this.usesCustomRendering = true // Beam drawn with Graphics, sprite hidden
     this.knockback = 3
+    this.spawnSound = SoundID.LaserShot
   }
 
   OnSpawn(): void {
@@ -291,6 +293,13 @@ export class Laser extends Projectile {
         scale: 1,
         radius: 1.5,
       })
+
+      if (this.scene.sound.isPlaying(SoundID.LaserBounce))
+      {
+        this.scene.sound.stopByKey(SoundID.LaserBounce)
+      }
+                
+      this.scene.sound.play(SoundID.LaserBounce, { volume:  getDefaultVolume(SoundID.LaserBounce) })
 
       if (this.currentPierceCount >= this.pierce) {
         this.phase = 'done'

@@ -148,6 +148,11 @@ export default function MainMenu() {
         <button
           disabled={!isBackendConnected}
           onClick={async () => {
+            // Online play requires an account - send unauthenticated players to login first
+            if (!isLoggedIn) {
+              navigate('/login')
+              return
+            }
             sessionStorage.removeItem('loadSavedGame')
             // If user has a saved game, delete it (starting fresh)
             if (hasSavedGame && isLoggedIn) {

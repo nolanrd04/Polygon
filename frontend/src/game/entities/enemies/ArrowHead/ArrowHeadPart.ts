@@ -83,6 +83,11 @@ export abstract class ArrowHeadPart extends Enemy {
    */
   dissolveScheduled: boolean = false
 
+  /** White outline overlay used by PulseOutline. */
+  private outlineSprite!: Phaser.GameObjects.Sprite
+  /** Scene-time start of every outline pulse still in flight on this part. */
+  private pulseStarts: number[] = []
+
   /** Ambient particle cadence counter. */
   protected fxTimer: number = 0
 
@@ -177,6 +182,13 @@ export abstract class ArrowHeadPart extends Enemy {
     this.container.add(this.sprite)
     oldSprite.destroy()
 
+    // Outline-only twin of the chevron, kept invisible until a move pulse.
+    // Same geometry and stroke, so it lines up exactly over the main sprite.
+    this.outlineSprite = scene.add.sprite(0, 0, this.getChevronTextureKey(true))
+    this.outlineSprite.setScale(TextureGenerator.getDisplayScale())
+    this.outlineSprite.setAlpha(0)
+    this.container.add(this.outlineSprite)
+
     this.body.setImmovable(true)
 
     // Parts overlap, so their draw order is part of the silhouette: each one
@@ -194,14 +206,14 @@ export abstract class ArrowHeadPart extends Enemy {
   }   
 
   /** Build (or fetch from cache) the concave arrow texture for this part. */
-  protected getChevronTextureKey(): string {
+  protected getChevronTextureKey(outlineOnly: boolean = false): string {
     const { angles, vertexRadii } = chevronGeometry(this.shape)
     return TextureGenerator.getOrCreateIrregularPolygon(this.scene, {
       angles,
       vertexRadii,
       radius: this.radius,
       fillColor: 0xd9d9d9, // light gray so the white stroke stays visible under tint
-      fillAlpha: 1.0,
+      fillAlpha: outlineOnly ? 0 : 1.0,
       strokeWidth: 3,
       strokeColor: 0xffffff,
       strokeAlpha: 1.0,
@@ -298,6 +310,7 @@ export abstract class ArrowHeadPart extends Enemy {
     }
 
     this.EmitAmbientParticles()
+    this.UpdateOutlinePulse()
   }
 
   // ========================================================================
@@ -417,6 +430,40 @@ export abstract class ArrowHeadPart extends Enemy {
   // ========================================================================
   // FX
   // ========================================================================
+
+  /**
+   * Queue a white outline flash starting `delayMs` from now. Pulses stack:
+   * each is tracked separately and the brightest one wins each frame, so a new
+   * pulse never cuts one already travelling through this part.
+   */
+  PulseOutline(delayMs: number = 0): void {
+    if (this.isDestroyed || !this.outlineSprite) return
+    this.pulseStarts.push(this.scene.time.now + delayMs)
+  }
+
+  /** Drive the outline overlay's alpha from the active pulses. Called every frame by FollowLeader. */
+  protected UpdateOutlinePulse(): void {
+    if (this.pulseStarts.length === 0) return
+    const pulse = ArrowHeadConfig.fx.movePulse
+    const total = pulse.fadeInMs + pulse.fadeOutMs
+    const now = this.scene.time.now
+
+    let alpha = 0
+    let kept = 0
+    for (const start of this.pulseStarts) {
+      const age = now - start
+      if (age >= total) continue // finished
+      this.pulseStarts[kept++] = start
+      if (age < 0) continue // still waiting its turn down the chain
+
+      const level = age < pulse.fadeInMs
+        ? Phaser.Math.Easing.Quadratic.Out(age / pulse.fadeInMs)
+        : 1 - Phaser.Math.Easing.Quadratic.In((age - pulse.fadeInMs) / pulse.fadeOutMs)
+      alpha = Math.max(alpha, level)
+    }
+    this.pulseStarts.length = kept
+    this.outlineSprite.setAlpha(alpha * pulse.peakAlpha)
+  }
 
   protected EmitAmbientParticles(): void {
     const fx = ArrowHeadConfig.fx.ambient

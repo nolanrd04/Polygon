@@ -115,7 +115,14 @@ export const enum SoundID
   AcidBulletExplosion = 'acid_bullet_explosion',
   PlayerShieldUp = 'player_shield_up',
   DetonationWarning = 'detonation_warning',
-  PlayerHeal = 'player_heal'
+  PlayerHeal = 'player_heal',
+  LaserShot = 'laser_shot',
+  PentagonMissle = 'pentagon_missle',
+  HexagonLaser = 'hexagon_laser',
+  ArrowHeadLaserShot = 'arrowhead_laser_shot',
+  ArrowHeadLaserBounce = 'arrowhead_laser_bounce',
+  ArrowHeadMove = 'arrowhead_move',
+  LaserBounce = 'laser_bounce',
 }
 
 export const enum SoundtrackID

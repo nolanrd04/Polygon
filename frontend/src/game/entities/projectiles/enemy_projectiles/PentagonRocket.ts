@@ -31,6 +31,7 @@ export class PentagonRocket extends Projectile {
     this.hitEnemyCooldown = 250
     this.cooldown = 300
     this.timeLeft = 1250
+    // this.spawnSound = SoundID.PentagonMissle
   }
 
   AI(): void {

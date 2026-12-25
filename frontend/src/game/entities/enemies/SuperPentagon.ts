@@ -97,11 +97,11 @@ export class SuperPentagon extends Enemy {
 
         // all sound calls should have this check to prevent "sound stacking"
         //
-        if (this.scene.sound.isPlaying(SoundID.EnemyShoot1))
+        if (this.scene.sound.isPlaying(SoundID.PentagonMissle))
         {
-          this.scene.sound.stopByKey(SoundID.EnemyShoot1)
+          this.scene.sound.stopByKey(SoundID.PentagonMissle)
         }
-        this.scene.sound.play(SoundID.EnemyShoot1, { volume: getDefaultVolume(SoundID.EnemyShoot1) })
+        this.scene.sound.play(SoundID.PentagonMissle, { volume: getDefaultVolume(SoundID.PentagonMissle) })
         //
       }
     }

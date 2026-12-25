@@ -3,6 +3,8 @@ import { TrailRenderer } from '../../../utils/TrailRenderer'
 import { TextureGenerator } from '../../../utils/TextureGenerator'
 import { Particle, SparkParticle, StreakParticle } from '../../particles'
 import { LightingSystem } from '../../../../game/systems/LightingSystem'
+import { SoundID } from '../../../../game/data/ID'
+import { getDefaultVolume } from '../../../../game/core/AudioRegistry'
 
 export class ArrowHeadBodyProj extends Projectile {
     private particleTimer: number = 0
@@ -23,6 +25,12 @@ export class ArrowHeadBodyProj extends Projectile {
   OnObstacleCollide(obstacle?: Phaser.GameObjects.GameObject): boolean {
     if (obstacle) {
       this.ricochet(obstacle)
+      if (this.scene.sound.isPlaying(SoundID.ArrowHeadLaserBounce))
+      {
+        this.scene.sound.stopByKey(SoundID.ArrowHeadLaserBounce)
+      }
+                
+      this.scene.sound.play(SoundID.ArrowHeadLaserBounce, { volume:  getDefaultVolume(SoundID.ArrowHeadLaserBounce) })
       return false
     }
     return true

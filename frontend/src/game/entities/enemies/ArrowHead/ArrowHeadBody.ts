@@ -2,6 +2,8 @@ import Phaser from 'phaser'
 import { ArrowHeadPart } from './ArrowHeadPart'
 import { ArrowHeadConfig, type ArrowHeadRole } from './ArrowHeadConfig'
 import { ArrowHeadBodyProj } from '../../projectiles/enemy_projectiles/ArrowHeadBodyProj'
+import { SoundID } from '../../../../game/data/ID'
+import { getDefaultVolume } from '../../../../game/core/AudioRegistry'
 
 /**
  * ============================================================================
@@ -102,6 +104,13 @@ export class ArrowHeadBody extends ArrowHeadPart {
         'enemy',
         this.id
       )
+
+      if (this.scene.sound.isPlaying(SoundID.ArrowHeadLaserShot))
+      {
+        this.scene.sound.stopByKey(SoundID.ArrowHeadLaserShot)
+      }
+          
+      this.scene.sound.play(SoundID.ArrowHeadLaserShot, { volume:  getDefaultVolume(SoundID.ArrowHeadLaserShot) })
 
       this.projectileCooldown = Phaser.Math.Between(3000, 7000) // reset cooldown to a new random value
     }

@@ -27,6 +27,13 @@ export const AUDIO_REGISTRY: AudioDefinition[] = [
   { key: 'player_shield_up', path: 'assets/sounds/player_shield_up.mp3', defaultVolume: 1 },
   { key: 'detonation_warning', path: 'assets/sounds/detonation_warning.mp3', defaultVolume: 1 },
   { key: 'player_heal', path: 'assets/sounds/player_heal.mp3', defaultVolume: 1 },
+  { key: 'laser_shot', path: 'assets/sounds/laser_shot.mp3', defaultVolume: 1 },
+  { key: 'pentagon_missle', path: 'assets/sounds/pentagon_missle.mp3', defaultVolume: 1 },
+  { key: 'hexagon_laser', path: 'assets/sounds/hexagon_laser.mp3', defaultVolume: 1 },
+  { key: 'arrowhead_laser_shot', path: 'assets/sounds/arrowhead_laser_shot.mp3', defaultVolume: 1 },
+  { key: 'arrowhead_laser_bounce', path: 'assets/sounds/arrowhead_laser_bounce.mp3', defaultVolume: 1 },
+  { key: 'arrowhead_move', path: 'assets/sounds/arrowhead_move.mp3', defaultVolume: 1 },
+  { key: 'laser_bounce', path: 'assets/sounds/laser_bounce.mp3', defaultVolume: 1 },
 
   // Soundtrack (add your music file here)
   { key: 'background_music', path: 'assets/sounds/background_music.mp3', defaultVolume: 0.75, loop: true }

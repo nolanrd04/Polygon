@@ -3,6 +3,7 @@ import { TrailRenderer } from '../../../utils/TrailRenderer'
 import { TextureGenerator } from '../../../utils/TextureGenerator'
 import { Particle, StreakParticle } from '../../particles'
 import { LightingSystem } from '../../../../game/systems/LightingSystem'
+// import { SoundID } from '../../../data/ID'
 
 export class SuperHexagonProj extends Projectile {
   private particleTimer: number = 0
@@ -17,6 +18,7 @@ export class SuperHexagonProj extends Projectile {
     this.oldTrackingCounter = 4
     this.oldTrackingInterval = 55
     this.canCutTiles = true
+    // this.spawnSound = SoundID.HexagonLaser
   }
 
   AI(): void {

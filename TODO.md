@@ -8,10 +8,6 @@
 - [ ] Stat scaling balancing: right now, player stats outpace the rate of increase of enemy stats. Need to fix this somehow.
 
 ## Enemies
-- [x] Super pentagon — sprints toward player, explodes, leaves behind a fire pool
-- [x] Super hexagon
-- [x] Super Octogon - Continuously and slowly moves toward the player. Spawns fast moving square enemies that explode into an acid explosion on death. When kills, it splits into two 'suspicious square' enemies that actively avoid the player and grow into a super octogon over time. Only the original octogon can drop bundles or score. Need to make sure the damage calculation on the backend account for dynamically updating max health like this. Actually we can just cap the re-grow to one. Set a variable in the super octogon class CanSplit so when the suspicious squares spawn the octogon (regrow) we just set CanSplit to false
-- [ ] Hexagon: add visual indication for shield health
 - [ ] Vampire (triangle?): if it hits the player the player can't regen health
 
 ## Bosses
@@ -19,12 +15,13 @@
 - [ DONE ] First boss phase 2: dashes → idle → fixed-direction rapid-fire bullet storm → dashes → random teleport 
 
 ## Attacks
-- [ ] **Laser:** slower hitscan-based projectile
+- [x] **Laser:** slower hitscan-based projectile
 - [ ] Laser variant: **hyper-focus**: 50% chance for X number of lasers to target the mouse cursor. Upgrades include increase chance and number of lasers, fire rate, and maybe more.
-- [ ] Laser variant: **Constant Beam:**: Lasers stay out constantly and exponentially consume energy the longer they stay out. Not shooting restores energy. The longer they stay out the more damage they do. Upgrades include min/max possible damage, energy upgrades, and maybe more.
+- [ ] Laser variant: **Constant Beam:** Lasers stay out constantly and exponentially consume energy the longer they stay out. Not shooting restores energy. The longer they stay out the more damage they do. Upgrades include min/max possible damage, energy upgrades, and maybe more.
 - [ ] Laser variant: **Spectrum of Light**: Beams gain different buffs depending on their wavelength (distance traveled). Upgrades include increases the buffs.
 -  [ ] **Zapper**: slower chain-damaging and high-veloctiy projectile
-- [ ] Zapper (**variant: lightning rod**: *still shoots out normal bolts but for each polygon side, the same number of nearest enemies get shocked by a chain reaction lightning bolt*; **-> lord of thunder**: *lightning bolts now have a 50% chance to spawn but attack 3x as fast, and one will periodically spawn on the player to attack enemies nearby.*; -> **mjolnir**: *a lightning-charged hammer now circles the player and zaps nearby enemies. Hammer colisions spawn multiple thunderbolts.*)
+- [ ] Zapper (**variant: Lightning Rod**: *still shoots out normal bolts but for each polygon side, the same number of nearest enemies get shocked by a chain reaction lightning bolt*; **-> lord of thunder**: *lightning bolts now have a 50% chance to spawn but attack 3x as fast, and one will periodically spawn on the player to attack enemies nearby.*; -> **mjolnir**: *a lightning-charged hammer now circles the player and zaps nearby enemies. Hammer colisions spawn multiple thunderbolts.*)
+- [ ] Zapper variant: **Shock and Awe**:Surrounds the player in a damaging aura, and attacks now spawn sparks on collisions. Upgrades include range/damage for the aura, and effects for the sparks.
 
 - [ ] Flamer: closer-range, wide-spread, debuff-inflicting projectiles
 
@@ -88,7 +85,7 @@
 - [x] Intermission phase between waves: roam freely, open the shop on demand, start the next wave manually
 
 _______________
-- [ ] enemies drop different tiered orbs (common - legendary). Orbs completely replace the current score system
+- [x] enemies drop different tiered orbs (common - legendary). Orbs completely replace the current score system
 
 ### 1. Get Orb Values:
 #### a. Purchase Cost In Orbs:
@@ -257,8 +254,8 @@ Check: for wave 1 the calculated bundle item split is 76.0 / 18.7 / 4.8 / 0.4, a
 
 
 -----
-- [ ] new shop for making purchases with orbs.
-- [ ] Purchases include rerolls, upgrades, buildables, and more
+- [x] new shop for making purchases with orbs.
+- [x] Purchases include rerolls, upgrades, buildables, and more
 
 ## Bullet upgrades (future)
 ### tier 2 variant upgrade ideas
